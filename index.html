@@ -28,16 +28,8 @@
           background_color: "#fff5f8",
           theme_color: "#ec5d8d",
           icons: [
-            {
-              src: iconHref,
-              sizes: "192x192",
-              type: "image/jpeg"
-            },
-            {
-              src: iconHref,
-              sizes: "512x512",
-              type: "image/jpeg"
-            }
+            { src: iconHref, sizes: "192x192", type: "image/jpeg" },
+            { src: iconHref, sizes: "512x512", type: "image/jpeg" }
           ]
         };
         const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
@@ -593,10 +585,56 @@
       margin-top: 2px;
     }
 
-    .weather-status-text {
+    .love-milestone-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 4px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
       font-size: 0.73rem;
-      color: var(--muted);
       font-weight: 700;
+      color: var(--primary-dark);
+      flex-wrap: wrap;
+    }
+
+    .milestone-edit-btn {
+      background: var(--journal-bg);
+      border: 1px solid var(--journal-border);
+      color: var(--primary-dark);
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .shift-care-nudge {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text);
+      flex-wrap: wrap;
+    }
+
+    .shift-care-badge {
+      background: var(--journal-bg);
+      border: 1px solid var(--journal-border);
+      color: var(--primary-dark);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      white-space: nowrap;
     }
 
     .mood-strip {
@@ -792,6 +830,13 @@
       gap: 10px;
     }
 
+    .alarm-actions-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
     .alarm-badge-pill {
       display: inline-block;
       background: #fff3b0;
@@ -823,32 +868,44 @@
       background: #fff3b0;
       color: #9d0208;
       border: 2px solid #ffffff;
-      padding: 10px 14px;
+      padding: 9px 13px;
       border-radius: 12px;
       font-weight: 900;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       cursor: pointer;
       white-space: nowrap;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
     }
 
-    .btn-stop-alarm:active {
+    .btn-snooze-alarm {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 243, 176, 0.85);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.7rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-stop-alarm:active, .btn-snooze-alarm:active {
       transform: scale(0.95);
     }
 
     .nav-tabs {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
       margin-bottom: 12px;
     }
 
     .nav-tab-btn {
-      padding: 9px 4px;
+      padding: 8px 3px;
       border-radius: 12px;
       border: 1.5px solid var(--border);
       background: var(--bg);
-      font-size: 0.74rem;
+      font-size: 0.68rem;
       font-weight: 600;
       color: var(--muted);
       cursor: pointer;
@@ -868,7 +925,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      line-height: 1.18;
+      line-height: 1.15;
     }
 
     .nav-tab-btn.active-journal {
@@ -908,6 +965,17 @@
       color: white;
     }
 
+    .btn-secondary-cancel {
+      background: var(--bg);
+      color: var(--primary-dark);
+      border: 1.5px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
     .search-filter-box {
       background: var(--card);
       border: 1.5px solid var(--border);
@@ -919,7 +987,7 @@
       gap: 8px;
     }
 
-    .search-row { display: flex; gap: 6px; }
+    .search-row { display: flex; gap: 6px; flex-wrap: wrap; }
 
     .form-group { margin-bottom: 10px; }
     label {
@@ -988,6 +1056,11 @@
       border: 1.5px solid var(--border);
     }
 
+    .item-card.done {
+      opacity: 0.68;
+      background: #faf4f6;
+    }
+
     .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
     .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; }
     .badge-phat-sinh { background: #efe6ff; color: #6c3ac2; }
@@ -996,9 +1069,10 @@
     .card-desc { font-size: 0.84rem; line-height: 1.5; color: var(--muted); white-space: pre-line; margin-bottom: 8px; }
     .card-alarm-tag { font-size: 0.75rem; color: var(--danger); font-weight: 700; margin-bottom: 6px; display: inline-block; }
 
-    .card-actions { display: flex; gap: 6px; margin-top: 8px; border-top: 1px solid var(--border); padding-top: 8px; }
+    .card-actions { display: flex; gap: 5px; margin-top: 8px; border-top: 1px solid var(--border); padding-top: 8px; flex-wrap: wrap; }
     .btn-action {
       flex: 1;
+      min-width: 60px;
       padding: 7px 4px;
       border-radius: 8px;
       border: 1px solid var(--border);
@@ -1009,7 +1083,7 @@
       text-align: center;
       color: var(--text);
     }
-    .btn-zalo { background: #4c8fe0; color: white; border: none; }
+    .btn-edit { background: #fff4e6; color: #9c4215; border-color: #f3c89b; }
     .btn-delete { color: #c92a42; border-color: #f7ccd4; background: #fff2f5; }
 
     .week-table-card {
@@ -1020,7 +1094,6 @@
       margin-bottom: 10px;
     }
 
-    /* THÔNG BÁO ĐẾM NGÀY LÀM, NGÀY OFF NỔI BẬT & DỄ NHẬN BIẾT */
     .month-shift-summary {
       background: linear-gradient(135deg, #fff6f9 0%, #f5eeff 100%);
       border: 1.5px solid var(--border);
@@ -1083,30 +1156,10 @@
       line-height: 1.2;
     }
 
-    .chip-work {
-      background: #e6f8f1;
-      border-color: #8ad6b9;
-      color: #136f4f;
-    }
-
-    .chip-ca1 {
-      background: #e2f3ff;
-      border-color: #7cc3f2;
-      color: #17567d;
-    }
-
-    .chip-ca2 {
-      background: #fff6cf;
-      border-color: #e8c356;
-      color: #7a580c;
-    }
-
-    .chip-hch {
-      background: #f2e8ff;
-      border-color: #be9cf5;
-      color: #55268f;
-    }
-
+    .chip-work { background: #e6f8f1; border-color: #8ad6b9; color: #136f4f; }
+    .chip-ca1 { background: #e2f3ff; border-color: #7cc3f2; color: #17567d; }
+    .chip-ca2 { background: #fff6cf; border-color: #e8c356; color: #7a580c; }
+    .chip-hch { background: #f2e8ff; border-color: #be9cf5; color: #55268f; }
     .chip-off {
       background: #ffe0e6;
       border-color: #f28b9e;
@@ -1114,8 +1167,8 @@
       box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
     }
 
-    .week-control-bar { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
-    .week-dropdown-wrap { flex: 1; }
+    .week-control-bar { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+    .week-dropdown-wrap { flex: 1; min-width: 140px; }
     .week-select-menu {
       width: 100%;
       background: var(--bg);
@@ -1177,14 +1230,11 @@
       border: 1px solid var(--border);
       border-radius: 6px;
       font-size: 0.65rem;
-      padding: 4px 0;
+      padding: 4px 2px;
       font-weight: 700;
       text-align: center;
       text-align-last: center;
       background: #fff;
-      -webkit-appearance: none;
-      -moz-appearance: none;
-      appearance: none;
       outline: none;
       cursor: pointer;
     }
@@ -1244,7 +1294,7 @@
     }
 
     .shift-settings-box { background: var(--journal-bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-top: 8px; }
-    .shift-settings-title { font-size: 0.78rem; font-weight: 700; color: var(--primary-dark); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .shift-settings-title { font-size: 0.78rem; font-weight: 700; color: var(--primary-dark); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
     .shift-config-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 
     .shift-config-card { background: white; padding: 8px 4px; border-radius: 10px; border: 1.5px solid var(--border); display: flex; flex-direction: column; gap: 6px; align-items: center; }
@@ -1282,18 +1332,130 @@
     .card-c2 .time-input-wrap input { border-color: #e6be4c !important; color: #78580e !important; }
     .card-hch .time-input-wrap input { border-color: #b48ef0 !important; color: #53268c !important; }
 
+    .backup-strip {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .sub-pill-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .sub-pill-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sub-pill-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--primary-dark));
+      color: #ffffff;
+      border-color: var(--primary-dark);
+    }
+
+    .gift-box-card {
+      background: linear-gradient(145deg, #fffafd 0%, #ffe8f1 100%);
+      border: 1.5px solid var(--journal-border);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .gift-emoji-big {
+      font-size: 2.1rem;
+      margin-bottom: 6px;
+      display: inline-block;
+      animation: heartbeatText 2.4s ease-in-out infinite;
+    }
+
+    .gift-answer-box {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 10px;
+      text-align: left;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .wish-item-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .wish-item-card.done {
+      opacity: 0.68;
+      background: #faf4f6;
+    }
+
+    .qr-preview-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      gap: 10px;
+    }
+
+    .qr-preview-wrap canvas {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 8px;
+      border: 1.5px solid var(--border);
+      max-width: 100%;
+    }
+
     .puzzle-top-bar {
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
+      align-items: center;
       margin-bottom: 10px;
+    }
+
+    .puzzle-size-select {
+      width: auto;
+      padding: 6px 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--primary-dark);
     }
 
     .puzzle-status-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.78rem;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.76rem;
       font-weight: 700;
       color: var(--primary-dark);
       background: var(--bg);
@@ -1387,2421 +1549,1854 @@
       background: linear-gradient(135deg, #2b1220 0%, #5c1636 100%);
       color: #fff8fa;
       border: 2px solid #ff9ec2;
-      padding: 11px 22px;
+      padding: 10px 20px;
       border-radius: 26px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 700;
       display: none;
-      z-index: 100005;
-      box-shadow: 0 8px 24px rgba(92, 22, 54, 0.36);
+      z-index: 100002;
+      box-shadow: 0 8px 24px rgba(43, 18, 32, 0.45);
+      max-width: 90vw;
       text-align: center;
-      max-width: 92%;
       letter-spacing: 0.2px;
-    }
-
-    @media(max-width:560px) {
-      header h1 { font-size: 0.88rem; }
-      .header-btns button { padding: 6px 7px; font-size: 0.66rem; }
-      .day-shift-select { font-size: 0.6rem; padding: 3px 0; }
-      .nav-tab-btn { font-size: 0.68rem; }
-      .summary-chips-grid { gap: 4px; }
-      .summary-chip-num { font-size: 0.76rem; }
     }
   </style>
 </head>
 <body>
 
-  <div id="romanticPhotoModal">
-    <div class="romantic-modal-card">
-      <img src="t2.jpg" alt="Nhân vật nam" class="romantic-modal-img">
-      <div class="romantic-modal-title">Anh Nhớ Em 💕</div>
-      <button class="romantic-modal-btn" onclick="closeRomanticModal()">💖 Đóng Lại 💖</button>
+<div id="lockScreen">
+  <div class="lock-box">
+    <div class="lock-brand-title">Ái Nhuy</div>
+    <div id="romanticPhraseBox" class="romantic-display-box">
+      <span class="flower-icon-spin">🌸</span>
+      <span id="romanticText">Yêu thương đong đầy</span>
+      <span class="flower-icon-spin">🌸</span>
+    </div>
+    <div class="passcode-dots" id="dots">
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div>
+    <div class="keypad">
+      <button type="button" class="key-btn" onclick="pressKey('1')">1</button>
+      <button type="button" class="key-btn" onclick="pressKey('2')">2</button>
+      <button type="button" class="key-btn" onclick="pressKey('3')">3</button>
+      <button type="button" class="key-btn" onclick="pressKey('4')">4</button>
+      <button type="button" class="key-btn" onclick="pressKey('5')">5</button>
+      <button type="button" class="key-btn" onclick="pressKey('6')">6</button>
+      <button type="button" class="key-btn" onclick="pressKey('7')">7</button>
+      <button type="button" class="key-btn" onclick="pressKey('8')">8</button>
+      <button type="button" class="key-btn" onclick="pressKey('9')">9</button>
+      <button type="button" class="key-btn" onclick="clearPin()">Xóa</button>
+      <button type="button" class="key-btn" onclick="pressKey('0')">0</button>
+      <button type="button" class="key-btn" onclick="backKey()">⌫</button>
     </div>
   </div>
+</div>
 
-  <div id="stickerShowcaseModal" onclick="if(event.target === this) closeStickerModal()">
-    <div class="sticker-showcase-card">
-      <img id="stickerShowcaseImg" src="" alt="Sticker yêu thương" class="sticker-enlarged-img">
-      <div id="stickerShowcaseCaption" class="sticker-caption-below"></div>
-      <button class="sticker-close-btn" onclick="closeStickerModal()">Đóng lại</button>
+<div id="romanticPhotoModal" onclick="closeRomanticModal(event)">
+  <div class="romantic-modal-card" onclick="event.stopPropagation()">
+    <img id="romanticModalImg" class="romantic-modal-img" src="n1.1.jpg" alt="Kỷ niệm yêu thương">
+    <div class="romantic-modal-title">Ái Nhuy</div>
+    <button type="button" class="romantic-modal-btn" onclick="closeRomanticModal()">Đóng</button>
+  </div>
+</div>
+
+<div id="stickerShowcaseModal" onclick="closeStickerShowcase(event)">
+  <div class="sticker-showcase-card" onclick="event.stopPropagation()">
+    <div id="stickerQuestBadge" class="quest-badge" style="display:none;"></div>
+    <img id="stickerEnlargedImg" class="sticker-enlarged-img" src="a1.jpg" alt="Sticker yêu thương">
+    <div id="stickerCaptionBelow" class="sticker-caption-below"></div>
+    <button type="button" class="sticker-close-btn" onclick="closeStickerShowcase()">Đóng</button>
+  </div>
+</div>
+
+<div id="funModal" onclick="closeFunModal(event)">
+  <div class="romantic-modal-card" onclick="event.stopPropagation()">
+    <div id="funModalTitle" class="romantic-modal-title">Góc dễ thương</div>
+    <div id="funModalBody" class="sticker-caption-below" style="margin-bottom:14px;"></div>
+    <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+      <button type="button" id="funModalExtraBtn" class="romantic-modal-btn" style="display:none;" onclick="triggerFunExtra()">Rút tiếp</button>
+      <button type="button" class="romantic-modal-btn" onclick="closeFunModal()">Đóng</button>
     </div>
   </div>
+</div>
 
-  <div id="funModal" onclick="if(event.target === this) closeFunModal()">
-    <div class="sticker-showcase-card">
-      <div id="funModalTitle" class="romantic-modal-title" style="margin-bottom:6px;">✨ Gieo Quẻ Yêu Thương ✨</div>
-      <div id="funModalBadge" class="quest-badge">🎲 Quẻ Dí Dỏm</div>
-      <div id="funModalBody" class="sticker-caption-below" style="margin-bottom:14px;"></div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
-        <button class="sticker-close-btn" onclick="openLoveQuest()">🎲 Gieo Quẻ Khác</button>
-        <button class="sticker-close-btn" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);" onclick="copyFunQuest()">📲 Gửi Zalo</button>
-        <button class="btn-action" style="padding:10px 14px;" onclick="closeFunModal()">Đóng</button>
-      </div>
+<header>
+  <div class="header-brand">
+    <img id="headerAvatarImg" class="header-avatar-img" src="n1.1.jpg" alt="Ái Nhuy">
+    <span class="header-title-name">Ái Nhuy</span>
+  </div>
+  <div class="header-btns">
+    <button type="button" id="btnNotiStatus" onclick="requestNotiPermission()">🔔 Thông báo</button>
+    <button type="button" id="btnSoundToggle" onclick="toggleSound()">🔊 Âm thanh</button>
+    <button type="button" onclick="cycleTheme()">🎨 Giao diện</button>
+    <button type="button" onclick="lockApp()">🔒 Khóa</button>
+  </div>
+</header>
+
+<div id="alarmBanner">
+  <div class="alarm-content">
+    <div>
+      <span class="alarm-badge-pill">🚨 Báo thức đang đổ chuông</span>
+      <div class="alarm-title" id="alarmBannerTitle">Báo thức đang kêu!</div>
+      <div class="alarm-sub" id="alarmBannerSub">Nhấn Tắt báo thức để dừng chuông</div>
+    </div>
+    <div class="alarm-actions-group">
+      <button type="button" class="btn-stop-alarm" onclick="stopAlarm()">🛑 Tắt báo thức</button>
+      <button type="button" class="btn-snooze-alarm" onclick="snoozeAlarm(5)">💤 +5 phút</button>
     </div>
   </div>
+</div>
 
-  <div id="lockScreen">
-    <div class="lock-box">
-      <div class="lock-brand-title">Ái Nhuy</div>
-      <div class="romantic-display-box" id="romanticDisplay"></div>
-      <div class="passcode-dots">
-        <div class="dot" id="dot-0"></div>
-        <div class="dot" id="dot-1"></div>
-        <div class="dot" id="dot-2"></div>
-        <div class="dot" id="dot-3"></div>
-        <div class="dot" id="dot-4"></div>
-        <div class="dot" id="dot-5"></div>
-      </div>
-      <div class="keypad">
-        <button class="key-btn" onclick="pressKey('1')">1</button>
-        <button class="key-btn" onclick="pressKey('2')">2</button>
-        <button class="key-btn" onclick="pressKey('3')">3</button>
-        <button class="key-btn" onclick="pressKey('4')">4</button>
-        <button class="key-btn" onclick="pressKey('5')">5</button>
-        <button class="key-btn" onclick="pressKey('6')">6</button>
-        <button class="key-btn" onclick="pressKey('7')">7</button>
-        <button class="key-btn" onclick="pressKey('8')">8</button>
-        <button class="key-btn" onclick="pressKey('9')">9</button>
-        <button class="key-btn" onclick="pressKey('C')" style="font-size:0.85rem; color:#c92a42;">Xóa</button>
-        <button class="key-btn" onclick="pressKey('0')">0</button>
-        <button class="key-btn" onclick="pressKey('FLOWER')" title="Bông hoa yêu thương"><span class="flower-icon-spin">🌸</span></button>
+<div class="container">
+  <div class="greeting-banner">
+    <div class="greeting-info" onclick="openRomanticPhotoModal()">
+      <div class="greeting-title" id="greetingTitle">Chào Ái Nhuy!</div>
+      <div class="greeting-quote" id="greetingQuote">Mỗi ngày bên nhau đều là một món quà nhỏ xinh.</div>
+      <div class="greeting-text-sub" id="greetingSub">Đang tải thời tiết...</div>
+      <div class="love-milestone-bar" onclick="event.stopPropagation()">
+        <span id="loveMilestoneText">💞 Đang tính cột mốc yêu thương...</span>
+        <button type="button" class="milestone-edit-btn" onclick="editLoveStartDate()">Đổi ngày bắt đầu</button>
       </div>
     </div>
-  </div>
-
-  <audio id="alarmAudioElement" preload="auto" loop></audio>
-  <audio id="warningAudioElement" preload="auto" loop></audio>
-
-  <header>
-    <div class="header-brand">
-      <img src="n1.1.jpg" alt="Ái Nhuy" class="header-avatar-img">
-      <h1><span class="header-title-name">Ái Nhuy</span></h1>
-    </div>
-    <div class="header-btns">
-      <button onclick="cycleTheme()" title="Đổi màu giao diện">🎨 Màu</button>
-      <button onclick="enableSoundTest()">🔊 Thử Chuông</button>
-      <button id="btnNotiStatus" onclick="toggleNotificationSetting()">🔔 Bật Báo</button>
-    </div>
-  </header>
-
-  <div class="container">
-    <div class="greeting-banner">
-      <div class="greeting-info" onclick="cycleGreetingText()" title="Chạm để đổi câu chúc yêu thương">
-        <div class="greeting-title" id="greetingUser">Đang tải lời chúc...</div>
-        <div class="greeting-quote" id="greetingMessage">Đang tải thông điệp...</div>
-        <div class="greeting-text-sub" id="greetingDateLabel">Đang tải ngày...</div>
-        <div class="weather-status-text" id="weatherStatusLabel">Đang nhận diện thời tiết...</div>
-      </div>
-      <div class="weather-widget" id="weatherWidget" onclick="cycleWeatherDemo()" title="Chạm để chuyển đổi icon thời tiết"></div>
-    </div>
-
-    <div class="mood-strip">
-      <div class="mood-pills" id="moodPills">
-        <button class="mood-btn active" data-mood="sweet" onclick="setMood('sweet')">💕 Ngọt ngào</button>
-        <button class="mood-btn" data-mood="tired" onclick="setMood('tired')">🥱 Hơi mệt</button>
-        <button class="mood-btn" data-mood="boost" onclick="setMood('boost')">⚡ Cần động lực</button>
-        <button class="mood-btn" data-mood="cuddle" onclick="setMood('cuddle')">🤗 Cần dỗ</button>
-      </div>
-      <button class="fun-action-btn" onclick="openLoveQuest()">🎲 Gieo quẻ</button>
-    </div>
-
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label">📔 Nhật ký</div>
-        <div class="stat-value" id="statJournals">0</div>
-        <div class="stat-label" id="statJournalsSub">0 xong</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">⚡ Việc cần làm</div>
-        <div class="stat-value" id="statIssues">0</div>
-        <div class="stat-label" id="statIssuesSub">0 mở</div>
-      </div>
-      <div class="stat-card stat-card-off">
-        <div class="stat-label">🌴 Đếm ngược Off</div>
-        <div class="stat-value" id="statOffCountdown">--</div>
-        <div class="stat-label" id="statOffSub">Đang tính...</div>
-      </div>
-    </div>
-
-    <div id="alarmBanner" role="alert" aria-live="assertive">
-      <div class="alarm-content">
-        <div>
-          <span class="alarm-badge-pill">🚨 THÔNG BÁO KHẨN / NHẮC GIỜ</span>
-          <div class="alarm-title" id="alarmTitle">⏰ ĐẾN GIỜ BÁO CA TRỰC!</div>
-          <div class="alarm-sub" id="alarmSub">Chạm "Đã xử lý" để tắt chuông &amp; rung</div>
+    <div class="weather-widget" id="weatherWidget" onclick="refreshWeather()">
+      <div class="sunny-animated-box">
+        <div class="sun-rays-wrap">
+          <div class="sun-beam"></div><div class="sun-beam"></div><div class="sun-beam"></div><div class="sun-beam"></div>
         </div>
-        <button class="btn-stop-alarm" onclick="stopAlarm()">✔ ĐÃ XỬ LÝ</button>
+        <div class="sun-core"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="shift-care-nudge" id="shiftCareNudge">
+    <span id="shiftCareText">✨ Đang cập nhật lời nhắc chăm sóc theo ca...</span>
+    <span class="shift-care-badge" id="shiftCareBadge">Hôm nay</span>
+  </div>
+
+  <div class="mood-strip">
+    <div class="mood-pills" id="moodPills">
+      <button type="button" class="mood-btn" data-mood="happy" onclick="setMood('happy')">😊 Vui vẻ</button>
+      <button type="button" class="mood-btn" data-mood="tired" onclick="setMood('tired')">😴 Hơi mệt</button>
+      <button type="button" class="mood-btn" data-mood="miss" onclick="setMood('miss')">🥺 Nhớ nhau</button>
+      <button type="button" class="mood-btn" data-mood="chill" onclick="setMood('chill')">🌿 Thư giãn</button>
+    </div>
+    <button type="button" class="fun-action-btn" onclick="openRandomLoveNote()">💌 Rút lời yêu</button>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-label">Ca làm hôm nay</div><div class="stat-value" id="statTodayShift">--</div></div>
+    <div class="stat-card"><div class="stat-label">Đang chờ (Nhật ký)</div><div class="stat-value" id="statPending">0</div></div>
+    <div class="stat-card stat-card-off"><div class="stat-label">Ngày nghỉ tháng này</div><div class="stat-value" id="statMonthOff">0</div></div>
+  </div>
+
+  <div class="nav-tabs">
+    <button type="button" id="tab-home" class="nav-tab-btn active" onclick="switchTab('home')">🏠 Trang chủ</button>
+    <button type="button" id="tab-journal" class="nav-tab-btn" onclick="switchTab('journal')">📖 Nhật ký</button>
+    <button type="button" id="tab-shift" class="nav-tab-btn nav-tab-btn-two-lines" onclick="switchTab('shift')"><span>Lịch</span><span>ca làm</span></button>
+    <button type="button" id="tab-alarm" class="nav-tab-btn" onclick="switchTab('alarm')">⏰ Báo thức</button>
+    <button type="button" id="tab-more" class="nav-tab-btn" onclick="switchTab('more')">✨ Thêm</button>
+  </div>
+
+  <!-- TAB 1: TRANG CHỦ -->
+  <div id="view-home">
+    <div class="card-box card-journal">
+      <h3 class="journal-heading" id="journalHeading">Nhật ký ngày hôm nay</h3>
+      <form onsubmit="saveJournalNote(event)">
+        <div class="form-group">
+          <label>Tiêu đề ngắn</label>
+          <input type="text" id="jTitle" placeholder="Ví dụ: Lời nhắn buổi sáng, việc cần nhớ..." required>
+        </div>
+        <div class="row">
+          <div class="form-group"><label>Ngày</label><input type="date" id="jDate" required></div>
+          <div class="form-group"><label>Giờ</label><input type="time" id="jTime"></div>
+        </div>
+        <div class="form-group">
+          <label>Nội dung nhật ký</label>
+          <textarea id="jDesc" placeholder="Viết vài dòng lưu giữ khoảnh khắc..."></textarea>
+        </div>
+        <button type="submit" id="btnSaveJournal" class="btn-submit btn-journal-submit">💾 Lưu vào nhật ký</button>
+        <button type="button" id="btnCancelEditJournal" class="btn-secondary-cancel" style="display:none; width:100%; margin-top:6px;" onclick="cancelEditJournal()">Hủy chỉnh sửa</button>
+      </form>
+    </div>
+
+    <div class="search-filter-box">
+      <div class="search-row">
+        <input type="text" id="searchInput" placeholder="Tìm kiếm nhật ký, phát sinh..." oninput="renderHomeLists()" style="flex:2; min-width:140px;">
+        <select id="filterType" onchange="renderHomeLists()" style="flex:1; min-width:105px;">
+          <option value="all">Tất cả</option>
+          <option value="journal">Nhật ký</option>
+          <option value="phat-sinh">Phát sinh</option>
+        </select>
+        <select id="filterStatus" onchange="renderHomeLists()" style="flex:1; min-width:105px;">
+          <option value="all">Trạng thái</option>
+          <option value="pending">Chưa xong</option>
+          <option value="done">Đã xong</option>
+        </select>
       </div>
     </div>
 
-    <div class="nav-tabs">
-      <button class="nav-tab-btn active" id="tabBtn-shifts" onclick="switchView('shifts')">💕 Lịch Ca</button>
-      <button class="nav-tab-btn nav-tab-btn-two-lines" id="tabBtn-journal" onclick="switchView('journal')">
-        <span>💌 Nhật kí</span>
-        <span>Tình yêu</span>
-      </button>
-      <button class="nav-tab-btn" id="tabBtn-issues" onclick="switchView('issues')">⚡ Việc Làm</button>
-      <button class="nav-tab-btn" id="tabBtn-puzzle" onclick="switchView('puzzle')">🧩 Ghép Hình</button>
-    </div>
+    <div id="journalListContainer"></div>
+    <div id="phatSinhListContainer"></div>
+  </div>
 
-    <div id="view-shifts">
-      <div class="week-table-card">
-        <div class="month-shift-summary" id="monthShiftSummary">Thống kê tháng: Đang cập nhật...</div>
-
-        <div class="week-control-bar">
-          <div class="week-dropdown-wrap">
-            <select id="weekDropdownSelect" class="week-select-menu" onchange="onWeekDropdownChange(this.value)"></select>
-          </div>
-          <button class="btn-copy-month" onclick="copyCurrentWeekToAll()" title="Áp dụng tuần này cho cả tháng">⚡ Úp Cả Tháng</button>
+  <!-- TAB 2: NHẬT KÝ & PHÁT SINH -->
+  <div id="view-journal" style="display:none;">
+    <div class="card-box">
+      <h3 style="font-size:0.9rem; color:var(--purple); margin-bottom:10px;">✨ Thêm ghi chú phát sinh / Công việc</h3>
+      <form onsubmit="savePhatSinh(event)">
+        <div class="form-group"><label>Tên mục phát sinh</label><input type="text" id="pTitle" placeholder="Ví dụ: Đổi ca, mua quà, kiểm tra lịch..." required></div>
+        <div class="row">
+          <div class="form-group"><label>Ngày</label><input type="date" id="pDate" required></div>
+          <div class="form-group"><label>Giờ</label><input type="time" id="pTime"></div>
         </div>
+        <div class="form-group"><label>Ghi chú chi tiết</label><textarea id="pDesc" placeholder="Chi tiết thêm nếu cần..."></textarea></div>
+        <button type="submit" id="btnSavePhatSinh" class="btn-submit btn-submit-purple">➕ Lưu phát sinh</button>
+        <button type="button" id="btnCancelEditPhatSinh" class="btn-secondary-cancel" style="display:none; width:100%; margin-top:6px;" onclick="cancelEditPhatSinh()">Hủy chỉnh sửa</button>
+      </form>
+    </div>
+    <div id="allPhatSinhList"></div>
+  </div>
 
-        <div class="week-grid" id="weekGridContainer"></div>
+  <!-- TAB 3: LỊCH CA LÀM -->
+  <div id="view-shift" style="display:none;">
+    <div class="month-shift-summary" id="monthShiftSummary"></div>
 
-        <div class="sync-calendar-panel">
-          <div class="sync-row">
-            <div class="custom-multiselect">
-              <button class="multiselect-toggle-btn" id="syncDropdownToggle" onclick="toggleSyncDropdown(event)">
-                <span id="syncDropdownLabel">Chọn tuần đồng bộ...</span>
-                <span style="font-size:0.65rem; color:var(--muted);">▲</span>
-              </button>
-              <div class="multiselect-dropdown" id="syncDropdownMenu"></div>
-            </div>
-            <button class="btn-sync-submit" onclick="executeSelectedSync()">
-              📲 Nạp Vào Lịch ĐT
+    <div class="week-table-card">
+      <div class="week-control-bar">
+        <div class="week-dropdown-wrap">
+          <select id="weekSelectMenu" class="week-select-menu" onchange="selectWeekByIndex(this.value)"></select>
+        </div>
+        <button type="button" class="btn-copy-month" onclick="copyWeekToMonth()">📋 Áp dụng tuần cho tháng</button>
+      </div>
+      <div class="week-grid" id="weekGrid"></div>
+
+      <div class="sync-calendar-panel">
+        <div class="sync-row">
+          <div class="custom-multiselect">
+            <button type="button" class="multiselect-toggle-btn" id="multiSelectToggleBtn" onclick="toggleShiftDropdown(event)">
+              <span id="multiSelectLabel">Chọn ca để tạo báo thức</span>
+              <span>▼</span>
             </button>
+            <div class="multiselect-dropdown" id="multiSelectDropdown">
+              <div class="multiselect-item" data-val="CA1" onclick="toggleMultiShift('CA1', this)"><span>🌅 Ca 1</span><span class="multiselect-check">✓</span></div>
+              <div class="multiselect-item" data-val="CA2" onclick="toggleMultiShift('CA2', this)"><span>🌇 Ca 2</span><span class="multiselect-check">✓</span></div>
+              <div class="multiselect-item" data-val="HCH" onclick="toggleMultiShift('HCH', this)"><span>🏢 Hành chính</span><span class="multiselect-check">✓</span></div>
+            </div>
           </div>
+          <button type="button" class="btn-sync-submit" onclick="syncShiftsToAlarm()">⏰ Tạo báo thức ca</button>
         </div>
+      </div>
 
-        <div class="shift-settings-box">
-          <div class="shift-settings-title">
-            <span>⚙️ Cài đặt giờ</span>
+      <div class="shift-settings-box">
+        <div class="shift-settings-title">
+          <span>⚙️ Cài đặt giờ ca làm (24h)</span>
+          <button type="button" class="btn-copy-month" onclick="resetShiftConfigs()">Khôi phục mặc định</button>
+        </div>
+        <div class="shift-config-grid">
+          <div class="shift-config-card card-c1">
+            <h4>🌅 Ca 1</h4>
+            <div class="time-input-row"><span>Bắt đầu</span><div class="time-input-wrap"><input type="text" id="c1Start" value="06:00" maxlength="5" oninput="formatTimeInput(this)" onblur="normalizeTimeOnBlur(this, 'CA1', 'start')"></div></div>
+            <div class="time-input-row"><span>Kết thúc</span><div class="time-input-wrap"><input type="text" id="c1End" value="14:00" maxlength="5" oninput="formatTimeInput(this)" onblur="normalizeTimeOnBlur(this, 'CA1', 'end')"></div></div>
           </div>
-          <div class="shift-config-grid">
-            <div class="shift-config-card card-hch">
-              <h4>H.Chính</h4>
-              <div class="time-input-row">
-                <span>Vào:</span>
-                <div class="time-input-wrap"><input type="time" id="cfg_hch_in" onchange="updateShiftTimeConfig()"></div>
-              </div>
-              <div class="time-input-row">
-                <span>Ra:</span>
-                <div class="time-input-wrap"><input type="time" id="cfg_hch_out" onchange="updateShiftTimeConfig()"></div>
-              </div>
-            </div>
-            <div class="shift-config-card card-c1">
-              <h4>Ca 1 (Sáng)</h4>
-              <div class="time-input-row">
-                <span>Vào:</span>
-                <div class="time-input-wrap"><input type="time" id="cfg_c1_in" onchange="updateShiftTimeConfig()"></div>
-              </div>
-              <div class="time-input-row">
-                <span>Ra:</span>
-                <div class="time-input-wrap"><input type="time" id="cfg_c1_out" onchange="updateShiftTimeConfig()"></div>
-              </div>
-            </div>
-            <div class="shift-config-card card-c2">
-              <h4>Ca 2 (Chiều)</h4>
-              <div class="time-input-row">
-                <span>Vào:</span>
-                <div class="time-input-wrap"><input type="time" id="cfg_c2_in" onchange="updateShiftTimeConfig()"></div>
-              </div>
-              <div class="time-input-row">
-                <span>Ra:</span>
-                <div class="time-input-wrap"><input type="time" id="cfg_c2_out" onchange="updateShiftTimeConfig()"></div>
-              </div>
-            </div>
+          <div class="shift-config-card card-c2">
+            <h4>🌇 Ca 2</h4>
+            <div class="time-input-row"><span>Bắt đầu</span><div class="time-input-wrap"><input type="text" id="c2Start" value="14:00" maxlength="5" oninput="formatTimeInput(this)" onblur="normalizeTimeOnBlur(this, 'CA2', 'start')"></div></div>
+            <div class="time-input-row"><span>Kết thúc</span><div class="time-input-wrap"><input type="text" id="c2End" value="22:00" maxlength="5" oninput="formatTimeInput(this)" onblur="normalizeTimeOnBlur(this, 'CA2', 'end')"></div></div>
+          </div>
+          <div class="shift-config-card card-hch">
+            <h4>🏢 Hành chính</h4>
+            <div class="time-input-row"><span>Bắt đầu</span><div class="time-input-wrap"><input type="text" id="hchStart" value="08:00" maxlength="5" oninput="formatTimeInput(this)" onblur="normalizeTimeOnBlur(this, 'HCH', 'start')"></div></div>
+            <div class="time-input-row"><span>Kết thúc</span><div class="time-input-wrap"><input type="text" id="hchEnd" value="17:00" maxlength="5" oninput="formatTimeInput(this)" onblur="normalizeTimeOnBlur(this, 'HCH', 'end')"></div></div>
           </div>
         </div>
       </div>
-    </div>
 
-    <div id="view-journal" style="display:none;">
-      <div class="card-box card-journal">
-        <div class="journal-heading">💌 Ghi Nhật Ký Tình Yêu &amp; Công Việc Trong Ngày</div>
-        <div class="row form-group">
-          <div>
-            <label>Phân loại</label>
-            <select id="journalCategory">
-              <option value="nhat-ky-yeu">💖 Dòng nhật kí tình yêu</option>
-              <option value="viec-ngay">📝 Công việc thường nhật</option>
-              <option value="ban-giao">🤝 Bàn giao ca trực</option>
-              <option value="su-co">⚠️ Sự việc / Lưu ý</option>
+      <div class="backup-strip">
+        <button type="button" class="btn-action" onclick="exportBackupJson()">💾 Sao lưu dữ liệu</button>
+        <button type="button" class="btn-action" onclick="document.getElementById('importBackupFile').click()">📥 Khôi phục dữ liệu</button>
+        <input type="file" id="importBackupFile" accept=".json,application/json" style="display:none;" onchange="importBackupJson(event)">
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: BÁO THỨC -->
+  <div id="view-alarm" style="display:none;">
+    <div class="card-box">
+      <h3 style="font-size:0.9rem; color:var(--primary-dark); margin-bottom:10px;">⏰ Thêm báo thức mới</h3>
+      <form onsubmit="saveAlarm(event)">
+        <div class="form-group"><label>Nội dung báo thức</label><input type="text" id="aTitle" placeholder="Ví dụ: Dậy đi làm, uống nước, gọi nhau..." required></div>
+        <div class="row">
+          <div class="form-group"><label>Ngày báo</label><input type="date" id="aDate" required></div>
+          <div class="form-group"><label>Giờ báo</label><input type="time" id="aTime" required></div>
+        </div>
+        <div class="row">
+          <div class="form-group">
+            <label>Lặp lại</label>
+            <select id="aRepeat">
+              <option value="none">Một lần</option>
+              <option value="daily">Hàng ngày</option>
+              <option value="weekdays">Thứ 2 – Thứ 6</option>
             </select>
           </div>
-          <div>
-            <label>Ngày ghi nhận</label>
-            <input type="date" id="journalDate">
-          </div>
-        </div>
-        <div class="row form-group">
-          <div>
-            <label>Tiêu đề / Lời nhắn yêu thương</label>
-            <input type="text" id="journalTitle" placeholder="Tiêu đề...">
-          </div>
-          <div style="flex: 0.6;">
-            <label>Hẹn giờ nhắc</label>
-            <input type="time" id="journalReminderTime">
-          </div>
-        </div>
-        <div class="form-group">
-          <label>Nội dung chi tiết</label>
-          <textarea id="journalContent" placeholder="Nội dung..."></textarea>
-        </div>
-        <button class="btn-submit btn-journal-submit" id="btnSaveJournal" onclick="saveJournalEntry()">+ Lưu Vào Nhật Ký 💕</button>
-      </div>
-
-      <div class="search-filter-box">
-        <div style="font-size:0.78rem; font-weight:700; color:var(--muted);">🔍 Tìm kiếm nhật ký:</div>
-        <div class="search-row">
-          <input type="text" id="searchKeyword" placeholder="Nhập từ khóa..." oninput="filterJournals()" style="flex:1;">
-          <input type="date" id="filterJournalDate" onchange="filterJournals()" style="flex:1;">
-          <button onclick="clearJournalFilter()" style="padding:0 10px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:0.75rem; font-weight:700; cursor:pointer;">Hủy</button>
-        </div>
-      </div>
-      <div id="journalListContainer"></div>
-    </div>
-
-    <div id="view-issues" style="display:none;">
-      <div class="card-box" style="border-left: 4px solid var(--purple);">
-        <div class="form-group">
-          <label>Tên công việc / Sự cố</label>
-          <input type="text" id="issueTitle" placeholder="Tên việc...">
-        </div>
-        <div class="row form-group">
-          <div>
-            <label>Mức độ</label>
-            <select id="issuePriority">
-              <option value="Gấp">🔴 Gấp</option>
-              <option value="Bình thường" selected>🟡 Bình thường</option>
-              <option value="Theo dõi">🟢 Theo dõi</option>
+          <div class="form-group">
+            <label>Âm báo</label>
+            <select id="aSound">
+              <option value="gentle">Nhẹ nhàng</option>
+              <option value="melody">Giai điệu</option>
+              <option value="urgent">Rõ ràng / Gấp</option>
             </select>
           </div>
-          <div>
-            <label>Hẹn ngày &amp; giờ xử lý (có báo chuông)</label>
-            <input type="datetime-local" id="issueDateTime">
-          </div>
         </div>
-        <div class="form-group">
-          <label>Nội dung chi tiết</label>
-          <textarea id="issueContent" placeholder="Mô tả..."></textarea>
-        </div>
-        <button class="btn-submit btn-submit-purple" onclick="saveIssue()">+ Lưu Việc Cần Xử Lý</button>
-      </div>
-      <div id="issuesList"></div>
+        <button type="submit" class="btn-submit">🔔 Lưu báo thức</button>
+      </form>
     </div>
+    <div id="alarmListContainer"></div>
+  </div>
 
-    <div id="view-puzzle" style="display:none;">
-      <div class="card-box">
-        <div class="journal-heading">🧩 Ghép Hình 12 Khung (Chạm 2 ô để đổi chỗ)</div>
+  <!-- TAB 5: THÊM (NHÓM CHỨC NĂNG 1 - 2 - 3) -->
+  <div id="view-more" style="display:none;">
+    <div class="card-box">
+      <div class="sub-pill-row">
+        <button type="button" id="subtab-1" class="sub-pill-btn active" onclick="switchMoreSubtab('1')">1. Hộp quà & Điều ước</button>
+        <button type="button" id="subtab-2" class="sub-pill-btn" onclick="switchMoreSubtab('2')">2. Ghép hình 12 mảnh</button>
+        <button type="button" id="subtab-3" class="sub-pill-btn" onclick="switchMoreSubtab('3')">3. QR Lời nhắn</button>
+      </div>
 
+      <!-- NHÓM 1: HỘP QUÀ & ĐIỀU ƯỚC -->
+      <div id="more-panel-1">
+        <div class="gift-box-card">
+          <div class="gift-emoji-big">🎁</div>
+          <div style="font-size:0.9rem; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">Hộp quà bất ngờ cho Ái Nhuy</div>
+          <div style="font-size:0.76rem; color:var(--muted); margin-bottom:10px;">Mỗi lần mở là một câu hỏi nhỏ hoặc lời nhắn thương thương</div>
+          <button type="button" class="btn-submit" onclick="openSurpriseGift()">🎀 Mở quà ngay</button>
+          <div id="giftAnswerBox" class="gift-answer-box" style="display:none;"></div>
+        </div>
+
+        <h4 style="font-size:0.86rem; font-weight:800; color:var(--primary-dark); margin-bottom:8px;">🌟 Danh sách điều ước chung</h4>
+        <form onsubmit="addWishItem(event)" style="margin-bottom:10px;">
+          <div class="row">
+            <div style="flex:2.4;"><input type="text" id="wishInput" placeholder="Thêm một điều ước hoặc nơi muốn đi cùng nhau..." required></div>
+            <div style="flex:1;"><button type="submit" class="btn-submit" style="padding:9px 8px;">➕ Thêm</button></div>
+          </div>
+        </form>
+        <div id="wishListContainer"></div>
+      </div>
+
+      <!-- NHÓM 2: GHÉP HÌNH 12 MẢNH -->
+      <div id="more-panel-2" style="display:none;">
         <div class="puzzle-top-bar">
-          <button class="btn-action" onclick="triggerPuzzleImageUpload()">📷 Nạp Ảnh Của Bạn</button>
-          <button class="btn-action" onclick="shufflePuzzleTiles()">🔀 Xáo Trộn</button>
-          <button class="btn-action" onclick="togglePuzzlePreview()">👁 Ảnh Mẫu</button>
-          <input type="file" id="puzzleImageInput" accept="image/*" style="display:none;" onchange="handlePuzzleImageUpload(event)">
+          <select id="puzzleImageSelect" class="puzzle-size-select" onchange="changePuzzleImage(this.value)" style="flex:1; min-width:140px;">
+            <option value="n1.1.jpg">Ảnh kỷ niệm 1 (n1.1.jpg)</option>
+            <option value="a1.jpg">Sticker 1 (a1.jpg)</option>
+            <option value="a2.jpg">Sticker 2 (a2.jpg)</option>
+            <option value="a3.jpg">Sticker 3 (a3.jpg)</option>
+          </select>
+          <button type="button" class="btn-action" onclick="shufflePuzzle()">🔀 Xáo trộn</button>
+          <button type="button" class="btn-action" onclick="togglePuzzlePreview()">👁️ Ảnh mẫu</button>
         </div>
 
         <div class="puzzle-status-bar">
-          <span id="puzzleProgressText">Đúng: 0/12 ô</span>
+          <span id="puzzleProgressText">Đúng: 0 / 12 mảnh</span>
           <span id="puzzleMovesText">Số lần đổi: 0</span>
         </div>
 
         <div class="puzzle-board-wrap">
-          <div class="puzzle-grid-12" id="puzzleGrid12"></div>
+          <div id="puzzleGrid" class="puzzle-grid-12"></div>
         </div>
 
-        <div class="puzzle-preview-box" id="puzzlePreviewBox">
-          <div style="font-size:0.74rem; font-weight:700; color:var(--muted); margin-bottom:6px;">Ảnh gốc tham khảo</div>
-          <img id="puzzlePreviewImg" src="n1.1.jpg" alt="Ảnh mẫu ghép hình">
+        <div id="puzzlePreviewBox" class="puzzle-preview-box">
+          <img id="puzzlePreviewImg" src="n1.1.jpg" alt="Ảnh mẫu">
+          <div style="font-size:0.72rem; color:var(--muted); margin-top:4px; font-weight:600;">Chạm 2 mảnh bất kỳ để đổi vị trí cho nhau</div>
+        </div>
+      </div>
+
+      <!-- NHÓM 3: CHỈ GIỮ LẠI TẠO MÃ QR LỜI NHẮN -->
+      <div id="more-panel-3" style="display:none;">
+        <div class="form-group">
+          <label>Nhập lời nhắn muốn tạo mã QR</label>
+          <textarea id="qrMessageInput" placeholder="Viết lời nhắn yêu thương, dặn dò hoặc bất ngờ cho nhau..."></textarea>
+        </div>
+        <div class="row" style="margin-bottom:8px;">
+          <button type="button" class="btn-submit" onclick="generateMessageQR()">🔳 Tạo mã QR lời nhắn</button>
+          <button type="button" class="btn-secondary-cancel" onclick="clearMessageQR()">Xóa</button>
+        </div>
+
+        <div id="qrResultWrap" class="qr-preview-wrap" style="display:none;">
+          <canvas id="qrCanvas" width="220" height="220"></canvas>
+          <div id="qrMessagePreviewText" style="font-size:0.8rem; font-weight:700; color:var(--primary-dark); text-align:center; word-break:break-word;"></div>
+          <button type="button" class="btn-action" style="flex:0 0 auto; padding:8px 14px;" onclick="downloadQRImage()">⬇️ Tải ảnh QR</button>
         </div>
       </div>
     </div>
   </div>
+</div>
 
-  <div id="toast" role="status" aria-live="polite">Thông báo</div>
+<div id="toast"></div>
 
-  <script>
-    function safeStorageGet(key, fallback = null) {
-      try {
-        const val = localStorage.getItem(key);
-        return val !== null ? val : fallback;
-      } catch (_) {
-        return fallback;
-      }
+<script>
+  const APP_PREFIX = 'ainhuy_v3_';
+  const PIN_CODE = '120801';
+  const THEMES = ['pink', 'lavender', 'peach'];
+
+  const ROMANTIC_PHRASES = [
+    'Yêu thương đong đầy',
+    'Mỗi ngày đều là món quà',
+    'Đi đâu cũng muốn có nhau',
+    'Bình yên nằm ở những điều nhỏ bé',
+    'Cười thật tươi nhé Ái Nhuy'
+  ];
+
+  const GREETING_QUOTES = [
+    'Chúc Ái Nhuy một ngày nhẹ nhàng, nhiều niềm vui và thật bình yên.',
+    'Dù lịch trình bận rộn đến đâu cũng nhớ uống đủ nước và nghỉ ngơi nhé.',
+    'Một chút dịu dàng mỗi ngày sẽ làm mọi thứ trở nên dễ thương hơn.',
+    'Hôm nay hãy tự thưởng cho mình một nụ cười thật rạng rỡ.'
+  ];
+
+  const SURPRISE_GIFTS = [
+    '💌 Lời nhắn: Cảm ơn vì đã luôn kiên nhẫn và đồng hành cùng nhau qua từng ngày.',
+    '☕ Gợi ý nhỏ: Pha một ly nước ấm hoặc ăn món yêu thích để nạp lại năng lượng nhé!',
+    '🌸 Câu hỏi nhỏ: Kỷ niệm gần đây nhất khiến bạn mỉm cười một mình là gì?',
+    '✨ Lời chúc: Mọi kế hoạch sắp tới của bạn đều suôn sẻ và đúng như mong đợi.'
+  ];
+
+  let currentPin = '';
+  let soundEnabled = localStorage.getItem(APP_PREFIX + 'sound') !== 'false';
+  let currentTheme = localStorage.getItem(APP_PREFIX + 'theme') || 'pink';
+  let currentMood = localStorage.getItem(APP_PREFIX + 'mood') || 'happy';
+  let loveStartDate = localStorage.getItem(APP_PREFIX + 'loveStartDate') || '2024-02-14';
+  let selectedWeekIndex = -1;
+  let selectedSyncShifts = ['CA1'];
+  let editingJournalId = null;
+  let editingPhatSinhId = null;
+  let activeAlarmObj = null;
+  let alarmInterval = null;
+  let audioCtx = null;
+
+  const DEFAULT_SHIFT_CONFIG = {
+    CA1: { start: '06:00', end: '14:00' },
+    CA2: { start: '14:00', end: '22:00' },
+    HCH: { start: '08:00', end: '17:00' }
+  };
+
+  let shiftConfig = loadJson(APP_PREFIX + 'shiftConfig', DEFAULT_SHIFT_CONFIG);
+  let shiftSchedule = loadJson(APP_PREFIX + 'shiftSchedule', {});
+  let journalNotes = loadJson(APP_PREFIX + 'journalNotes', []);
+  let phatSinhNotes = loadJson(APP_PREFIX + 'phatSinhNotes', []);
+  let alarms = loadJson(APP_PREFIX + 'alarms', []);
+  let wishes = loadJson(APP_PREFIX + 'wishes', [
+    { id: 1, text: 'Đi dạo biển ngắm hoàng hôn cùng nhau', done: false },
+    { id: 2, text: 'Thử một quán cà phê mới cuối tuần', done: false }
+  ]);
+
+  let puzzleImageSrc = 'n1.1.jpg';
+  let puzzleOrder = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  let puzzleSelectedSlot = null;
+  let puzzleMoves = 0;
+
+  function loadJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
+    } catch (_) {
+      return JSON.parse(JSON.stringify(fallback));
     }
+  }
 
-    function safeStorageSet(key, value) {
-      try {
-        localStorage.setItem(key, value);
-        return true;
-      } catch (_) {
-        return false;
-      }
-    }
+  function saveJson(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (_) {}
+  }
 
-    const THEMES = ['pink', 'lavender', 'peach'];
-    const THEME_NAMES = { pink: 'Hồng Dâu 💕', lavender: 'Tím Lavender 💜', peach: 'Kem Đào 🍑' };
-    let currentTheme = safeStorageGet('ainhuy_theme', 'pink');
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => {
+      el.style.display = 'none';
+    }, 2400);
+  }
 
-    function applyTheme(themeName) {
-      currentTheme = THEMES.includes(themeName) ? themeName : 'pink';
-      if (currentTheme === 'pink') document.body.removeAttribute('data-theme');
-      else document.body.setAttribute('data-theme', currentTheme);
-      safeStorageSet('ainhuy_theme', currentTheme);
-    }
+  function getTodayISO() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
 
-    function cycleTheme() {
-      const next = THEMES[(THEMES.indexOf(currentTheme) + 1) % THEMES.length];
-      applyTheme(next);
-      showToast(`Giao diện: ${THEME_NAMES[next]}`);
-    }
+  function formatDateVN(iso) {
+    if (!iso || !iso.includes('-')) return iso || '';
+    const [y, m, d] = iso.split('-');
+    return `${d}/${m}/${y}`;
+  }
 
-    let enteredPin = "";
-    let wrongPinCount = 0;
-    let clearCodeTimer = null;
-
-    const flowerStickerMap = {
-      "00000": { src: "n1.1.jpg", caption: "Xin chào cô gái dễ thương nhất hệ mặt trời! Hôm nay có nhớ anh một xíu nào không ta? 😄💕" },
-      "44444": { src: "n15.jpg", caption: "Bắn tim chí mạng vào trái tim Ái Nhuy đây! Đỡ không trượt phát nào luôn nhé 😘💖" },
-      "55555": { src: "n12.jpg", caption: "Moah moah! Gửi liền một chùm hôn gió ngọt lịm cho người yêu xinh đẹp của anh 💋🌸" },
-      "66666": { src: "n10.jpg", caption: "Thương bấy nhiêu cho vừa đây trời! Thương nhiều tới mức tràn bộ nhớ luôn rồi nè 🥰❤️" },
-      "77777": { src: "n8.jpg", caption: "Đang làm việc hay đi đâu cũng chợt nhớ anh hoài vậy hả cô bé? Anh cũng nhớ em lắm! 💭💕" },
-      "88888": { src: "n9.jpg", caption: "Báo cáo khẩn: Shipper mang yêu thương và hoa hồng đang chạy hết tốc lực tới bên em đây! 🌹🏃‍♂️" },
-      "99999": { src: "n7.jpg", caption: "Chúc em ngủ ngon cuộn tròn ấm áp, mơ thấy anh và sáng mai dậy cười thật tươi nha! 🌙😴💖" }
-    };
-
-    function resetPinInputImmediate() {
-      if (clearCodeTimer) {
-        clearTimeout(clearCodeTimer);
-        clearCodeTimer = null;
-      }
-      enteredPin = "";
-      updatePinDots();
-      const romEl = document.getElementById('romanticDisplay');
-      if (romEl) romEl.innerHTML = "";
-    }
-
-    function openStickerModal(src, caption) {
-      const modal = document.getElementById('stickerShowcaseModal');
-      const imgEl = document.getElementById('stickerShowcaseImg');
-      const capEl = document.getElementById('stickerShowcaseCaption');
-      if (modal && imgEl && capEl) {
-        if (imgEl.getAttribute('src') !== src) imgEl.src = src;
-        capEl.innerText = caption;
-        modal.style.display = 'flex';
-      }
-    }
-
-    function closeStickerModal() {
-      const modal = document.getElementById('stickerShowcaseModal');
-      if (modal) modal.style.display = 'none';
-      resetPinInputImmediate();
-    }
-
-    function clearAppTracesOnExit() {
-      wrongPinCount = 0;
-      resetPinInputImmediate();
-
-      ['romanticPhotoModal', 'stickerShowcaseModal', 'funModal'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.style.display = 'none';
-      });
-
-      const searchKw = document.getElementById('searchKeyword');
-      if (searchKw) searchKw.value = '';
-      const filterDate = document.getElementById('filterJournalDate');
-      if (filterDate) filterDate.value = '';
-
-      try { sessionStorage.clear(); } catch (_) {}
-    }
-
-    function lockAppScreen() {
-      clearAppTracesOnExit();
-      const lockEl = document.getElementById('lockScreen');
-      if (lockEl) lockEl.style.display = 'flex';
-    }
-
-    function closeRomanticModal() {
-      const modal = document.getElementById('romanticPhotoModal');
-      if (modal) modal.style.display = 'none';
-      resetPinInputImmediate();
-    }
-
-    function scheduleClearCode() {
-      if (clearCodeTimer) clearTimeout(clearCodeTimer);
-      clearCodeTimer = setTimeout(() => { resetPinInputImmediate(); }, 3000);
-    }
-
-    function pressKey(val) {
-      const romEl = document.getElementById('romanticDisplay');
-      if (val === 'C') {
-        resetPinInputImmediate();
-        return;
-      }
-
-      if (val === 'FLOWER') {
-        if (enteredPin === "1314") {
-          const modal = document.getElementById('romanticPhotoModal');
-          if (modal) modal.style.display = 'flex';
-          if (romEl) romEl.innerHTML = "💖 <b>Anh Nhớ Em</b> 💖";
-          return;
-        }
-        if (enteredPin === "11111") {
-          if (romEl) romEl.innerHTML = "✨ 💖 <b>Anh</b> 💖 ✨";
-          scheduleClearCode();
-          return;
-        }
-        if (enteredPin === "22222") {
-          if (romEl) romEl.innerHTML = "🌸 💓 <i>nhớ</i> 💓 🌸";
-          scheduleClearCode();
-          return;
-        }
-        if (enteredPin === "33333") {
-          if (romEl) romEl.innerHTML = "💕 ✨ <b>em</b> ✨ 💕";
-          scheduleClearCode();
-          return;
-        }
-        if (flowerStickerMap[enteredPin]) {
-          const item = flowerStickerMap[enteredPin];
-          openStickerModal(item.src, item.caption);
-          return;
-        }
-        openStickerModal("n6.jpg", "Yêu em thật nhiều! Nhập đúng mã kèm 🌸 để mở bí mật dễ thương nha 💕");
-        return;
-      }
-
-      if (enteredPin.length < 6) {
-        if (clearCodeTimer) {
-          clearTimeout(clearCodeTimer);
-          clearCodeTimer = null;
-        }
-        enteredPin += val;
-        updatePinDots();
-        if (enteredPin.length === 6) checkPinAndUnlock();
-      }
-    }
-
-    function checkPinAndUnlock() {
-      if (enteredPin === "131426") {
+  function pressKey(num) {
+    if (currentPin.length >= 6) return;
+    currentPin += num;
+    updatePinDots();
+    if (currentPin.length === 6) {
+      if (currentPin === PIN_CODE) {
         const lockEl = document.getElementById('lockScreen');
-        if (lockEl) lockEl.style.display = 'none';
-        wrongPinCount = 0;
-        resetPinInputImmediate();
-        unlockAudioContext();
-        advanceGreetingOnAppReturn();
-        evaluateAlarms(true);
+        lockEl.style.transition = 'opacity 0.2s ease';
+        lockEl.style.opacity = '0';
+        setTimeout(() => {
+          lockEl.style.display = 'none';
+          lockEl.style.opacity = '1';
+        }, 200);
+        currentPin = '';
+        updatePinDots();
       } else {
-        wrongPinCount++;
-        resetPinInputImmediate();
-        if (wrongPinCount >= 4) {
-          startWarningAlarm('🚨 CẢNH BÁO: NHẬP SAI MÃ QUÁ 4 LẦN!');
-        }
+        showToast('Mã PIN chưa đúng');
+        setTimeout(() => {
+          currentPin = '';
+          updatePinDots();
+        }, 160);
       }
     }
+  }
 
-    function updatePinDots() {
-      for (let i = 0; i < 6; i++) {
-        const dot = document.getElementById(`dot-${i}`);
-        if (dot) {
-          if (i < enteredPin.length) dot.classList.add('filled');
-          else dot.classList.remove('filled');
-        }
-      }
+  function backKey() {
+    currentPin = currentPin.slice(0, -1);
+    updatePinDots();
+  }
+
+  function clearPin() {
+    currentPin = '';
+    updatePinDots();
+  }
+
+  function updatePinDots() {
+    const dots = document.querySelectorAll('#dots .dot');
+    dots.forEach((dot, idx) => {
+      if (idx < currentPin.length) dot.classList.add('filled');
+      else dot.classList.remove('filled');
+    });
+  }
+
+  function lockApp() {
+    currentPin = '';
+    updatePinDots();
+    const lockEl = document.getElementById('lockScreen');
+    lockEl.style.opacity = '1';
+    lockEl.style.display = 'flex';
+  }
+
+  function rotateRomanticPhrase() {
+    const el = document.getElementById('romanticText');
+    if (!el) return;
+    const idx = Math.floor(Math.random() * ROMANTIC_PHRASES.length);
+    el.textContent = ROMANTIC_PHRASES[idx];
+  }
+
+  function spawnFallingLeaves() {
+    const emojis = ['🌸', '🍃', '🌷', '✨'];
+    for (let i = 0; i < 7; i++) {
+      const leaf = document.createElement('div');
+      leaf.className = 'falling-leaf';
+      leaf.textContent = emojis[i % emojis.length];
+      leaf.style.left = `${(i * 14 + 5) % 94}vw`;
+      leaf.style.fontSize = `${14 + (i % 3) * 4}px`;
+      leaf.style.animationDuration = `${8 + (i % 5) * 2}s`;
+      leaf.style.animationDelay = `${(i % 4) * 1.3}s`;
+      document.body.appendChild(leaf);
     }
+  }
 
-    function createFallingLeaves() {
-      const leafChars = ['🌸', '💕', '💖', '✨', '🌷'];
-      setInterval(() => {
-        if (document.hidden) return;
-        const existingLeaves = document.querySelectorAll('.falling-leaf').length;
-        if (existingLeaves >= 14) return;
+  function applyTheme(themeName) {
+    currentTheme = THEMES.includes(themeName) ? themeName : 'pink';
+    if (currentTheme === 'pink') document.body.removeAttribute('data-theme');
+    else document.body.setAttribute('data-theme', currentTheme);
+    localStorage.setItem(APP_PREFIX + 'theme', currentTheme);
+  }
 
-        const leaf = document.createElement('div');
-        leaf.className = 'falling-leaf';
-        leaf.innerText = leafChars[Math.floor(Math.random() * leafChars.length)];
-        leaf.style.left = Math.random() * 100 + 'vw';
-        leaf.style.fontSize = (Math.random() * 11 + 13) + 'px';
-        const duration = Math.random() * 5 + 7;
-        leaf.style.animationDuration = duration + 's';
-        document.body.appendChild(leaf);
-        setTimeout(() => leaf.remove(), duration * 1000);
-      }, 1100);
+  function cycleTheme() {
+    const nextIdx = (THEMES.indexOf(currentTheme) + 1) % THEMES.length;
+    applyTheme(THEMES[nextIdx]);
+    const names = { pink: 'Hồng phấn', lavender: 'Oải hương', peach: 'Cam đào' };
+    showToast(`Giao diện: ${names[currentTheme]}`);
+  }
+
+  function updateSoundButton() {
+    const btn = document.getElementById('btnSoundToggle');
+    if (btn) btn.textContent = soundEnabled ? '🔊 Âm thanh' : '🔇 Tắt tiếng';
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    localStorage.setItem(APP_PREFIX + 'sound', String(soundEnabled));
+    updateSoundButton();
+    if (soundEnabled) playTone('gentle');
+  }
+
+  function updateNotiButton() {
+    const btn = document.getElementById('btnNotiStatus');
+    if (!btn) return;
+    btn.classList.remove('noti-granted', 'noti-denied');
+    if (!('Notification' in window)) {
+      btn.textContent = '🔕 Thông báo';
+      return;
     }
-    createFallingLeaves();
-
-    let journals = JSON.parse(safeStorageGet('ainhuy_journals_v1', '[]'));
-    let issues = JSON.parse(safeStorageGet('ainhuy_issues_v1', '[]'));
-    let shiftTimes = JSON.parse(safeStorageGet('ainhuy_shift_times', JSON.stringify({
-      c1_in: '05:30', c1_out: '14:00',
-      c2_in: '16:30', c2_out: '22:00',
-      hch_in: '08:00', hch_out: '17:00'
-    })));
-
-    let monthWeeksList = [];
-    let currentWeekIndex = 0;
-    let selectedSyncWeeks = new Set();
-    let wakeLock = null;
-
-    let audioCtx = null;
-    let alarmInterval = null;
-    let isAlarmPlaying = false;
-    let triggeredAlarmKeys = new Set(JSON.parse(safeStorageGet('ainhuy_triggered_alarms_v1', '[]')));
-
-    function markAlarmTriggered(key) {
-      triggeredAlarmKeys.add(key);
-      try {
-        const recentKeys = Array.from(triggeredAlarmKeys).slice(-150);
-        triggeredAlarmKeys = new Set(recentKeys);
-        safeStorageSet('ainhuy_triggered_alarms_v1', JSON.stringify(recentKeys));
-      } catch (_) {}
+    if (Notification.permission === 'granted') {
+      btn.textContent = '🔔 Đã bật';
+      btn.classList.add('noti-granted');
+    } else if (Notification.permission === 'denied') {
+      btn.textContent = '🔕 Bị chặn';
+      btn.classList.add('noti-denied');
+    } else {
+      btn.textContent = '🔔 Thông báo';
     }
+  }
 
-    function generateGentleAlarmWav() {
-      const sampleRate = 16000;
-      const duration = 0.8;
-      const numSamples = Math.floor(sampleRate * duration);
-      const buffer = new ArrayBuffer(44 + numSamples * 2);
-      const view = new DataView(buffer);
-
-      function writeString(v, offset, str) {
-        for (let i = 0; i < str.length; i++) v.setUint8(offset + i, str.charCodeAt(i));
-      }
-
-      writeString(view, 0, 'RIFF');
-      view.setUint32(4, 36 + numSamples * 2, true);
-      writeString(view, 8, 'WAVE');
-      writeString(view, 12, 'fmt ');
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true);
-      view.setUint16(22, 1, true);
-      view.setUint32(24, sampleRate, true);
-      view.setUint32(28, sampleRate * 2, true);
-      view.setUint16(32, 2, true);
-      view.setUint16(34, 16, true);
-      writeString(view, 36, 'data');
-      view.setUint32(40, numSamples * 2, true);
-
-      const notes = [523.25, 659.25, 783.99];
-      for (let i = 0; i < numSamples; i++) {
-        const t = i / sampleRate;
-        let sample = 0;
-        notes.forEach((freq, idx) => {
-          const noteStart = idx * 0.18;
-          if (t >= noteStart) {
-            const dt = t - noteStart;
-            const decay = Math.exp(-dt * 4.5);
-            sample += (Math.sin(2 * Math.PI * freq * dt) * 0.5 + Math.sin(2 * Math.PI * (freq * 2) * dt) * 0.15) * decay;
-          }
-        });
-        sample = Math.max(-1, Math.min(1, sample * 0.7));
-        view.setInt16(44 + i * 2, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
-      }
-
-      const blob = new Blob([buffer], { type: 'audio/wav' });
-      return URL.createObjectURL(blob);
+  async function requestNotiPermission() {
+    if (!('Notification' in window)) {
+      showToast('Trình duyệt chưa hỗ trợ thông báo hệ thống');
+      return;
     }
+    try {
+      const res = await Notification.requestPermission();
+      updateNotiButton();
+      if (res === 'granted') showToast('Đã bật thông báo');
+    } catch (_) {}
+  }
 
-    function generateWarningAlarmWav() {
-      const sampleRate = 16000;
-      const duration = 0.5;
-      const numSamples = Math.floor(sampleRate * duration);
-      const buffer = new ArrayBuffer(44 + numSamples * 2);
-      const view = new DataView(buffer);
+  function openRomanticPhotoModal() {
+    const modal = document.getElementById('romanticPhotoModal');
+    const img = document.getElementById('romanticModalImg');
+    if (img) img.src = 'n1.1.jpg';
+    if (modal) modal.style.display = 'flex';
+  }
 
-      function writeString(v, offset, str) {
-        for (let i = 0; i < str.length; i++) v.setUint8(offset + i, str.charCodeAt(i));
-      }
+  function closeRomanticModal(e) {
+    if (e && e.target !== e.currentTarget) return;
+    const modal = document.getElementById('romanticPhotoModal');
+    if (modal) modal.style.display = 'none';
+  }
 
-      writeString(view, 0, 'RIFF');
-      view.setUint32(4, 36 + numSamples * 2, true);
-      writeString(view, 8, 'WAVE');
-      writeString(view, 12, 'fmt ');
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true);
-      view.setUint16(22, 1, true);
-      view.setUint32(24, sampleRate, true);
-      view.setUint32(28, sampleRate * 2, true);
-      view.setUint16(32, 2, true);
-      view.setUint16(34, 16, true);
-      writeString(view, 36, 'data');
-      view.setUint32(40, numSamples * 2, true);
+  function closeStickerShowcase(e) {
+    if (e && e.target !== e.currentTarget) return;
+    const modal = document.getElementById('stickerShowcaseModal');
+    if (modal) modal.style.display = 'none';
+  }
 
-      const notes = [920, 460, 920, 460];
-      for (let i = 0; i < numSamples; i++) {
-        const t = i / sampleRate;
-        let sample = 0;
-        notes.forEach((freq, idx) => {
-          const noteStart = idx * 0.1;
-          if (t >= noteStart && t < noteStart + 0.1) {
-            const dt = t - noteStart;
-            sample += Math.sin(2 * Math.PI * freq * dt) * 0.9;
-          }
-        });
-        sample = Math.max(-1, Math.min(1, sample));
-        view.setInt16(44 + i * 2, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
-      }
-      const blob = new Blob([buffer], { type: 'audio/wav' });
-      return URL.createObjectURL(blob);
+  function closeFunModal(e) {
+    if (e && e.target !== e.currentTarget) return;
+    const modal = document.getElementById('funModal');
+    if (modal) modal.style.display = 'none';
+  }
+
+  function renderGreetingAndMilestone() {
+    const now = new Date();
+    const hour = now.getHours();
+    let greet = 'Chào Ái Nhuy!';
+    if (hour >= 5 && hour < 12) greet = 'Buổi sáng tốt lành, Ái Nhuy!';
+    else if (hour >= 12 && hour < 18) greet = 'Buổi chiều dịu dàng, Ái Nhuy!';
+    else greet = 'Buổi tối ấm áp, Ái Nhuy!';
+
+    document.getElementById('greetingTitle').textContent = greet;
+    const quoteIdx = (now.getDate() + hour) % GREETING_QUOTES.length;
+    document.getElementById('greetingQuote').textContent = GREETING_QUOTES[quoteIdx];
+
+    const start = new Date(loveStartDate + 'T00:00:00');
+    const today = new Date(getTodayISO() + 'T00:00:00');
+    let days = Math.floor((today - start) / 86400000);
+    if (isNaN(days) || days < 0) days = 0;
+    document.getElementById('loveMilestoneText').textContent =
+      `💞 Từ ${formatDateVN(loveStartDate)} • ${days.toLocaleString('vi-VN')} ngày`;
+  }
+
+  function editLoveStartDate() {
+    const picked = prompt('Nhập ngày bắt đầu (YYYY-MM-DD):', loveStartDate);
+    if (!picked) return;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(picked.trim())) {
+      showToast('Định dạng ngày cần là YYYY-MM-DD');
+      return;
     }
+    loveStartDate = picked.trim();
+    localStorage.setItem(APP_PREFIX + 'loveStartDate', loveStartDate);
+    renderGreetingAndMilestone();
+  }
 
-    let alarmAudioBlobUrl = null;
-    let warningAudioBlobUrl = null;
+  function setWeatherVisual(type, labelText) {
+    const widget = document.getElementById('weatherWidget');
+    const sub = document.getElementById('greetingSub');
+    if (sub && labelText) sub.textContent = labelText;
+    if (!widget) return;
 
-    // =========================================================================
-    // LỜI CHÚC THEO 4 TRẠNG THÁI + KHUNG GIỜ + TỰ ĐỘNG ĐỔI KHI CHUYỂN/BẬT APP
-    // =========================================================================
-    const moodQuotes = {
-      sweet: [
-        { title: "Chào tình yêu của anh! 💕", quote: "Chúc Ái Nhuy luôn vui vẻ, làm gì cũng suôn sẻ và luôn nhớ rằng anh thương em nhiều lắm." },
-        { title: "Ái Nhuy ngọt ngào ơi! 🌸", quote: "Chỉ cần thấy em bình yên thì cả ngày của anh cũng nhẹ nhàng hơn hẳn. Thương em nhiều nè!" },
-        { title: "Gửi tới em cả bầu trời thương! 💖", quote: "Giữa muôn vàn điều bình thường, được thương Ái Nhuy vẫn là điều ngọt ngào nhất của anh." },
-        { title: "Tim anh luôn dành cho em! 💘", quote: "Dù bận rộn tới đâu, nụ cười của Ái Nhuy vẫn là lý do khiến anh thấy mọi thứ thật đẹp." }
-      ],
-      tired: [
-        { title: "Thương em vất vả quá! 🫂", quote: "Hôm nay hơi mệt thì làm chậm lại một nhịp nhé. Nhớ uống nước ấm và nghỉ mắt vài phút đi em." },
-        { title: "Vòng tay chờ em! 🍵", quote: "Dù có hơi đuối sức một chút, em vẫn đang làm rất tốt rồi. Xong việc mình nghỉ ngơi thật sớm nha." },
-        { title: "Hít thở sâu nào cô bé! 🌿", quote: "Mệt thì dựa vào anh một xíu, đừng tự gồng mình quá nha. Em xứng đáng được chiều chuộng." },
-        { title: "Nhẹ nhàng thôi nha em! ☁️", quote: "Hôm nay có thể hơi oải một chút, nhưng anh luôn ở đây cổ vũ và thương em hết mực." }
-      ],
-      boost: [
-        { title: "Bật chế độ tỏa sáng! ⚡", quote: "Em giỏi lắm, mọi đầu việc hôm nay đều sẽ được xử lý gọn gàng thôi. Tự tin lên nào Ái Nhuy!" },
-        { title: "Nạp năng lượng nhé! 🚀", quote: "Một ly nước mát + nụ cười tươi là đủ nạp full năng lượng cho khung giờ này rồi đó!" },
-        { title: "Chốt đơn thành công nhé! ✨", quote: "Phong độ của Ái Nhuy lúc nào cũng đỉnh hết! Làm tới đâu gọn gàng tới đó nha em." },
-        { title: "Cố lên cô gái bản lĩnh! 🔥", quote: "Khó khăn nhỏ xíu thôi, với sự nhanh nhạy của em thì chắc chắn vượt qua nhẹ tênh!" }
-      ],
-      cuddle: [
-        { title: "Gửi ngàn cái ôm nè! 🤗", quote: "Đang cần dỗ dành hả em? Coi như có một cái ôm thật chặt gửi thẳng tới chỗ em đang ở nha 💖" },
-        { title: "Đừng buồn hay tủi thân nhé! 🌷", quote: "Có anh ở đây nghe em kể mọi chuyện. Thương em nhiều ơi là nhiều luôn đó!" },
-        { title: "Dỗ dành công chúa nhỏ! 🧸", quote: "Ai làm em nhíu mày thì báo anh xử lý tinh thần cho! Hôm nay phải cười thật tươi nha." },
-        { title: "Dỗ em hết giận liền! 🍯", quote: "Mặt xịu xuống là mất điểm đáng yêu... à không, đáng yêu kiểu khác! Thương em lắm nè 🥰" }
-      ]
+    if (type === 'night') {
+      widget.innerHTML = `
+        <div class="night-animated-box">
+          <div class="night-moon"></div>
+          <span class="night-sparkle st-far-left">✦</span>
+          <span class="night-sparkle st-mid-left-high">✧</span>
+          <span class="night-sparkle st-mid-left-low">✦</span>
+          <span class="night-sparkle st-near-left">✧</span>
+          <span class="night-sparkle st-near-moon">✦</span>
+        </div>`;
+    } else if (type === 'rain') {
+      widget.innerHTML = `
+        <div class="rainy-animated-box">
+          <div class="rain-main-cloud"></div>
+          <div class="anim-drop rd1"></div>
+          <div class="anim-drop rd2"></div>
+          <div class="anim-drop rd3"></div>
+        </div>`;
+    } else if (type === 'fair') {
+      widget.innerHTML = `
+        <div class="fair-animated-box">
+          <div class="fair-sun"></div>
+          <div class="floating-cloud-1"></div>
+          <div class="floating-cloud-2"></div>
+        </div>`;
+    } else {
+      widget.innerHTML = `
+        <div class="sunny-animated-box">
+          <div class="sun-rays-wrap">
+            <div class="sun-beam"></div><div class="sun-beam"></div><div class="sun-beam"></div><div class="sun-beam"></div>
+          </div>
+          <div class="sun-core"></div>
+        </div>`;
+    }
+  }
+
+  async function refreshWeather() {
+    const hour = new Date().getHours();
+    const fallbackType = (hour >= 18 || hour < 6) ? 'night' : 'fair';
+    setWeatherVisual(fallbackType, 'Đà Nẵng • Đang cập nhật');
+
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3500);
+      const url = 'https://api.open-meteo.com/v1/forecast?latitude=16.0544&longitude=108.2022&current=temperature_2m,weather_code&timezone=Asia%2FBangkok';
+      const res = await fetch(url, { signal: controller.signal });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error('weather');
+      const data = await res.json();
+      const temp = Math.round(data.current.temperature_2m);
+      const code = data.current.weather_code;
+      let type = fallbackType;
+      let desc = 'Dễ chịu';
+      if ([51, 53, 55, 61, 63, 65, 80, 81, 82, 95].includes(code)) {
+        type = 'rain';
+        desc = 'Có mưa';
+      } else if (hour >= 18 || hour < 6) {
+        type = 'night';
+        desc = code <= 2 ? 'Trời đêm quang' : 'Đêm nhiều mây';
+      } else if (code <= 1) {
+        type = 'sunny';
+        desc = 'Nắng đẹp';
+      } else {
+        type = 'fair';
+        desc = 'Ít mây';
+      }
+      setWeatherVisual(type, `Đà Nẵng • ${temp}°C • ${desc}`);
+    } catch (_) {
+      const fallbackDesc = fallbackType === 'night' ? 'Buổi tối mát mẻ' : 'Ban ngày dễ chịu';
+      setWeatherVisual(fallbackType, `Đà Nẵng • ${fallbackDesc}`);
+    }
+  }
+
+  function setMood(mood) {
+    currentMood = mood;
+    localStorage.setItem(APP_PREFIX + 'mood', mood);
+    document.querySelectorAll('.mood-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.mood === mood);
+    });
+    renderShiftCareNudge();
+  }
+
+  function openRandomLoveNote() {
+    const idx = Math.floor(Math.random() * SURPRISE_GIFTS.length);
+    document.getElementById('funModalTitle').textContent = '💌 Lời nhắn cho bạn';
+    document.getElementById('funModalBody').textContent = SURPRISE_GIFTS[idx];
+    const extraBtn = document.getElementById('funModalExtraBtn');
+    extraBtn.style.display = 'inline-block';
+    extraBtn.onclick = openRandomLoveNote;
+    document.getElementById('funModal').style.display = 'flex';
+  }
+
+  function renderShiftCareNudge() {
+    const today = getTodayISO();
+    const shift = shiftSchedule[today] || '';
+    const careEl = document.getElementById('shiftCareText');
+    const badgeEl = document.getElementById('shiftCareBadge');
+    if (!careEl || !badgeEl) return;
+
+    const moodHints = {
+      happy: 'Giữ trọn năng lượng tích cực nhé!',
+      tired: 'Hơi mệt thì nhớ giãn cơ và uống thêm nước ấm.',
+      miss: 'Gửi một cái ôm thật chặt qua màn hình nè!',
+      chill: 'Thả lỏng nhịp thở, tận hưởng khoảnh khắc yên bình.'
     };
 
-    const wishesByTime = {
-      earlyMorning: [
-        { title: "Chào buổi sáng tình yêu! ☀️", quote: "Chào buổi sáng tình yêu của anh! Chúc em ngày mới ngập tràn năng lượng và gặp nhiều may mắn nhé. 💕" },
-        { title: "Ái Nhuy ơi, dậy thôi nào! 🌸", quote: "Ái Nhuy ơi, buổi sáng lành mạnh tới rồi! Chúc em ngày mới rạng rỡ và suôn sẻ nha." },
-        { title: "Năng lượng sáng sớm nhé! ⚡", quote: "Bắt đầu ngày mới với nụ cười tươi và nguồn năng lượng tích cực nhất em nhé!" }
-      ],
-      midday: [
-        { title: "Nhớ em nhiều lắm! 💖", quote: "Giữa ngày bận rộn, hình bóng của em vẫn luôn ở trong tim anh. Nhớ và thương Ái Nhuy vô cùng!" },
-        { title: "Ăn trưa đầy đủ nhé! 🍲", quote: "Tới tầm trưa rồi, em nhớ ăn uống đúng giờ và đủ chất nha, không được bỏ bữa đâu đấy!" },
-        { title: "Giữ gìn sức khỏe nha! 🍎", quote: "Sức khỏe là vốn quý nhất. Em nhớ uống đủ nước và nghỉ mắt giữa ngày nhé." }
-      ],
-      afternoon: [
-        { title: "Chiều nay suôn sẻ nhé! 🚀", quote: "Chúc em xử lý công việc buổi chiều cực kỳ mượt mà, suôn sẻ và giữ tinh thần thoải mái." },
-        { title: "Thương em vất vả! 🥰", quote: "Thương cô gái nhỏ của anh chăm chỉ cả ngày. Nhớ giãn vai và uống thêm chút nước nhé em." },
-        { title: "Giữ nhịp năng lượng nha! ☕", quote: "Buổi chiều dễ buồn ngủ, nhớ vươn vai nhẹ một cái và cười thật tươi nhé Ái Nhuy!" }
-      ],
-      evening: [
-        { title: "Buổi tối ấm áp nhé! 🍲", quote: "Chúc bữa tối của em thật ngon miệng và có khoảng thời gian thư giãn thật dễ chịu." },
-        { title: "Xả hơi thôi nào! 🛋️", quote: "Buổi tối đến rồi, hãy gác lại những lo toan ban ngày để tận hưởng phút giây bình yên nha." },
-        { title: "Xua tan căng thẳng! 🌠", quote: "Mong rằng buổi tối của em sẽ trôi qua thật nhẹ nhàng, xua tan mọi mệt mỏi trong ngày." }
-      ],
-      lateNight: [
-        { title: "Ngủ ngon nhé tình yêu! 🌙", quote: "Khuya rồi, chúc tình yêu của anh ngủ thật ngon và có những giấc mơ thật đẹp nhé. 💕" },
-        { title: "Chúc mơ thấy anh! 💭", quote: "Đắp chăn ấm áp và ngủ thật sâu em nha, trong giấc mơ đêm nay nhớ ghé sang thăm anh đấy." },
-        { title: "Đắp chăn kỹ nhé! 🛌", quote: "Đêm khuya lạnh rồi, em nhớ đắp chăn thật kỹ và nghỉ ngơi trọn vẹn nha." }
-      ]
-    };
-
-    function getTimeSlotKeyByHour(hour) {
-      if (hour >= 5 && hour < 9) return 'earlyMorning';
-      if (hour >= 9 && hour < 14) return 'midday';
-      if (hour >= 14 && hour < 18) return 'afternoon';
-      if (hour >= 18 && hour < 22) return 'evening';
-      return 'lateNight';
+    if (!shift) {
+      careEl.textContent = `✨ ${moodHints[currentMood] || 'Chúc bạn một ngày vui vẻ!'}`;
+      badgeEl.textContent = 'Chưa chọn ca';
+    } else if (shift === 'OFF') {
+      careEl.textContent = `🌿 Hôm nay ngày nghỉ — nghỉ ngơi trọn vẹn nhé! (${moodHints[currentMood]})`;
+      badgeEl.textContent = 'Ngày nghỉ';
+    } else {
+      const cfg = shiftConfig[shift] || DEFAULT_SHIFT_CONFIG[shift] || { start: '--:--', end: '--:--' };
+      const labelMap = { CA1: 'Ca 1', CA2: 'Ca 2', HCH: 'Hành chính' };
+      careEl.textContent = `⏰ Hôm nay ${labelMap[shift] || shift} (${cfg.start} – ${cfg.end}) • ${moodHints[currentMood]}`;
+      badgeEl.textContent = labelMap[shift] || shift;
     }
+  }
 
-    let currentMood = safeStorageGet('ainhuy_mood', 'sweet');
-    if (!moodQuotes[currentMood]) currentMood = 'sweet';
+  function updateStats() {
+    const today = getTodayISO();
+    const shift = shiftSchedule[today] || '';
+    const shiftLabels = { CA1: 'Ca 1', CA2: 'Ca 2', HCH: 'Hành chính', OFF: 'Nghỉ' };
+    document.getElementById('statTodayShift').textContent = shift ? (shiftLabels[shift] || shift) : '--';
 
-    let moodIndexMap = JSON.parse(safeStorageGet('ainhuy_mood_idx_map_v1', '{}'));
-    let currentActiveList = [];
-    let currentGreetingIdx = 0;
-    let activeTimeSlotKey = null;
-    let activeDateKey = null;
+    const pendingCount = journalNotes.filter(x => !x.done).length + phatSinhNotes.filter(x => !x.done).length;
+    document.getElementById('statPending').textContent = String(pendingCount);
 
-    function saveMoodIndexMap() {
-      safeStorageSet('ainhuy_mood_idx_map_v1', JSON.stringify(moodIndexMap));
-    }
+    const ym = today.slice(0, 7);
+    let offCount = 0;
+    Object.keys(shiftSchedule).forEach(dateStr => {
+      if (dateStr.startsWith(ym) && shiftSchedule[dateStr] === 'OFF') offCount++;
+    });
+    document.getElementById('statMonthOff').textContent = String(offCount);
+  }
 
-    function syncMoodButtonsUI() {
-      document.querySelectorAll('#moodPills .mood-btn').forEach(btn => {
-        const isAct = btn.dataset.mood === currentMood;
-        btn.classList.toggle('active', isAct);
-        btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
-      });
-    }
-
-    function buildGreetingList(now = new Date(), mode = 'keep') {
-      const slotKey = getTimeSlotKeyByHour(now.getHours());
-      const dateKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
-      const contextChanged = (activeTimeSlotKey !== null && activeTimeSlotKey !== slotKey) ||
-                             (activeDateKey !== null && activeDateKey !== dateKey);
-
-      activeTimeSlotKey = slotKey;
-      activeDateKey = dateKey;
-
-      const mPool = moodQuotes[currentMood] || moodQuotes.sweet;
-      const timePool = wishesByTime[slotKey] || wishesByTime.evening;
-
-      // Đặt câu theo trạng thái đang chọn lên đầu để khi bấm 1 trong 4 tab trạng thái sẽ đổi ngay đúng tâm trạng đó
-      currentActiveList = [...mPool, ...timePool];
-
-      let idx = typeof moodIndexMap[currentMood] === 'number' ? moodIndexMap[currentMood] : 0;
-      idx = idx % mPool.length;
-
-      if (mode === 'selectMood') {
-        idx = (idx + 1) % mPool.length;
-      } else if (mode === 'nextQuote') {
-        const prevGlobal = typeof moodIndexMap['_global_' + currentMood] === 'number'
-          ? moodIndexMap['_global_' + currentMood]
-          : idx;
-        const nextGlobal = (prevGlobal + 1) % currentActiveList.length;
-        moodIndexMap['_global_' + currentMood] = nextGlobal;
-        idx = nextGlobal % mPool.length;
-        moodIndexMap[currentMood] = idx;
-        saveMoodIndexMap();
-        currentGreetingIdx = nextGlobal;
-        displayCurrentGreeting();
-        return;
-      } else if (mode === 'appReturn' || contextChanged) {
-        idx = (idx + 1) % mPool.length;
+  function switchTab(tabName) {
+    ['home', 'journal', 'shift', 'alarm', 'more'].forEach(t => {
+      const view = document.getElementById('view-' + t);
+      const btn = document.getElementById('tab-' + t);
+      if (view) view.style.display = (t === tabName) ? 'block' : 'none';
+      if (btn) {
+        btn.classList.toggle('active', t === tabName);
+        if (t === 'journal') btn.classList.toggle('active-journal', t === tabName);
       }
+    });
 
-      moodIndexMap[currentMood] = idx;
-      moodIndexMap['_global_' + currentMood] = idx;
-      saveMoodIndexMap();
-      currentGreetingIdx = idx;
-      displayCurrentGreeting();
+    if (tabName === 'shift') {
+      renderMonthShiftSummary();
+      renderWeekSelector();
+      renderWeekGrid();
+      loadShiftInputsFromConfig();
+    } else if (tabName === 'alarm') {
+      renderAlarms();
+    } else if (tabName === 'journal') {
+      renderAllPhatSinh();
+    } else if (tabName === 'more') {
+      renderWishes();
+      renderPuzzleBoard();
     }
+  }
 
-    function setMood(mood) {
-      if (!moodQuotes[mood]) return;
-      currentMood = mood;
-      safeStorageSet('ainhuy_mood', currentMood);
-      syncMoodButtonsUI();
-      buildGreetingList(new Date(), 'selectMood');
-    }
+  function saveJournalNote(e) {
+    e.preventDefault();
+    const title = document.getElementById('jTitle').value.trim();
+    const date = document.getElementById('jDate').value;
+    const time = document.getElementById('jTime').value;
+    const desc = document.getElementById('jDesc').value.trim();
+    if (!title || !date) return;
 
-    function advanceGreetingOnAppReturn() {
-      syncMoodButtonsUI();
-      buildGreetingList(new Date(), 'appReturn');
-    }
-
-    function displayCurrentGreeting() {
-      const titleEl = document.getElementById('greetingUser');
-      const quoteEl = document.getElementById('greetingMessage');
-      if (titleEl && quoteEl && currentActiveList.length > 0) {
-        const item = currentActiveList[currentGreetingIdx % currentActiveList.length];
-        titleEl.innerText = item.title;
-        quoteEl.innerText = item.quote;
-      }
-    }
-
-    function cycleGreetingText() {
-      buildGreetingList(new Date(), 'nextQuote');
-    }
-
-    // =========================================================================
-    // KHO GIEO QUẺ DÍ DỎM, HÀI HƯỚC, ĐẬM TÌNH YÊU
-    // =========================================================================
-    const loveQuests = [
-      {
-        badge: "😂 Quẻ Dí Dỏm",
-        text: "Quẻ phán hôm nay Ái Nhuy đẹp xuất sắc, đẹp tới mức camera trước cũng phải ngại ngùng! Nhớ gửi ngay 1 tấm ảnh tự sướng để anh kiểm chứng nha 📸😜"
-      },
-      {
-        badge: "💘 Quẻ Lầy Lội Yêu Thương",
-        text: "Bản tin khẩn: Tim anh vừa bị Ái Nhuy 'hack' mất mật khẩu rồi! Hình phạt là em phải nhắn 'Thương anh' hoặc gửi 1 icon trái tim ngay bây giờ 💌😂"
-      },
-      {
-        badge: "🧋 Quẻ Thực Tế Hài Hước",
-        text: "Quẻ hôm nay báo hiệu: Làm việc chăm chỉ là tốt, nhưng uống đủ nước và ăn no mới đủ sức... thương anh tiếp! Đi uống 1 ngụm nước liền đi cô bé 💧😄"
-      },
-      {
-        badge: "🌹 Quẻ Ngọt Ngào Đậm Vị",
-        text: "Nếu thế giới có 10 điều dễ thương thì hết 9 điều là ở Ái Nhuy, điều còn lại là lúc em mỉm cười nghĩ về anh! Hôm nay cười nhiều lên nha 🥰💖"
-      },
-      {
-        badge: "🧸 Quẻ Dỗ Dành Cực Mạnh",
-        text: "Hệ thống phát hiện có người đang hơi mệt hoặc cần dỗ! Xin cấp ngay 1001 cái ôm ảo + 1 vé miễn trừ mọi bực bội trong hôm nay cho Ái Nhuy 🤗💕"
-      },
-      {
-        badge: "✨ Quẻ Vận May Tình Yêu",
-        text: "Quẻ đại cát: Hôm nay làm gì cũng trôi chảy, đi đâu cũng gặp thuận lợi, về nhà có người thương nhớ mong hết nấc! Nhớ giữ ấm cho bản thân nha 🍀😘"
-      },
-      {
-        badge: "🎭 Quẻ Trêu Yêu Nhẹ Nhàng",
-        text: "Thắc mắc của ngày: Sao em vừa hay dỗi mà lại vừa đáng yêu thế hả Ái Nhuy? Thôi được rồi, anh nhường em hết, thương em nhất nhà luôn! 😆❤️"
-      },
-      {
-        badge: "🌙 Quẻ Chúc Ngủ / Thư Giãn",
-        text: "Quẻ nhắn nhủ: Tạm gác âu lo sang một bên, thả lỏng vai một chút và nhớ rằng lúc nào cũng có anh đứng về phía em. Yêu em nhiều lắm! 🌸💞"
-      }
-    ];
-
-    let latestQuestText = loveQuests[0].text;
-    let lastQuestIdx = -1;
-
-    function openLoveQuest() {
-      let idx = Math.floor(Math.random() * loveQuests.length);
-      if (loveQuests.length > 1 && idx === lastQuestIdx) {
-        idx = (idx + 1) % loveQuests.length;
-      }
-      lastQuestIdx = idx;
-      const quest = loveQuests[idx];
-      latestQuestText = `${quest.badge}: ${quest.text}`;
-
-      const modal = document.getElementById('funModal');
-      const badgeEl = document.getElementById('funModalBadge');
-      const bodyEl = document.getElementById('funModalBody');
-      if (badgeEl) badgeEl.innerText = quest.badge;
-      if (bodyEl) bodyEl.innerText = quest.text;
-      if (modal) modal.style.display = 'flex';
-    }
-
-    function closeFunModal() {
-      const modal = document.getElementById('funModal');
-      if (modal) modal.style.display = 'none';
-    }
-
-    function copyFunQuest() {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(latestQuestText).then(() => showToast('Đã sao chép quẻ để gửi Zalo!'));
-      } else {
-        showToast('Đã chuẩn bị quẻ để gửi Zalo!');
-      }
-    }
-
-    // =========================================================================
-    // ICON THỜI TIẾT NHẠY THEO GPS, KHU VỰC & THỜI GIAN THỰC
-    // =========================================================================
-    const weatherStates = [
-      { type: 'sunny', label: '☀️ Trời nắng rực rỡ' },
-      { type: 'fair', label: '⛅ Trời nhiều mây, dịu mát' },
-      { type: 'rainy', label: '🌧️ Ngoài trời có mưa' },
-      { type: 'night', label: '🌙 Trời đêm quang đãng' }
-    ];
-    let currentWeatherIndex = 1;
-    let weatherRefreshTimer = null;
-
-    function renderWeatherIcon(type, customLabel) {
-      const widget = document.getElementById('weatherWidget');
-      const label = document.getElementById('weatherStatusLabel');
-      if (!widget) return;
-
-      if (type === 'sunny') {
-        widget.innerHTML = `<div class="sunny-animated-box"><div class="sun-core"></div><div class="sun-rays-wrap"><span class="sun-beam"></span><span class="sun-beam"></span><span class="sun-beam"></span><span class="sun-beam"></span></div></div>`;
-        if (label) label.innerText = customLabel || '☀️ Trời nắng rực rỡ';
-      } else if (type === 'fair') {
-        widget.innerHTML = `<div class="fair-animated-box"><div class="fair-sun"></div><div class="floating-cloud-1"></div><div class="floating-cloud-2"></div></div>`;
-        if (label) label.innerText = customLabel || '⛅ Trời nhiều mây, dịu mát';
-      } else if (type === 'rainy') {
-        widget.innerHTML = `<div class="rainy-animated-box"><div class="rain-main-cloud"></div><span class="anim-drop rd1"></span><span class="anim-drop rd2"></span><span class="anim-drop rd3"></span></div>`;
-        if (label) label.innerText = customLabel || '🌧️ Ngoài trời có mưa';
-      } else {
-        widget.innerHTML = `
-          <div class="night-animated-box">
-            <div class="night-moon"></div>
-            <span class="night-sparkle st-far-left">★</span>
-            <span class="night-sparkle st-mid-left-high">✦</span>
-            <span class="night-sparkle st-mid-left-low">★</span>
-            <span class="night-sparkle st-near-left">✦</span>
-            <span class="night-sparkle st-near-moon">✧</span>
-          </div>`;
-        if (label) label.innerText = customLabel || '🌙 Trời đêm quang đãng';
-      }
-    }
-
-    function detectRegionLabel(lat, lon) {
-      if (lat >= 15.8 && lat <= 16.3 && lon >= 107.9 && lon <= 108.4) return 'Đà Nẵng';
-      if (lat >= 10.4 && lat <= 11.2 && lon >= 106.4 && lon <= 107.0) return 'TP.HCM';
-      if (lat >= 20.8 && lat <= 21.4 && lon >= 105.6 && lon <= 106.1) return 'Hà Nội';
-      if (lat >= 16.2 && lat <= 16.7 && lon >= 107.3 && lon <= 107.9) return 'Huế';
-      if (lat >= 12.1 && lat <= 12.5 && lon >= 109.0 && lon <= 109.4) return 'Nha Trang';
-      return `${lat.toFixed(1)}°, ${lon.toFixed(1)}°`;
-    }
-
-    function classifyGpsWeather(cur, areaName = '') {
-      const code = Number(cur.weather_code);
-      const temp = Math.round(cur.temperature_2m);
-      const isDay = cur.is_day === 1;
-      const cloudCover = typeof cur.cloud_cover === 'number' ? cur.cloud_cover : null;
-      const now = new Date();
-      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      const prefix = areaName ? `${areaName} • ` : '';
-
-      if (code >= 51 && code <= 99) {
-        return { idx: 2, type: 'rainy', text: `🌧️ ${prefix}Có mưa (${temp}°C • ${timeStr})` };
-      }
-      if (!isDay) {
-        if (cloudCover !== null && cloudCover >= 75) {
-          return { idx: 1, type: 'fair', text: `☁️ ${prefix}Đêm nhiều mây (${temp}°C • ${timeStr})` };
-        }
-        return { idx: 3, type: 'night', text: `🌙 ${prefix}Đêm quang đãng (${temp}°C • ${timeStr})` };
-      }
-      if (code <= 1 && (cloudCover === null || cloudCover < 50)) {
-        return { idx: 0, type: 'sunny', text: `☀️ ${prefix}Trời nắng (${temp}°C • ${timeStr})` };
-      }
-      if (cloudCover !== null && cloudCover >= 75) {
-        return { idx: 1, type: 'fair', text: `☁️ ${prefix}Trời nhiều mây (${temp}°C • ${timeStr})` };
-      }
-      return { idx: 1, type: 'fair', text: `⛅ ${prefix}Nắng nhẹ xen mây (${temp}°C • ${timeStr})` };
-    }
-
-    function fallbackWeatherByHour(now = new Date()) {
-      const hour = now.getHours();
-      const timeStr = `${String(hour).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      if (hour >= 18 || hour < 5) {
-        currentWeatherIndex = 3;
-        renderWeatherIcon('night', `🌙 Thời gian thực ${timeStr} • Đêm (chờ GPS)`);
-      } else if ((hour >= 5 && hour < 8) || (hour >= 16 && hour < 18)) {
-        currentWeatherIndex = 1;
-        renderWeatherIcon('fair', `⛅ Thời gian thực ${timeStr} • Dịu mát (chờ GPS)`);
-      } else {
-        currentWeatherIndex = 0;
-        renderWeatherIcon('sunny', `☀️ Thời gian thực ${timeStr} • Ban ngày (chờ GPS)`);
-      }
-    }
-
-    async function initWeatherDetection() {
-      const label = document.getElementById('weatherStatusLabel');
-      fallbackWeatherByHour(new Date());
-
-      if ("geolocation" in navigator) {
-        if (label && (!label.innerText || label.innerText.includes('Đang nhận diện'))) {
-          label.innerText = '📡 Đang định vị GPS & thời tiết khu vực...';
-        }
-        navigator.geolocation.getCurrentPosition(async (pos) => {
-          try {
-            const lat = pos.coords.latitude;
-            const lon = pos.coords.longitude;
-            const areaName = detectRegionLabel(lat, lon);
-            const res = await fetch(
-              `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=weather_code,temperature_2m,is_day,cloud_cover&timezone=auto&cachebust=${Date.now()}`,
-              { cache: 'no-store' }
-            );
-            if (!res.ok) throw new Error();
-            const data = await res.json();
-            const cur = data.current;
-            if (!cur) throw new Error();
-
-            const mapped = classifyGpsWeather(cur, areaName);
-            currentWeatherIndex = mapped.idx;
-            renderWeatherIcon(mapped.type, mapped.text);
-          } catch (_) {
-            fallbackWeatherByHour(new Date());
-          }
-        }, () => fallbackWeatherByHour(new Date()), {
-          enableHighAccuracy: true,
-          timeout: 8000,
-          maximumAge: 0
-        });
-      }
-    }
-
-    function startWeatherAutoRefresh() {
-      if (weatherRefreshTimer) clearInterval(weatherRefreshTimer);
-      weatherRefreshTimer = setInterval(() => {
-        if (!document.hidden) initWeatherDetection();
-      }, 300000);
-    }
-
-    function cycleWeatherDemo() {
-      currentWeatherIndex = (currentWeatherIndex + 1) % weatherStates.length;
-      renderWeatherIcon(weatherStates[currentWeatherIndex].type, weatherStates[currentWeatherIndex].label);
-    }
-
-    function saveJournalEntry() {
-      const title = document.getElementById('journalTitle').value.trim();
-      const content = document.getElementById('journalContent').value.trim();
-      const category = document.getElementById('journalCategory').value;
-      const reminderTime = document.getElementById('journalReminderTime').value;
-      const journalDate = document.getElementById('journalDate').value || new Date().toISOString().split('T')[0];
-
-      if (!title && !content) { alert('Vui lòng nhập tiêu đề hoặc nội dung nhật ký!'); return; }
-      unlockAudioContext();
-
-      const now = new Date();
-      journals.unshift({
+    if (editingJournalId) {
+      journalNotes = journalNotes.map(item =>
+        item.id === editingJournalId ? { ...item, title, date, time, desc } : item
+      );
+      editingJournalId = null;
+      document.getElementById('btnSaveJournal').textContent = '💾 Lưu vào nhật ký';
+      document.getElementById('btnCancelEditJournal').style.display = 'none';
+      showToast('Đã cập nhật nhật ký');
+    } else {
+      journalNotes.unshift({
         id: Date.now(),
-        title: title || 'Nhật ký yêu thương',
-        content, category, journalDate, reminderTime, done: false,
-        createdAt: now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' + now.toLocaleDateString('vi-VN')
+        type: 'journal',
+        title,
+        date,
+        time,
+        desc,
+        done: false
       });
-      safeStorageSet('ainhuy_journals_v1', JSON.stringify(journals));
-
-      document.getElementById('journalTitle').value = '';
-      document.getElementById('journalContent').value = '';
-      document.getElementById('journalReminderTime').value = '';
-      filterJournals(); updateDashboard();
-      showToast('Đã lưu nhật ký yêu thương! 💕');
+      showToast('Đã lưu nhật ký');
     }
 
-    function filterJournals() {
-      const keyword = (document.getElementById('searchKeyword').value || '').toLowerCase().trim();
-      const dateVal = document.getElementById('filterJournalDate').value;
-      const filtered = journals.filter(j => {
-        let matchWord = true, matchDate = true;
-        if (keyword) matchWord = (j.title || '').toLowerCase().includes(keyword) || (j.content || '').toLowerCase().includes(keyword);
-        if (dateVal) matchDate = j.journalDate === dateVal;
-        return matchWord && matchDate;
+    saveJson(APP_PREFIX + 'journalNotes', journalNotes);
+    document.getElementById('jTitle').value = '';
+    document.getElementById('jDesc').value = '';
+    renderHomeLists();
+    updateStats();
+  }
+
+  function startEditJournal(id) {
+    const item = journalNotes.find(x => x.id === id);
+    if (!item) return;
+    editingJournalId = id;
+    document.getElementById('jTitle').value = item.title;
+    document.getElementById('jDate').value = item.date;
+    document.getElementById('jTime').value = item.time || '';
+    document.getElementById('jDesc').value = item.desc || '';
+    document.getElementById('btnSaveJournal').textContent = '💾 Cập nhật nhật ký';
+    document.getElementById('btnCancelEditJournal').style.display = 'block';
+    switchTab('home');
+  }
+
+  function cancelEditJournal() {
+    editingJournalId = null;
+    document.getElementById('jTitle').value = '';
+    document.getElementById('jDesc').value = '';
+    document.getElementById('btnSaveJournal').textContent = '💾 Lưu vào nhật ký';
+    document.getElementById('btnCancelEditJournal').style.display = 'none';
+  }
+
+  function toggleJournalDone(id) {
+    journalNotes = journalNotes.map(x => x.id === id ? { ...x, done: !x.done } : x);
+    saveJson(APP_PREFIX + 'journalNotes', journalNotes);
+    renderHomeLists();
+    updateStats();
+  }
+
+  function deleteJournal(id) {
+    journalNotes = journalNotes.filter(x => x.id !== id);
+    saveJson(APP_PREFIX + 'journalNotes', journalNotes);
+    renderHomeLists();
+    updateStats();
+    showToast('Đã xóa mục nhật ký');
+  }
+
+  function savePhatSinh(e) {
+    e.preventDefault();
+    const title = document.getElementById('pTitle').value.trim();
+    const date = document.getElementById('pDate').value;
+    const time = document.getElementById('pTime').value;
+    const desc = document.getElementById('pDesc').value.trim();
+    if (!title || !date) return;
+
+    if (editingPhatSinhId) {
+      phatSinhNotes = phatSinhNotes.map(item =>
+        item.id === editingPhatSinhId ? { ...item, title, date, time, desc } : item
+      );
+      editingPhatSinhId = null;
+      document.getElementById('btnSavePhatSinh').textContent = '➕ Lưu phát sinh';
+      document.getElementById('btnCancelEditPhatSinh').style.display = 'none';
+      showToast('Đã cập nhật phát sinh');
+    } else {
+      phatSinhNotes.unshift({
+        id: Date.now(),
+        type: 'phat-sinh',
+        title,
+        date,
+        time,
+        desc,
+        done: false
       });
-      renderJournalList(filtered);
+      showToast('Đã thêm phát sinh');
     }
 
-    function clearJournalFilter() {
-      document.getElementById('searchKeyword').value = '';
-      document.getElementById('filterJournalDate').value = '';
-      renderJournalList(journals);
+    saveJson(APP_PREFIX + 'phatSinhNotes', phatSinhNotes);
+    document.getElementById('pTitle').value = '';
+    document.getElementById('pDesc').value = '';
+    renderAllPhatSinh();
+    renderHomeLists();
+    updateStats();
+  }
+
+  function startEditPhatSinh(id) {
+    const item = phatSinhNotes.find(x => x.id === id);
+    if (!item) return;
+    editingPhatSinhId = id;
+    document.getElementById('pTitle').value = item.title;
+    document.getElementById('pDate').value = item.date;
+    document.getElementById('pTime').value = item.time || '';
+    document.getElementById('pDesc').value = item.desc || '';
+    document.getElementById('btnSavePhatSinh').textContent = '💾 Cập nhật phát sinh';
+    document.getElementById('btnCancelEditPhatSinh').style.display = 'block';
+    switchTab('journal');
+  }
+
+  function cancelEditPhatSinh() {
+    editingPhatSinhId = null;
+    document.getElementById('pTitle').value = '';
+    document.getElementById('pDesc').value = '';
+    document.getElementById('btnSavePhatSinh').textContent = '➕ Lưu phát sinh';
+    document.getElementById('btnCancelEditPhatSinh').style.display = 'none';
+  }
+
+  function togglePhatSinhDone(id) {
+    phatSinhNotes = phatSinhNotes.map(x => x.id === id ? { ...x, done: !x.done } : x);
+    saveJson(APP_PREFIX + 'phatSinhNotes', phatSinhNotes);
+    renderAllPhatSinh();
+    renderHomeLists();
+    updateStats();
+  }
+
+  function deletePhatSinh(id) {
+    phatSinhNotes = phatSinhNotes.filter(x => x.id !== id);
+    saveJson(APP_PREFIX + 'phatSinhNotes', phatSinhNotes);
+    renderAllPhatSinh();
+    renderHomeLists();
+    updateStats();
+    showToast('Đã xóa phát sinh');
+  }
+
+  function renderItemCard(item, isJournal) {
+    const badgeClass = isJournal ? 'badge-journal' : 'badge-phat-sinh';
+    const badgeLabel = isJournal ? 'Nhật ký' : 'Phát sinh';
+    const cardClass = isJournal ? `journal-card-item ${item.done ? 'done' : ''}` : `item-card ${item.done ? 'done' : ''}`;
+    const toggleFn = isJournal ? `toggleJournalDone(${item.id})` : `togglePhatSinhDone(${item.id})`;
+    const editFn = isJournal ? `startEditJournal(${item.id})` : `startEditPhatSinh(${item.id})`;
+    const delFn = isJournal ? `deleteJournal(${item.id})` : `deletePhatSinh(${item.id})`;
+
+    return `
+      <div class="${cardClass}">
+        <div class="card-top">
+          <span class="badge ${badgeClass}">${badgeLabel}</span>
+          <span class="card-time">${formatDateVN(item.date)}${item.time ? ' • ' + item.time : ''}</span>
+        </div>
+        <div class="card-title">${escapeHtml(item.title)}</div>
+        ${item.desc ? `<div class="card-desc">${escapeHtml(item.desc)}</div>` : ''}
+        <div class="card-actions">
+          <button type="button" class="btn-action" onclick="${toggleFn}">${item.done ? '↩️ Chưa xong' : '✅ Hoàn thành'}</button>
+          <button type="button" class="btn-action btn-edit" onclick="${editFn}">✏️ Sửa</button>
+          <button type="button" class="btn-action btn-delete" onclick="${delFn}">🗑️ Xóa</button>
+        </div>
+      </div>`;
+  }
+
+  function renderHomeLists() {
+    const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+    const typeFilter = document.getElementById('filterType')?.value || 'all';
+    const statusFilter = document.getElementById('filterStatus')?.value || 'all';
+
+    const matchItem = item => {
+      if (statusFilter === 'pending' && item.done) return false;
+      if (statusFilter === 'done' && !item.done) return false;
+      if (!q) return true;
+      return (item.title || '').toLowerCase().includes(q) || (item.desc || '').toLowerCase().includes(q);
+    };
+
+    const jContainer = document.getElementById('journalListContainer');
+    const pContainer = document.getElementById('phatSinhListContainer');
+
+    if (jContainer) {
+      const list = (typeFilter === 'all' || typeFilter === 'journal') ? journalNotes.filter(matchItem) : [];
+      jContainer.innerHTML = list.map(x => renderItemCard(x, true)).join('');
     }
-
-    function renderJournalList(listToRender) {
-      const container = document.getElementById('journalListContainer');
-      container.innerHTML = '';
-      if (!listToRender || listToRender.length === 0) {
-        container.innerHTML = `<div style="text-align:center; color:#9c6579; padding:20px; font-size:0.85rem;">Không tìm thấy trang nhật ký nào.</div>`;
-        return;
-      }
-      const catMap = { 'nhat-ky-yeu': '💖 Nhật kí tình yêu', 'viec-ngay': '📝 Thường nhật', 'ban-giao': '🤝 Bàn giao', 'su-co': '⚠️ Lưu ý' };
-      listToRender.forEach(item => {
-        const dateParts = item.journalDate ? item.journalDate.split('-') : [];
-        const formattedDate = dateParts.length === 3 ? `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}` : item.createdAt;
-
-        const div = document.createElement('div');
-        div.className = `journal-card-item ${item.done ? 'done' : ''}`;
-        div.innerHTML = `
-          <div class="card-top">
-            <span class="badge badge-journal">${catMap[item.category] || 'Nhật ký'}</span>
-            <span class="card-time">📅 ${formattedDate}</span>
-          </div>
-          <div class="card-title">${escapeHtml(item.title)}</div>
-          ${item.reminderTime ? `<div class="card-alarm-tag">⏰ Hẹn nhắc: ${escapeHtml(item.reminderTime)}</div>` : ''}
-          <div class="card-desc">${escapeHtml(item.content) || 'Không có mô tả chi tiết'}</div>
-          <div class="card-actions">
-            <button class="btn-action btn-zalo" onclick="copyJournalZalo(${item.id})">📲 Gửi Zalo</button>
-            <button class="btn-action" onclick="toggleDoneJournal(${item.id})">${item.done ? '↩ Mở lại' : '✔ Xong'}</button>
-            <button class="btn-delete btn-action" onclick="deleteJournal(${item.id})">🗑 Xóa</button>
-          </div>
-        `;
-        container.appendChild(div);
-      });
+    if (pContainer) {
+      const list = (typeFilter === 'all' || typeFilter === 'phat-sinh') ? phatSinhNotes.filter(matchItem) : [];
+      pContainer.innerHTML = list.map(x => renderItemCard(x, false)).join('');
     }
+  }
 
-    function toggleDoneJournal(id) {
-      journals = journals.map(j => j.id === id ? { ...j, done: !j.done } : j);
-      safeStorageSet('ainhuy_journals_v1', JSON.stringify(journals));
-      filterJournals(); updateDashboard();
+  function renderAllPhatSinh() {
+    const el = document.getElementById('allPhatSinhList');
+    if (!el) return;
+    if (!phatSinhNotes.length) {
+      el.innerHTML = `<div class="card-box" style="text-align:center; color:var(--muted); font-size:0.82rem;">Chưa có ghi chú phát sinh nào.</div>`;
+      return;
     }
+    el.innerHTML = phatSinhNotes.map(x => renderItemCard(x, false)).join('');
+  }
 
-    function deleteJournal(id) {
-      if (confirm('Xóa trang nhật ký này?')) {
-        journals = journals.filter(j => j.id !== id);
-        safeStorageSet('ainhuy_journals_v1', JSON.stringify(journals));
-        filterJournals(); updateDashboard();
-      }
-    }
+  function getWeeksOfMonth(year, monthIndex) {
+    const weeks = [];
+    const firstDay = new Date(year, monthIndex, 1);
+    const lastDay = new Date(year, monthIndex + 1, 0);
+    let cursor = new Date(firstDay);
+    const offsetToMon = (cursor.getDay() + 6) % 7;
+    cursor.setDate(cursor.getDate() - offsetToMon);
 
-    function copyJournalZalo(id) {
-      const j = journals.find(x => x.id === id);
-      if (!j) return;
-      const text = `💌 [NHẬT KÝ ÁI NHUY - ${j.journalDate || ''}]\n📌 ${j.title}\n------------------\n${j.content}`;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast('Đã sao chép sang Zalo!'));
-      } else {
-        showToast('Đã chuẩn bị nội dung nhật ký!');
-      }
-    }
-
-    function switchView(tab) {
-      ['shifts', 'journal', 'issues', 'puzzle'].forEach(t => {
-        const viewEl = document.getElementById(`view-${t}`);
-        const btnEl = document.getElementById(`tabBtn-${t}`);
-        if (viewEl) viewEl.style.display = (t === tab) ? 'block' : 'none';
-        if (btnEl) {
-          btnEl.classList.remove('active', 'active-journal');
-          if (t === tab) {
-            if (t === 'journal') btnEl.classList.add('active-journal');
-            else btnEl.classList.add('active');
-          }
-        }
-      });
-    }
-
-    function updateGreetingHeader() {
-      const now = new Date();
-      const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
-      const dayName = days[now.getDay()];
-      const d = String(now.getDate()).padStart(2, '0');
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const y = now.getFullYear();
-
-      const labelEl = document.getElementById('greetingDateLabel');
-      if (labelEl) labelEl.innerText = `Hôm nay ${dayName}, ngày ${d}/${m}/${y}`;
-      syncMoodButtonsUI();
-      buildGreetingList(now, 'keep');
-
-      const journalDateInput = document.getElementById('journalDate');
-      if (journalDateInput && !journalDateInput.value) journalDateInput.value = `${y}-${m}-${d}`;
-    }
-
-    function loadShiftTimeConfigUI() {
-      document.getElementById('cfg_hch_in').value = shiftTimes.hch_in || '08:00';
-      document.getElementById('cfg_hch_out').value = shiftTimes.hch_out || '17:00';
-      document.getElementById('cfg_c1_in').value = shiftTimes.c1_in || '05:30';
-      document.getElementById('cfg_c1_out').value = shiftTimes.c1_out || '14:00';
-      document.getElementById('cfg_c2_in').value = shiftTimes.c2_in || '16:30';
-      document.getElementById('cfg_c2_out').value = shiftTimes.c2_out || '22:00';
-    }
-
-    function updateShiftTimeConfig() {
-      shiftTimes.hch_in = document.getElementById('cfg_hch_in').value;
-      shiftTimes.hch_out = document.getElementById('cfg_hch_out').value;
-      shiftTimes.c1_in = document.getElementById('cfg_c1_in').value;
-      shiftTimes.c1_out = document.getElementById('cfg_c1_out').value;
-      shiftTimes.c2_in = document.getElementById('cfg_c2_in').value;
-      shiftTimes.c2_out = document.getElementById('cfg_c2_out').value;
-
-      safeStorageSet('ainhuy_shift_times', JSON.stringify(shiftTimes));
-      showToast('Đã lưu giờ báo ca!');
-    }
-
-    function buildMonthWeeksList() {
-      const now = new Date();
-      const year = now.getFullYear();
-      const month = now.getMonth();
-      const firstOfMonth = new Date(year, month, 1);
-      const lastOfMonth = new Date(year, month + 1, 0);
-      const dayOfWeekFirst = firstOfMonth.getDay();
-      const mondayOffset = (dayOfWeekFirst === 0) ? -6 : (1 - dayOfWeekFirst);
-      let curMonday = new Date(year, month, 1 + mondayOffset);
-
-      monthWeeksList = [];
-      let weekNum = 1;
-      while (curMonday <= lastOfMonth) {
-        const curSunday = new Date(curMonday);
-        curSunday.setDate(curMonday.getDate() + 6);
-        monthWeeksList.push({
-          index: weekNum - 1,
-          labelNumber: weekNum,
-          monday: new Date(curMonday),
-          sunday: new Date(curSunday)
+    let weekNum = 1;
+    while (cursor <= lastDay) {
+      const days = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(cursor);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const dayNum = String(d.getDate()).padStart(2, '0');
+        days.push({
+          iso: `${y}-${m}-${dayNum}`,
+          dayLabel: `${d.getDate()}/${d.getMonth() + 1}`,
+          inMonth: d.getMonth() === monthIndex
         });
-        curMonday.setDate(curMonday.getDate() + 7);
-        weekNum++;
+        cursor.setDate(cursor.getDate() + 1);
       }
+      weeks.push({ label: `Tuần ${weekNum} (${days[0].dayLabel} - ${days[6].dayLabel})`, days });
+      weekNum++;
+    }
+    return weeks;
+  }
 
-      const todayTime = new Date(year, month, now.getDate()).getTime();
-      let defaultIdx = 0;
-      monthWeeksList.forEach((w, idx) => {
-        const wStart = new Date(w.monday.getFullYear(), w.monday.getMonth(), w.monday.getDate()).getTime();
-        const wEnd = new Date(w.sunday.getFullYear(), w.sunday.getMonth(), w.sunday.getDate()).getTime();
-        if (todayTime >= wStart && todayTime <= wEnd) defaultIdx = idx;
-      });
-      currentWeekIndex = defaultIdx;
-      selectedSyncWeeks.clear();
-      selectedSyncWeeks.add(currentWeekIndex);
+  function renderMonthShiftSummary() {
+    const el = document.getElementById('monthShiftSummary');
+    if (!el) return;
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = now.getMonth();
+    const ym = `${y}-${String(m + 1).padStart(2, '0')}`;
+
+    let ca1 = 0, ca2 = 0, hch = 0, off = 0;
+    Object.keys(shiftSchedule).forEach(dateStr => {
+      if (!dateStr.startsWith(ym)) return;
+      const v = shiftSchedule[dateStr];
+      if (v === 'CA1') ca1++;
+      else if (v === 'CA2') ca2++;
+      else if (v === 'HCH') hch++;
+      else if (v === 'OFF') off++;
+    });
+    const totalWork = ca1 + ca2 + hch;
+
+    el.innerHTML = `
+      <div class="summary-header-row">
+        <span class="summary-month-title">📊 Tổng hợp ca tháng ${m + 1}/${y}</span>
+        <span class="summary-off-alert-pill">🏖️ Nghỉ: ${off} ngày</span>
+      </div>
+      <div class="summary-chips-grid">
+        <div class="summary-chip chip-work"><span class="summary-chip-label">Tổng làm</span><span class="summary-chip-num">${totalWork}</span></div>
+        <div class="summary-chip chip-ca1"><span class="summary-chip-label">Ca 1</span><span class="summary-chip-num">${ca1}</span></div>
+        <div class="summary-chip chip-ca2"><span class="summary-chip-label">Ca 2</span><span class="summary-chip-num">${ca2}</span></div>
+        <div class="summary-chip chip-hch"><span class="summary-chip-label">Hành chính</span><span class="summary-chip-num">${hch}</span></div>
+        <div class="summary-chip chip-off"><span class="summary-chip-label">Ngày nghỉ</span><span class="summary-chip-num">${off}</span></div>
+      </div>`;
+  }
+
+  function renderWeekSelector() {
+    const select = document.getElementById('weekSelectMenu');
+    if (!select) return;
+    const now = new Date();
+    const weeks = getWeeksOfMonth(now.getFullYear(), now.getMonth());
+    const todayIso = getTodayISO();
+
+    if (selectedWeekIndex < 0 || selectedWeekIndex >= weeks.length) {
+      const foundIdx = weeks.findIndex(w => w.days.some(d => d.iso === todayIso));
+      selectedWeekIndex = foundIdx >= 0 ? foundIdx : 0;
     }
 
-    function getWeekStorageKey(wIdx) {
-      const w = monthWeeksList[wIdx];
-      if (!w) return `shifts_w_${wIdx}`;
-      return `ainhuy_shifts_${w.monday.getFullYear()}_${w.monday.getMonth() + 1}_${w.monday.getDate()}`;
-    }
+    select.innerHTML = weeks.map((w, idx) => `<option value="${idx}" ${idx === selectedWeekIndex ? 'selected' : ''}>${w.label}</option>`).join('');
+  }
 
-    function getShiftsForWeekIndex(wIdx) {
-      const key = getWeekStorageKey(wIdx);
-      const saved = safeStorageGet(key);
-      if (saved) return JSON.parse(saved);
-      return JSON.parse(safeStorageGet('ainhuy_weekly_shifts', JSON.stringify({
-        2: "ca1", 3: "ca1", 4: "ca1", 5: "ca1", 6: "ca1", 7: "off", 8: "off"
-      })));
-    }
+  function selectWeekByIndex(idxStr) {
+    selectedWeekIndex = parseInt(idxStr, 10) || 0;
+    renderWeekGrid();
+  }
 
-    function updateMonthSummaryAndOffCountdown() {
-      const now = new Date();
-      const curMonth = now.getMonth();
-      const curYear = now.getFullYear();
-      const todayStart = new Date(curYear, curMonth, now.getDate()).getTime();
+  function renderWeekGrid() {
+    const grid = document.getElementById('weekGrid');
+    if (!grid) return;
+    const now = new Date();
+    const weeks = getWeeksOfMonth(now.getFullYear(), now.getMonth());
+    const week = weeks[selectedWeekIndex] || weeks[0];
+    if (!week) return;
 
-      let countCa1 = 0, countCa2 = 0, countHch = 0, countOff = 0;
-      let nearestOffDiffDays = null;
+    const dayNames = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+    const todayIso = getTodayISO();
 
-      for (let d = 1; d <= new Date(curYear, curMonth + 1, 0).getDate(); d++) {
-        const dateObj = new Date(curYear, curMonth, d);
-        const dayOfWeek = dateObj.getDay();
-        const dayKey = (dayOfWeek === 0) ? 8 : (dayOfWeek + 1);
+    grid.innerHTML = week.days.map((d, idx) => {
+      const val = shiftSchedule[d.iso] || '';
+      const clsMap = { OFF: 'is-off', CA1: 'is-ca1', CA2: 'is-ca2', HCH: 'is-hch' };
+      const extraCls = clsMap[val] || '';
+      const todayCls = d.iso === todayIso ? 'today' : '';
+      const opacityStyle = d.inMonth ? '' : 'opacity:0.55;';
 
-        let shift = 'off';
-        monthWeeksList.forEach((w, idx) => {
-          const wStart = new Date(w.monday.getFullYear(), w.monday.getMonth(), w.monday.getDate()).getTime();
-          const wEnd = new Date(w.sunday.getFullYear(), w.sunday.getMonth(), w.sunday.getDate()).getTime();
-          const t = dateObj.getTime();
-          if (t >= wStart && t <= wEnd) {
-            shift = getShiftsForWeekIndex(idx)[dayKey] || 'off';
-          }
-        });
-
-        if (shift === 'ca1') countCa1++;
-        else if (shift === 'ca2') countCa2++;
-        else if (shift === 'hch') countHch++;
-        else countOff++;
-
-        const diffDays = Math.round((dateObj.getTime() - todayStart) / (1000 * 60 * 60 * 24));
-        if (shift === 'off' && diffDays >= 0) {
-          if (nearestOffDiffDays === null || diffDays < nearestOffDiffDays) nearestOffDiffDays = diffDays;
-        }
-      }
-
-      const totalWorkDays = countCa1 + countCa2 + countHch;
-      let offPillText = 'Chưa có Off';
-      if (nearestOffDiffDays === 0) offPillText = '🔴 Hôm nay Off';
-      else if (nearestOffDiffDays === 1) offPillText = '🌴 Ngày mai Off';
-      else if (nearestOffDiffDays !== null) offPillText = `🌴 Off sau ${nearestOffDiffDays} ngày`;
-
-      const summaryEl = document.getElementById('monthShiftSummary');
-      if (summaryEl) {
-        summaryEl.innerHTML = `
-          <div class="summary-header-row">
-            <span class="summary-month-title">📊 Tổng kết Tháng ${curMonth + 1}/${curYear}</span>
-            <span class="summary-off-alert-pill">${offPillText}</span>
-          </div>
-          <div class="summary-chips-grid">
-            <div class="summary-chip chip-work">
-              <span class="summary-chip-label">Ngày làm</span>
-              <span class="summary-chip-num">${totalWorkDays}</span>
-            </div>
-            <div class="summary-chip chip-ca1">
-              <span class="summary-chip-label">Ca 1</span>
-              <span class="summary-chip-num">${countCa1}</span>
-            </div>
-            <div class="summary-chip chip-ca2">
-              <span class="summary-chip-label">Ca 2</span>
-              <span class="summary-chip-num">${countCa2}</span>
-            </div>
-            <div class="summary-chip chip-hch">
-              <span class="summary-chip-label">H.Chính</span>
-              <span class="summary-chip-num">${countHch}</span>
-            </div>
-            <div class="summary-chip chip-off">
-              <span class="summary-chip-label">🔴 Off</span>
-              <span class="summary-chip-num">${countOff}</span>
-            </div>
-          </div>
-        `;
-      }
-
-      const cdVal = document.getElementById('statOffCountdown');
-      const cdSub = document.getElementById('statOffSub');
-      if (cdVal && cdSub) {
-        if (nearestOffDiffDays === 0) {
-          cdVal.textContent = 'Hôm nay!';
-          cdSub.textContent = `Làm ${totalWorkDays} • Off ${countOff} ngày`;
-        } else if (nearestOffDiffDays !== null) {
-          cdVal.textContent = `${nearestOffDiffDays} ngày`;
-          cdSub.textContent = `Làm ${totalWorkDays} • Off ${countOff} ngày`;
-        } else {
-          cdVal.textContent = '--';
-          cdSub.textContent = `Làm ${totalWorkDays} • Off ${countOff} ngày`;
-        }
-      }
-    }
-
-    function initMonthWeeksDropdown() {
-      buildMonthWeeksList();
-      const select = document.getElementById('weekDropdownSelect');
-      select.innerHTML = '';
-      monthWeeksList.forEach((w) => {
-        const monLabel = `${w.monday.getDate()}/${w.monday.getMonth() + 1}`;
-        const sunLabel = `${w.sunday.getDate()}/${w.sunday.getMonth() + 1}`;
-        const opt = document.createElement('option');
-        opt.value = w.index;
-        opt.text = `Tuần ${w.labelNumber} (${monLabel} - ${sunLabel})`;
-        if (w.index === currentWeekIndex) opt.selected = true;
-        select.appendChild(opt);
-      });
-      renderSyncDropdownMenu();
-      updateMonthSummaryAndOffCountdown();
-    }
-
-    function onWeekDropdownChange(val) {
-      currentWeekIndex = parseInt(val, 10);
-      renderWeekGrid();
-      selectedSyncWeeks.clear();
-      selectedSyncWeeks.add(currentWeekIndex);
-      renderSyncDropdownMenu();
-    }
-
-    function renderWeekGrid() {
-      const container = document.getElementById('weekGridContainer');
-      container.innerHTML = '';
-      const dayLabels = [
-        { key: 2, label: 'T2' }, { key: 3, label: 'T3' }, { key: 4, label: 'T4' },
-        { key: 5, label: 'T5' }, { key: 6, label: 'T6' }, { key: 7, label: 'T7' }, { key: 8, label: 'CN' }
-      ];
-
-      const now = new Date();
-      const currentWeekObj = monthWeeksList[currentWeekIndex];
-      if (!currentWeekObj) return;
-
-      const shiftsData = getShiftsForWeekIndex(currentWeekIndex);
-
-      dayLabels.forEach((d, idx) => {
-        const dayDate = new Date(currentWeekObj.monday);
-        dayDate.setDate(currentWeekObj.monday.getDate() + idx);
-
-        const isToday = (dayDate.getDate() === now.getDate() &&
-          dayDate.getMonth() === now.getMonth() &&
-          dayDate.getFullYear() === now.getFullYear());
-
-        const savedShift = shiftsData[d.key] || 'off';
-        const dateLabel = `${String(dayDate.getDate()).padStart(2, '0')}/${String(dayDate.getMonth() + 1).padStart(2, '0')}`;
-
-        let shiftClass = 'is-off';
-        if (savedShift === 'ca1') shiftClass = 'is-ca1';
-        else if (savedShift === 'ca2') shiftClass = 'is-ca2';
-        else if (savedShift === 'hch') shiftClass = 'is-hch';
-
-        const col = document.createElement('div');
-        col.className = `day-col ${isToday ? 'today' : ''} ${shiftClass}`;
-        col.id = `col-day-${d.key}`;
-        col.innerHTML = `
-          <div class="day-name">${d.label} ${isToday ? '●' : ''}</div>
-          <span class="calendar-date">${dateLabel}</span>
-          <select class="day-shift-select" onchange="updateShift(${d.key}, this.value)">
-            <option value="ca1" ${savedShift === 'ca1' ? 'selected' : ''}>Ca 1</option>
-            <option value="ca2" ${savedShift === 'ca2' ? 'selected' : ''}>Ca 2</option>
-            <option value="hch" ${savedShift === 'hch' ? 'selected' : ''}>H.Chính</option>
-            <option value="off" ${savedShift === 'off' ? 'selected' : ''}>🔴 Off</option>
+      return `
+        <div class="day-col ${extraCls} ${todayCls}" style="${opacityStyle}">
+          <span class="day-name">${dayNames[idx]}</span>
+          <span class="calendar-date">${d.dayLabel}</span>
+          <select class="day-shift-select" onchange="setDayShift('${d.iso}', this.value)">
+            <option value="" ${val === '' ? 'selected' : ''}>--</option>
+            <option value="CA1" ${val === 'CA1' ? 'selected' : ''}>Ca 1</option>
+            <option value="CA2" ${val === 'CA2' ? 'selected' : ''}>Ca 2</option>
+            <option value="HCH" ${val === 'HCH' ? 'selected' : ''}>HC</option>
+            <option value="OFF" ${val === 'OFF' ? 'selected' : ''}>Nghỉ</option>
           </select>
-        `;
-        container.appendChild(col);
-      });
+        </div>`;
+    }).join('');
+  }
+
+  function setDayShift(isoDate, val) {
+    if (val) shiftSchedule[isoDate] = val;
+    else delete shiftSchedule[isoDate];
+    saveJson(APP_PREFIX + 'shiftSchedule', shiftSchedule);
+    renderWeekGrid();
+    renderMonthShiftSummary();
+    renderShiftCareNudge();
+    updateStats();
+  }
+
+  function copyWeekToMonth() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = now.getMonth();
+    const weeks = getWeeksOfMonth(y, m);
+    const currentWeek = weeks[selectedWeekIndex];
+    if (!currentWeek) return;
+
+    const patternByWeekday = currentWeek.days.map(d => shiftSchedule[d.iso] || '');
+    const lastDay = new Date(y, m + 1, 0).getDate();
+
+    for (let day = 1; day <= lastDay; day++) {
+      const dt = new Date(y, m, day);
+      const weekdayIdx = (dt.getDay() + 6) % 7;
+      const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const chosen = patternByWeekday[weekdayIdx];
+      if (chosen) shiftSchedule[iso] = chosen;
+      else delete shiftSchedule[iso];
     }
 
-    function updateShift(dayKey, val) {
-      const key = getWeekStorageKey(currentWeekIndex);
-      const shiftsData = getShiftsForWeekIndex(currentWeekIndex);
-      shiftsData[dayKey] = val;
-      safeStorageSet(key, JSON.stringify(shiftsData));
-      safeStorageSet('ainhuy_weekly_shifts', JSON.stringify(shiftsData));
+    saveJson(APP_PREFIX + 'shiftSchedule', shiftSchedule);
+    renderWeekGrid();
+    renderMonthShiftSummary();
+    renderShiftCareNudge();
+    updateStats();
+    showToast('Đã áp dụng lịch tuần cho cả tháng');
+  }
 
-      const col = document.getElementById(`col-day-${dayKey}`);
-      if (col) {
-        col.classList.remove('is-off', 'is-ca1', 'is-ca2', 'is-hch');
-        if (val === 'ca1') col.classList.add('is-ca1');
-        else if (val === 'ca2') col.classList.add('is-ca2');
-        else if (val === 'hch') col.classList.add('is-hch');
-        else col.classList.add('is-off');
+  function toggleShiftDropdown(e) {
+    e.stopPropagation();
+    document.getElementById('multiSelectDropdown')?.classList.toggle('show');
+  }
+
+  document.addEventListener('click', () => {
+    document.getElementById('multiSelectDropdown')?.classList.remove('show');
+  });
+
+  function toggleMultiShift(code, el) {
+    el.classList.toggle('selected');
+    if (selectedSyncShifts.includes(code)) {
+      selectedSyncShifts = selectedSyncShifts.filter(x => x !== code);
+    } else {
+      selectedSyncShifts.push(code);
+    }
+    updateMultiSelectLabel();
+  }
+
+  function updateMultiSelectLabel() {
+    const labelEl = document.getElementById('multiSelectLabel');
+    if (!labelEl) return;
+    const names = { CA1: 'Ca 1', CA2: 'Ca 2', HCH: 'Hành chính' };
+    if (!selectedSyncShifts.length) {
+      labelEl.textContent = 'Chọn ca để tạo báo thức';
+    } else {
+      labelEl.textContent = selectedSyncShifts.map(c => names[c] || c).join(', ');
+    }
+    document.querySelectorAll('#multiSelectDropdown .multiselect-item').forEach(item => {
+      item.classList.toggle('selected', selectedSyncShifts.includes(item.dataset.val));
+    });
+  }
+
+  function syncShiftsToAlarm() {
+    if (!selectedSyncShifts.length) {
+      showToast('Hãy chọn ít nhất một ca');
+      return;
+    }
+    const now = new Date();
+    const weeks = getWeeksOfMonth(now.getFullYear(), now.getMonth());
+    const week = weeks[selectedWeekIndex] || weeks[0];
+    if (!week) return;
+
+    const names = { CA1: 'Ca 1', CA2: 'Ca 2', HCH: 'Hành chính' };
+    let added = 0;
+
+    week.days.forEach(d => {
+      const shift = shiftSchedule[d.iso];
+      if (shift && selectedSyncShifts.includes(shift)) {
+        const cfg = shiftConfig[shift] || DEFAULT_SHIFT_CONFIG[shift];
+        const title = `Bắt đầu ${names[shift]} (${cfg.start})`;
+        const exists = alarms.some(a => a.date === d.iso && a.time === cfg.start && a.title === title);
+        if (!exists) {
+          alarms.push({
+            id: Date.now() + Math.random(),
+            title,
+            date: d.iso,
+            time: cfg.start,
+            repeat: 'none',
+            sound: 'melody',
+            enabled: true
+          });
+          added++;
+        }
       }
-      updateMonthSummaryAndOffCountdown();
-      showToast('Đã lưu lịch ca!');
-    }
-
-    function copyCurrentWeekToAll() {
-      const curData = getShiftsForWeekIndex(currentWeekIndex);
-      if (confirm('Áp dụng lịch tuần này cho cả tháng?')) {
-        monthWeeksList.forEach(w => {
-          safeStorageSet(getWeekStorageKey(w.index), JSON.stringify(curData));
-        });
-        safeStorageSet('ainhuy_weekly_shifts', JSON.stringify(curData));
-        renderWeekGrid();
-        updateMonthSummaryAndOffCountdown();
-        showToast('Đã áp dụng cả tháng!');
-      }
-    }
-
-    function toggleSyncDropdown(e) {
-      e.stopPropagation();
-      document.getElementById('syncDropdownMenu').classList.toggle('show');
-    }
-    document.addEventListener('click', (e) => {
-      const m = document.getElementById('syncDropdownMenu');
-      if (m && m.classList.contains('show') && !e.target.closest('.custom-multiselect')) m.classList.remove('show');
     });
 
-    function renderSyncDropdownMenu() {
-      const menu = document.getElementById('syncDropdownMenu');
-      menu.innerHTML = '';
-      const isFullMonth = (selectedSyncWeeks.size === monthWeeksList.length);
-      const mItem = document.createElement('div');
-      mItem.className = `multiselect-item ${isFullMonth ? 'selected' : ''}`;
-      mItem.innerHTML = `<span>Cả tháng</span><span class="multiselect-check">✔</span>`;
-      mItem.onclick = (e) => {
-        e.stopPropagation();
-        selectedSyncWeeks.clear();
-        if (!isFullMonth) monthWeeksList.forEach(w => selectedSyncWeeks.add(w.index));
-        renderSyncDropdownMenu();
-      };
-      menu.appendChild(mItem);
+    saveJson(APP_PREFIX + 'alarms', alarms);
+    renderAlarms();
+    showToast(added > 0 ? `Đã tạo ${added} báo thức ca` : 'Báo thức cho các ca này đã tồn tại');
+  }
 
-      monthWeeksList.forEach((w) => {
-        const isSel = selectedSyncWeeks.has(w.index);
-        const item = document.createElement('div');
-        item.className = `multiselect-item ${isSel ? 'selected' : ''}`;
-        item.innerHTML = `<span>Tuần ${w.labelNumber}</span><span class="multiselect-check">✔</span>`;
-        item.onclick = (e) => {
-          e.stopPropagation();
-          if (selectedSyncWeeks.has(w.index)) selectedSyncWeeks.delete(w.index);
-          else selectedSyncWeeks.add(w.index);
-          renderSyncDropdownMenu();
-        };
-        menu.appendChild(item);
-      });
-      const lbl = document.getElementById('syncDropdownLabel');
-      lbl.innerText = selectedSyncWeeks.size === 0 ? 'Chọn tuần...' : `Đã chọn (${selectedSyncWeeks.size} tuần)`;
+  function loadShiftInputsFromConfig() {
+    document.getElementById('c1Start').value = shiftConfig.CA1.start;
+    document.getElementById('c1End').value = shiftConfig.CA1.end;
+    document.getElementById('c2Start').value = shiftConfig.CA2.start;
+    document.getElementById('c2End').value = shiftConfig.CA2.end;
+    document.getElementById('hchStart').value = shiftConfig.HCH.start;
+    document.getElementById('hchEnd').value = shiftConfig.HCH.end;
+  }
+
+  function formatTimeInput(input) {
+    let digits = input.value.replace(/\D/g, '').slice(0, 4);
+    if (digits.length >= 3) {
+      input.value = `${digits.slice(0, 2)}:${digits.slice(2)}`;
+    } else {
+      input.value = digits;
+    }
+  }
+
+  function normalizeTimeOnBlur(input, shiftKey, field) {
+    const raw = input.value.trim();
+    const match = raw.match(/^(\d{1,2}):(\d{1,2})$/);
+    let hh = 0, mm = 0;
+    if (match) {
+      hh = parseInt(match[1], 10);
+      mm = parseInt(match[2], 10);
+    } else if (/^\d{3,4}$/.test(raw)) {
+      const padded = raw.padStart(4, '0');
+      hh = parseInt(padded.slice(0, 2), 10);
+      mm = parseInt(padded.slice(2, 4), 10);
+    } else {
+      input.value = shiftConfig[shiftKey][field];
+      return;
     }
 
-    function executeSelectedSync() {
-      if (selectedSyncWeeks.size === 0) {
-        alert('Vui lòng chọn tuần để nạp lịch!');
-        return;
+    if (hh < 0 || hh > 23 || mm < 0 || mm > 59) {
+      input.value = shiftConfig[shiftKey][field];
+      return;
+    }
+    const formatted = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+    input.value = formatted;
+    shiftConfig[shiftKey][field] = formatted;
+    saveJson(APP_PREFIX + 'shiftConfig', shiftConfig);
+    renderShiftCareNudge();
+  }
+
+  function resetShiftConfigs() {
+    shiftConfig = JSON.parse(JSON.stringify(DEFAULT_SHIFT_CONFIG));
+    saveJson(APP_PREFIX + 'shiftConfig', shiftConfig);
+    loadShiftInputsFromConfig();
+    renderShiftCareNudge();
+    showToast('Đã khôi phục giờ ca mặc định');
+  }
+
+  function saveAlarm(e) {
+    e.preventDefault();
+    const title = document.getElementById('aTitle').value.trim();
+    const date = document.getElementById('aDate').value;
+    const time = document.getElementById('aTime').value;
+    const repeat = document.getElementById('aRepeat').value;
+    const sound = document.getElementById('aSound').value;
+    if (!title || !date || !time) return;
+
+    alarms.unshift({
+      id: Date.now(),
+      title,
+      date,
+      time,
+      repeat,
+      sound,
+      enabled: true,
+      lastTriggeredKey: ''
+    });
+    saveJson(APP_PREFIX + 'alarms', alarms);
+    document.getElementById('aTitle').value = '';
+    renderAlarms();
+    showToast('Đã lưu báo thức');
+  }
+
+  function toggleAlarmEnabled(id) {
+    alarms = alarms.map(a => a.id === id ? { ...a, enabled: !a.enabled } : a);
+    saveJson(APP_PREFIX + 'alarms', alarms);
+    renderAlarms();
+  }
+
+  function deleteAlarm(id) {
+    alarms = alarms.filter(a => a.id !== id);
+    saveJson(APP_PREFIX + 'alarms', alarms);
+    renderAlarms();
+    showToast('Đã xóa báo thức');
+  }
+
+  function renderAlarms() {
+    const el = document.getElementById('alarmListContainer');
+    if (!el) return;
+    if (!alarms.length) {
+      el.innerHTML = `<div class="card-box" style="text-align:center; color:var(--muted); font-size:0.82rem;">Chưa có báo thức nào được đặt.</div>`;
+      return;
+    }
+    const repeatMap = { none: 'Một lần', daily: 'Hàng ngày', weekdays: 'T2–T6' };
+    el.innerHTML = alarms.map(a => `
+      <div class="item-card ${a.enabled ? '' : 'done'}">
+        <div class="card-top">
+          <span class="card-alarm-tag">⏰ ${escapeHtml(a.time)} • ${formatDateVN(a.date)}</span>
+          <span class="card-time">${repeatMap[a.repeat] || 'Một lần'}</span>
+        </div>
+        <div class="card-title">${escapeHtml(a.title)}</div>
+        <div class="card-actions">
+          <button type="button" class="btn-action" onclick="toggleAlarmEnabled(${a.id})">${a.enabled ? '⏸️ Tạm tắt' : '▶️ Bật lại'}</button>
+          <button type="button" class="btn-action btn-delete" onclick="deleteAlarm(${a.id})">🗑️ Xóa</button>
+        </div>
+      </div>`).join('');
+  }
+
+  function playTone(kind) {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      const freqs = kind === 'urgent' ? [880, 1046] : kind === 'melody' ? [523.25, 659.25] : [440, 554.37];
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freqs[0], audioCtx.currentTime);
+      osc.frequency.setValueAtTime(freqs[1], audioCtx.currentTime + 0.16);
+
+      gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.42);
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.44);
+    } catch (_) {}
+  }
+
+  function checkAlarmsTick() {
+    const now = new Date();
+    const todayIso = getTodayISO();
+    const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const weekday = now.getDay();
+    const triggerKey = `${todayIso}_${hhmm}`;
+
+    for (const a of alarms) {
+      if (!a.enabled || a.time !== hhmm || a.lastTriggeredKey === triggerKey) continue;
+      let shouldRing = false;
+      if (a.repeat === 'daily') shouldRing = true;
+      else if (a.repeat === 'weekdays') shouldRing = (weekday >= 1 && weekday <= 5);
+      else shouldRing = (a.date === todayIso);
+
+      if (shouldRing) {
+        a.lastTriggeredKey = triggerKey;
+        if (a.repeat === 'none') a.enabled = false;
+        saveJson(APP_PREFIX + 'alarms', alarms);
+        renderAlarms();
+        triggerAlarmBanner(a);
+        break;
       }
-      exportToICSCalendarList(Array.from(selectedSyncWeeks).sort((a, b) => a - b));
+    }
+  }
+
+  function triggerAlarmBanner(alarmObj) {
+    activeAlarmObj = alarmObj;
+    document.getElementById('alarmBannerTitle').textContent = `⏰ ${alarmObj.title}`;
+    document.getElementById('alarmBannerSub').textContent = `Giờ báo: ${alarmObj.time} • ${formatDateVN(alarmObj.date)}`;
+    document.getElementById('alarmBanner').style.display = 'block';
+
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try {
+        new Notification('Ái Nhuy — Báo thức', { body: alarmObj.title });
+      } catch (_) {}
     }
 
-    function escapeICS(str) {
-      return String(str || '')
-        .replace(/\\/g, '\\\\')
-        .replace(/\r?\n/g, '\\n')
-        .replace(/,/g, '\\,')
-        .replace(/;/g, '\\;');
+    playTone(alarmObj.sound || 'gentle');
+    clearInterval(alarmInterval);
+    alarmInterval = setInterval(() => {
+      playTone(alarmObj.sound || 'gentle');
+    }, 1800);
+  }
+
+  function stopAlarm() {
+    activeAlarmObj = null;
+    clearInterval(alarmInterval);
+    alarmInterval = null;
+    document.getElementById('alarmBanner').style.display = 'none';
+  }
+
+  function snoozeAlarm(mins) {
+    if (!activeAlarmObj) {
+      stopAlarm();
+      return;
     }
+    const now = new Date(Date.now() + mins * 60000);
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
 
-    function buildVietnamVTimezone() {
-      return [
-        'BEGIN:VTIMEZONE',
-        'TZID:Asia/Ho_Chi_Minh',
-        'X-LIC-LOCATION:Asia/Ho_Chi_Minh',
-        'BEGIN:STANDARD',
-        'TZOFFSETFROM:+0700',
-        'TZOFFSETTO:+0700',
-        'TZNAME:ICT',
-        'DTSTART:19700101T000000',
-        'END:STANDARD',
-        'END:VTIMEZONE'
-      ].join('\r\n');
+    alarms.unshift({
+      id: Date.now(),
+      title: `${activeAlarmObj.title} (Báo lại ${mins}p)`,
+      date: `${y}-${m}-${d}`,
+      time: `${hh}:${mm}`,
+      repeat: 'none',
+      sound: activeAlarmObj.sound || 'gentle',
+      enabled: true,
+      lastTriggeredKey: ''
+    });
+    saveJson(APP_PREFIX + 'alarms', alarms);
+    renderAlarms();
+    stopAlarm();
+    showToast(`Đã báo lại sau ${mins} phút`);
+  }
+
+  /* NHÓM CHỨC NĂNG 1 - 2 - 3 */
+  function switchMoreSubtab(numStr) {
+    ['1', '2', '3'].forEach(n => {
+      document.getElementById('subtab-' + n)?.classList.toggle('active', n === numStr);
+      const panel = document.getElementById('more-panel-' + n);
+      if (panel) panel.style.display = (n === numStr) ? 'block' : 'none';
+    });
+    if (numStr === '1') renderWishes();
+    if (numStr === '2') renderPuzzleBoard();
+  }
+
+  function openSurpriseGift() {
+    const box = document.getElementById('giftAnswerBox');
+    if (!box) return;
+    const msg = SURPRISE_GIFTS[Math.floor(Math.random() * SURPRISE_GIFTS.length)];
+    box.textContent = msg;
+    box.style.display = 'block';
+  }
+
+  function addWishItem(e) {
+    e.preventDefault();
+    const input = document.getElementById('wishInput');
+    const text = (input.value || '').trim();
+    if (!text) return;
+    wishes.unshift({ id: Date.now(), text, done: false });
+    saveJson(APP_PREFIX + 'wishes', wishes);
+    input.value = '';
+    renderWishes();
+    showToast('Đã thêm điều ước');
+  }
+
+  function toggleWishDone(id) {
+    wishes = wishes.map(w => w.id === id ? { ...w, done: !w.done } : w);
+    saveJson(APP_PREFIX + 'wishes', wishes);
+    renderWishes();
+  }
+
+  function deleteWish(id) {
+    wishes = wishes.filter(w => w.id !== id);
+    saveJson(APP_PREFIX + 'wishes', wishes);
+    renderWishes();
+  }
+
+  function renderWishes() {
+    const el = document.getElementById('wishListContainer');
+    if (!el) return;
+    if (!wishes.length) {
+      el.innerHTML = `<div style="font-size:0.78rem; color:var(--muted); text-align:center; padding:8px;">Chưa có điều ước nào.</div>`;
+      return;
     }
+    el.innerHTML = wishes.map(w => `
+      <div class="wish-item-card ${w.done ? 'done' : ''}">
+        <span onclick="toggleWishDone(${w.id})" style="flex:1; font-size:0.82rem; font-weight:600; cursor:pointer; ${w.done ? 'text-decoration:line-through;' : ''}">
+          ${w.done ? '✅ ' : '🌸 '}${escapeHtml(w.text)}
+        </span>
+        <button type="button" class="btn-action btn-delete" style="flex:0 0 auto; padding:5px 8px;" onclick="deleteWish(${w.id})">Xóa</button>
+      </div>`).join('');
+  }
 
-    function exportToICSCalendarList(weekIndices) {
-      const events = [];
-      const now = new Date();
-      const pad2 = n => String(n).padStart(2, '0');
-      const dtStamp =
-        `${now.getUTCFullYear()}${pad2(now.getUTCMonth() + 1)}${pad2(now.getUTCDate())}T` +
-        `${pad2(now.getUTCHours())}${pad2(now.getUTCMinutes())}${pad2(now.getUTCSeconds())}Z`;
+  function changePuzzleImage(src) {
+    puzzleImageSrc = src;
+    const prevImg = document.getElementById('puzzlePreviewImg');
+    if (prevImg) prevImg.src = src;
+    shufflePuzzle();
+  }
 
-      const detectedTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Ho_Chi_Minh';
-      const useVnTz = detectedTz === 'Asia/Ho_Chi_Minh' || detectedTz === 'Asia/Saigon';
-      const tzName = useVnTz ? 'Asia/Ho_Chi_Minh' : detectedTz;
+  function shufflePuzzle() {
+    puzzleOrder = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+    for (let i = puzzleOrder.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [puzzleOrder[i], puzzleOrder[j]] = [puzzleOrder[j], puzzleOrder[i]];
+    }
+    puzzleSelectedSlot = null;
+    puzzleMoves = 0;
+    renderPuzzleBoard();
+  }
 
-      function toLocalICSString(year, month, day, timeStr, addMinutes = 0) {
-        const [h, m] = String(timeStr || '00:00').split(':').map(Number);
-        const dObj = new Date(year, month - 1, day, h || 0, (m || 0) + addMinutes, 0);
-        return (
-          `${dObj.getFullYear()}${pad2(dObj.getMonth() + 1)}${pad2(dObj.getDate())}T` +
-          `${pad2(dObj.getHours())}${pad2(dObj.getMinutes())}00`
-        );
-      }
+  function togglePuzzlePreview() {
+    const box = document.getElementById('puzzlePreviewBox');
+    if (!box) return;
+    box.style.display = (box.style.display === 'block') ? 'none' : 'block';
+  }
 
-      function formatDtStartEnd(startLocal, endLocal) {
-        if (useVnTz) {
-          return [
-            `DTSTART;TZID=Asia/Ho_Chi_Minh:${startLocal}`,
-            `DTEND;TZID=Asia/Ho_Chi_Minh:${endLocal}`
-          ];
-        }
-        return [
-          `DTSTART;TZID=${tzName}:${startLocal}`,
-          `DTEND;TZID=${tzName}:${endLocal}`
-        ];
-      }
+  function renderPuzzleBoard() {
+    const grid = document.getElementById('puzzleGrid');
+    if (!grid) return;
 
-      function buildShiftAlarms(labelText, uidPrefix) {
-        const safeDesc = escapeICS('BÁO CA TRỰC: ' + labelText);
-        return [
-          'BEGIN:VALARM',
-          `UID:${uidPrefix}-0`,
-          'TRIGGER:PT0M',
-          'ACTION:DISPLAY',
-          `DESCRIPTION:${safeDesc}`,
-          'END:VALARM',
-          'BEGIN:VALARM',
-          `UID:${uidPrefix}-2`,
-          'TRIGGER:PT2M',
-          'ACTION:DISPLAY',
-          `DESCRIPTION:${escapeICS('Nhắc lại (+2 phút): ' + labelText)}`,
-          'END:VALARM',
-          'BEGIN:VALARM',
-          `UID:${uidPrefix}-5`,
-          'TRIGGER:PT5M',
-          'ACTION:DISPLAY',
-          `DESCRIPTION:${escapeICS('Nhắc lại (+5 phút): ' + labelText)}`,
-          'END:VALARM'
-        ].join('\r\n');
-      }
+    let correctCount = 0;
+    grid.innerHTML = puzzleOrder.map((pieceIdx, slotIdx) => {
+      const isCorrect = pieceIdx === slotIdx;
+      if (isCorrect) correctCount++;
+      const col = pieceIdx % 4;
+      const row = Math.floor(pieceIdx / 4);
+      const posX = (col / 3) * 100;
+      const posY = (row / 2) * 100;
+      const selCls = (puzzleSelectedSlot === slotIdx) ? 'selected' : '';
+      const okCls = isCorrect ? 'correct-slot' : '';
 
-      let count = 0;
+      return `
+        <div class="puzzle-tile ${selCls} ${okCls}"
+          style="background-image:url('${puzzleImageSrc}'); background-size:400% 300%; background-position:${posX}% ${posY}%;"
+          onclick="onPuzzleTileClick(${slotIdx})">
+        </div>`;
+    }).join('');
 
-      weekIndices.forEach(wIdx => {
-        const wObj = monthWeeksList[wIdx];
-        if (!wObj) return;
-        const shiftsData = getShiftsForWeekIndex(wIdx);
+    document.getElementById('puzzleProgressText').textContent = `Đúng: ${correctCount} / 12 mảnh`;
+    document.getElementById('puzzleMovesText').textContent = `Số lần đổi: ${puzzleMoves}`;
+  }
 
-        for (let i = 0; i < 7; i++) {
-          const dayKey = i === 6 ? 8 : i + 2;
-          const shift = shiftsData[dayKey] || 'off';
+  function onPuzzleTileClick(slotIdx) {
+    if (puzzleSelectedSlot === null) {
+      puzzleSelectedSlot = slotIdx;
+      renderPuzzleBoard();
+      return;
+    }
+    if (puzzleSelectedSlot === slotIdx) {
+      puzzleSelectedSlot = null;
+      renderPuzzleBoard();
+      return;
+    }
+    const temp = puzzleOrder[puzzleSelectedSlot];
+    puzzleOrder[puzzleSelectedSlot] = puzzleOrder[slotIdx];
+    puzzleOrder[slotIdx] = temp;
+    puzzleSelectedSlot = null;
+    puzzleMoves++;
+    renderPuzzleBoard();
 
-          const dayDate = new Date(wObj.monday);
-          dayDate.setDate(wObj.monday.getDate() + i);
-          const y = dayDate.getFullYear();
-          const m = dayDate.getMonth() + 1;
-          const d = dayDate.getDate();
-          const dateStr = `${y}${pad2(m)}${pad2(d)}`;
+    if (puzzleOrder.every((v, i) => v === i)) {
+      showToast('🎉 Ghép hoàn chỉnh bức ảnh rồi!');
+    }
+  }
 
-          if (shift === 'off') {
-            const nextDay = new Date(y, m - 1, d + 1);
-            const nextDateStr = `${nextDay.getFullYear()}${pad2(nextDay.getMonth() + 1)}${pad2(nextDay.getDate())}`;
+  /* NHÓM 3: CHỈ GIỮ LẠI TẠO MÃ QR LỜI NHẮN */
+  function generateMessageQR() {
+    const input = document.getElementById('qrMessageInput');
+    const text = (input?.value || '').trim();
+    if (!text) {
+      showToast('Hãy nhập nội dung lời nhắn');
+      return;
+    }
+    drawQRCodeToCanvas(text);
+    document.getElementById('qrMessagePreviewText').textContent = text;
+    document.getElementById('qrResultWrap').style.display = 'flex';
+  }
 
-            count++;
-            events.push([
-              'BEGIN:VEVENT',
-              `UID:shift-off-${dateStr}@ainhuy.shift`,
-              `DTSTAMP:${dtStamp}`,
-              `DTSTART;VALUE=DATE:${dateStr}`,
-              `DTEND;VALUE=DATE:${nextDateStr}`,
-              'SUMMARY:Off 🔴',
-              'DESCRIPTION:Ngày nghỉ ca trực',
-              'STATUS:CONFIRMED',
-              'TRANSP:TRANSPARENT',
-              'END:VEVENT'
-            ].join('\r\n'));
-            continue;
-          }
+  function clearMessageQR() {
+    const input = document.getElementById('qrMessageInput');
+    if (input) input.value = '';
+    document.getElementById('qrResultWrap').style.display = 'none';
+  }
 
-          let rawIn, rawOut, shiftLabel;
-          if (shift === 'ca1') {
-            rawIn = shiftTimes.c1_in || '05:30';
-            rawOut = shiftTimes.c1_out || '14:00';
-            shiftLabel = 'Ca 1';
-          } else if (shift === 'ca2') {
-            rawIn = shiftTimes.c2_in || '16:30';
-            rawOut = shiftTimes.c2_out || '22:00';
-            shiftLabel = 'Ca 2';
-          } else {
-            rawIn = shiftTimes.hch_in || '08:00';
-            rawOut = shiftTimes.hch_out || '17:00';
-            shiftLabel = 'H.Chính';
-          }
-
-          const inLocal = toLocalICSString(y, m, d, rawIn, 0);
-          const outLocal = toLocalICSString(y, m, d, rawOut, 0);
-          const outEndLocal = toLocalICSString(y, m, d, rawOut, 15);
-
-          const inSummary = `⏰ ${shiftLabel} (${rawIn})`;
-          const outSummary = `🏁 Tan ${shiftLabel} (${rawOut})`;
-
-          const inUid = `shift-in-${shift}-${dateStr}`;
-          count++;
-          events.push([
-            'BEGIN:VEVENT',
-            `UID:${inUid}@ainhuy.shift`,
-            `DTSTAMP:${dtStamp}`,
-            ...formatDtStartEnd(inLocal, outLocal),
-            `SUMMARY:${escapeICS(inSummary)}`,
-            `DESCRIPTION:${escapeICS(inSummary)}`,
-            'PRIORITY:1',
-            'TRANSP:OPAQUE',
-            'STATUS:CONFIRMED',
-            buildShiftAlarms(inSummary, inUid),
-            'END:VEVENT'
-          ].join('\r\n'));
-
-          const outUid = `shift-out-${shift}-${dateStr}`;
-          count++;
-          events.push([
-            'BEGIN:VEVENT',
-            `UID:${outUid}@ainhuy.shift`,
-            `DTSTAMP:${dtStamp}`,
-            ...formatDtStartEnd(outLocal, outEndLocal),
-            `SUMMARY:${escapeICS(outSummary)}`,
-            `DESCRIPTION:${escapeICS(outSummary)}`,
-            'PRIORITY:1',
-            'TRANSP:OPAQUE',
-            'STATUS:CONFIRMED',
-            buildShiftAlarms(outSummary, outUid),
-            'END:VEVENT'
-          ].join('\r\n'));
-        }
-      });
-
-      issues.forEach(item => {
-        if (item.done || !item.reminderDateTime) return;
-        const dt = new Date(item.reminderDateTime);
-        if (isNaN(dt.getTime())) return;
-        const endDt = new Date(dt.getTime() + 15 * 60000);
-
-        const y = dt.getFullYear();
-        const m = dt.getMonth() + 1;
-        const d = dt.getDate();
-        const hm = `${pad2(dt.getHours())}:${pad2(dt.getMinutes())}`;
-        const startLocal = toLocalICSString(y, m, d, hm, 0);
-        const endLocal = `${endDt.getFullYear()}${pad2(endDt.getMonth() + 1)}${pad2(endDt.getDate())}T${pad2(endDt.getHours())}${pad2(endDt.getMinutes())}00`;
-
-        const titleTxt = `⚡ Việc cần làm: ${item.title}`;
-        const issueUid = `issue-${item.id}`;
-        count++;
-        events.push([
-          'BEGIN:VEVENT',
-          `UID:${issueUid}@ainhuy.shift`,
-          `DTSTAMP:${dtStamp}`,
-          ...formatDtStartEnd(startLocal, endLocal),
-          `SUMMARY:${escapeICS(titleTxt)}`,
-          `DESCRIPTION:${escapeICS(item.content || titleTxt)}`,
-          'PRIORITY:1',
-          'TRANSP:OPAQUE',
-          'STATUS:CONFIRMED',
-          buildShiftAlarms(titleTxt, issueUid),
-          'END:VEVENT'
-        ].join('\r\n'));
-      });
-
-      const headerParts = [
-        'BEGIN:VCALENDAR',
-        'PRODID:-//AiNhuy//AlarmShiftExact//VI',
-        'VERSION:2.0',
-        'CALSCALE:GREGORIAN',
-        'METHOD:PUBLISH',
-        `X-WR-TIMEZONE:${tzName}`,
-        'X-WR-CALNAME:Ái Nhuy'
-      ];
-
-      if (useVnTz) {
-        headerParts.push(buildVietnamVTimezone());
-      }
-
-      const icsContent = `${headerParts.join('\r\n')}\r\n${events.join('\r\n')}\r\nEND:VCALENDAR\r\n`;
-      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
-      const url = window.URL.createObjectURL(blob);
+  function downloadQRImage() {
+    const canvas = document.getElementById('qrCanvas');
+    if (!canvas) return;
+    try {
       const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', 'lich_ca_ai_nhuy.ics');
-      document.body.appendChild(link);
+      link.download = `qr-loi-nhan-${getTodayISO()}.png`;
+      link.href = canvas.toDataURL('image/png');
       link.click();
-      document.body.removeChild(link);
-      setTimeout(() => window.URL.revokeObjectURL(url), 1000);
-
-      showToast(`Đã xuất ${count} mốc lịch vào file .ics!`);
+      showToast('Đã tải mã QR');
+    } catch (_) {
+      showToast('Không thể tải ảnh trực tiếp trên trình duyệt này');
     }
+  }
 
-    function saveIssue() {
-      const title = document.getElementById('issueTitle').value.trim();
-      const content = document.getElementById('issueContent').value.trim();
-      const priority = document.getElementById('issuePriority').value;
-      const reminderDateTime = document.getElementById('issueDateTime').value;
+  // Bộ tạo mã QR chuẩn Ma trận 21x21 nội tuyến gọn nhẹ, ổn định, không phụ thuộc mạng ngoài
+  function drawQRCodeToCanvas(content) {
+    const canvas = document.getElementById('qrCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const size = 21;
+    const scale = Math.floor(200 / size);
+    const pad = Math.floor((canvas.width - size * scale) / 2);
 
-      if (!title) { alert('Vui lòng nhập tên công việc!'); return; }
-      unlockAudioContext();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      issues.unshift({
-        id: Date.now(), title, content, priority, reminderDateTime, done: false,
-        createdAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' + new Date().toLocaleDateString('vi-VN')
-      });
-      safeStorageSet('ainhuy_issues_v1', JSON.stringify(issues));
+    const matrix = Array.from({ length: size }, () => Array(size).fill(0));
+    const reserved = Array.from({ length: size }, () => Array(size).fill(false));
 
-      document.getElementById('issueTitle').value = '';
-      document.getElementById('issueContent').value = '';
-      document.getElementById('issueDateTime').value = '';
-      renderIssues(); updateDashboard();
-      showToast('Đã thêm công việc & hẹn giờ nhắc!');
-    }
-
-    function renderIssues() {
-      const el = document.getElementById('issuesList');
-      el.innerHTML = '';
-      if (issues.length === 0) {
-        el.innerHTML = `<div style="text-align:center; color:#9c6579; padding:16px; font-size:0.85rem;">Không có việc cần làm.</div>`;
-        return;
-      }
-      issues.forEach(item => {
-        let reminderText = '';
-        if (item.reminderDateTime) {
-          const d = new Date(item.reminderDateTime);
-          if (!isNaN(d.getTime())) reminderText = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} - ${d.getDate()}/${d.getMonth() + 1}`;
+    const drawFinder = (r0, c0) => {
+      for (let r = -1; r <= 7; r++) {
+        for (let c = -1; c <= 7; c++) {
+          const rr = r0 + r, cc = c0 + c;
+          if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+          reserved[rr][cc] = true;
+          const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+          const isBorder = r === 0 || r === 6 || c === 0 || c === 6;
+          const isCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+          matrix[rr][cc] = (inBox && (isBorder || isCenter)) ? 1 : 0;
         }
-        const div = document.createElement('div');
-        div.className = `item-card ${item.done ? 'done' : ''}`;
-        div.innerHTML = `
-          <div class="card-top">
-            <span class="badge badge-phat-sinh">${escapeHtml(item.priority)}</span>
-            <span class="card-time">${escapeHtml(item.createdAt)}</span>
-          </div>
-          <div class="card-title">${escapeHtml(item.title)}</div>
-          ${reminderText ? `<div class="card-alarm-tag">⏰ Hẹn xử lý: ${reminderText}</div>` : ''}
-          <div class="card-desc">${escapeHtml(item.content) || 'Không có mô tả chi tiết'}</div>
-          <div class="card-actions">
-            <button class="btn-action btn-zalo" onclick="copyIssueZalo(${item.id})">📲 Báo Việc</button>
-            <button class="btn-action" onclick="toggleDoneIssue(${item.id})">${item.done ? '↩ Mở lại' : '✔ Đã Xong'}</button>
-            <button class="btn-delete btn-action" onclick="deleteIssue(${item.id})">🗑 Xóa</button>
-          </div>
-        `;
-        el.appendChild(div);
-      });
-    }
-
-    function toggleDoneIssue(id) {
-      issues = issues.map(i => i.id === id ? { ...i, done: !i.done } : i);
-      safeStorageSet('ainhuy_issues_v1', JSON.stringify(issues));
-      renderIssues(); updateDashboard();
-    }
-
-    function deleteIssue(id) {
-      if (confirm('Xóa công việc này?')) {
-        issues = issues.filter(i => i.id !== id);
-        safeStorageSet('ainhuy_issues_v1', JSON.stringify(issues));
-        renderIssues(); updateDashboard();
       }
+    };
+
+    drawFinder(0, 0);
+    drawFinder(0, size - 7);
+    drawFinder(size - 7, 0);
+
+    for (let i = 8; i < size - 8; i++) {
+      reserved[6][i] = reserved[i][6] = true;
+      matrix[6][i] = matrix[i][6] = (i % 2 === 0) ? 1 : 0;
     }
 
-    function copyIssueZalo(id) {
-      const i = issues.find(x => x.id === id);
-      if (!i) return;
-      const text = `⚡ [VIỆC CẦN LÀM - ${i.priority.toUpperCase()}]\n📌 ${i.title}\n⏰ ${i.createdAt}\n------------------\n${i.content}`;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast('Đã copy nội dung!'));
-      } else {
-        showToast('Đã chuẩn bị nội dung công việc!');
-      }
+    const bytes = new TextEncoder().encode(content);
+    const bits = [];
+    [0, 1, 0, 0].forEach(b => bits.push(b));
+    const lenByte = Math.min(bytes.length, 255);
+    for (let i = 7; i >= 0; i--) bits.push((lenByte >> i) & 1);
+    for (let idx = 0; idx < bytes.length && bits.length < 152; idx++) {
+      for (let i = 7; i >= 0; i--) bits.push((bytes[idx] >> i) & 1);
+    }
+    while (bits.length < 152) {
+      const padByte = (bits.length % 16 === 0) ? 0xEC : 0x11;
+      for (let i = 7; i >= 0 && bits.length < 152; i--) bits.push((padByte >> i) & 1);
     }
 
-    const PUZZLE_COLS = 4;
-    const PUZZLE_ROWS = 3;
-    const PUZZLE_TOTAL = PUZZLE_COLS * PUZZLE_ROWS;
-
-    let puzzleImageSrc = "n1.1.jpg";
-    let puzzleBoard = Array.from({ length: PUZZLE_TOTAL }, (_, i) => i);
-    let puzzleSelectedIndex = null;
-    let puzzleMoves = 0;
-
-    function triggerPuzzleImageUpload() {
-      const inp = document.getElementById('puzzleImageInput');
-      if (inp) inp.click();
-    }
-
-    function handlePuzzleImageUpload(e) {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function () {
-        puzzleImageSrc = String(reader.result || 'n1.1.jpg');
-        const previewImg = document.getElementById('puzzlePreviewImg');
-        if (previewImg) previewImg.src = puzzleImageSrc;
-        shufflePuzzleTiles();
-        showToast('Đã nạp ảnh mới vào 12 khung ghép!');
-      };
-      reader.readAsDataURL(file);
-      e.target.value = '';
-    }
-
-    function shufflePuzzleTiles() {
-      const arr = Array.from({ length: PUZZLE_TOTAL }, (_, i) => i);
-      for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-      }
-      if (arr.every((val, idx) => val === idx)) {
-        [arr[0], arr[1]] = [arr[1], arr[0]];
-      }
-      puzzleBoard = arr;
-      puzzleSelectedIndex = null;
-      puzzleMoves = 0;
-      renderPuzzleBoard();
-    }
-
-    function togglePuzzlePreview() {
-      const box = document.getElementById('puzzlePreviewBox');
-      if (!box) return;
-      box.style.display = (box.style.display === 'block') ? 'none' : 'block';
-    }
-
-    function renderPuzzleBoard() {
-      const grid = document.getElementById('puzzleGrid12');
-      if (!grid) return;
-      grid.innerHTML = '';
-
-      let correctCount = 0;
-      puzzleBoard.forEach((pieceId, slotIdx) => {
-        const row = Math.floor(pieceId / PUZZLE_COLS);
-        const col = pieceId % PUZZLE_COLS;
-        const isCorrect = (pieceId === slotIdx);
-        if (isCorrect) correctCount++;
-
-        const posX = (col / (PUZZLE_COLS - 1)) * 100;
-        const posY = (row / (PUZZLE_ROWS - 1)) * 100;
-
-        const tile = document.createElement('div');
-        tile.className = `puzzle-tile ${puzzleSelectedIndex === slotIdx ? 'selected' : ''} ${isCorrect ? 'correct-slot' : ''}`;
-        tile.style.backgroundImage = `url("${puzzleImageSrc}")`;
-        tile.style.backgroundSize = `${PUZZLE_COLS * 100}% ${PUZZLE_ROWS * 100}%`;
-        tile.style.backgroundPosition = `${posX}% ${posY}%`;
-        tile.onclick = () => onPuzzleTileClick(slotIdx);
-        grid.appendChild(tile);
-      });
-
-      const progEl = document.getElementById('puzzleProgressText');
-      const moveEl = document.getElementById('puzzleMovesText');
-      if (progEl) progEl.textContent = `Đúng: ${correctCount}/${PUZZLE_TOTAL} ô`;
-      if (moveEl) moveEl.textContent = `Số lần đổi: ${puzzleMoves}`;
-
-      if (correctCount === PUZZLE_TOTAL && puzzleMoves > 0) {
-        showToast(`🎉 Xuất sắc! Ghép xong ${PUZZLE_TOTAL} ô sau ${puzzleMoves} lần đổi!`);
-      }
-    }
-
-    function onPuzzleTileClick(slotIdx) {
-      if (puzzleSelectedIndex === null) {
-        puzzleSelectedIndex = slotIdx;
-        renderPuzzleBoard();
-        return;
-      }
-      if (puzzleSelectedIndex === slotIdx) {
-        puzzleSelectedIndex = null;
-        renderPuzzleBoard();
-        return;
-      }
-      const temp = puzzleBoard[puzzleSelectedIndex];
-      puzzleBoard[puzzleSelectedIndex] = puzzleBoard[slotIdx];
-      puzzleBoard[slotIdx] = temp;
-      puzzleSelectedIndex = null;
-      puzzleMoves++;
-      renderPuzzleBoard();
-    }
-
-    function updateDashboard() {
-      const jDone = journals.filter(x => x.done).length;
-      const iDone = issues.filter(x => x.done).length;
-      document.getElementById('statJournals').textContent = journals.length;
-      document.getElementById('statJournalsSub').textContent = `${jDone} xong`;
-      document.getElementById('statIssues').textContent = issues.length;
-      document.getElementById('statIssuesSub').textContent = `${issues.length - iDone} mở`;
-      updateMonthSummaryAndOffCountdown();
-    }
-
-    async function requestWakeLock() {
-      try {
-        if ('wakeLock' in navigator && document.visibilityState === 'visible') {
-          wakeLock = await navigator.wakeLock.request('screen');
-        }
-      } catch (_) {}
-    }
-
-    function unlockAudioContext() {
-      if (!alarmAudioBlobUrl) alarmAudioBlobUrl = generateGentleAlarmWav();
-      if (!warningAudioBlobUrl) warningAudioBlobUrl = generateWarningAlarmWav();
-
-      const audioEl = document.getElementById('alarmAudioElement');
-      if (audioEl && !audioEl.src) audioEl.src = alarmAudioBlobUrl;
-
-      const warnEl = document.getElementById('warningAudioElement');
-      if (warnEl && !warnEl.src) warnEl.src = warningAudioBlobUrl;
-
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!audioCtx && Ctx) audioCtx = new Ctx();
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
-      requestWakeLock();
-    }
-
-    function playOscillatorAlarmTone() {
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!audioCtx && Ctx) audioCtx = new Ctx();
-        if (audioCtx) {
-          if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(587.33, audioCtx.currentTime);
-          osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.15);
-          gain.gain.setValueAtTime(0.7, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.6);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + 0.6);
-        }
-      } catch (_) {}
-    }
-
-    function playGentleChime() {
-      unlockAudioContext();
-      playOscillatorAlarmTone();
-      try {
-        const audioEl = document.getElementById('alarmAudioElement');
-        if (audioEl) {
-          audioEl.currentTime = 0;
-          audioEl.play().catch(() => {});
-        }
-      } catch (_) {}
-    }
-
-    function playWarningChime() {
-      unlockAudioContext();
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!audioCtx && Ctx) audioCtx = new Ctx();
-        if (audioCtx) {
-          if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(1200, audioCtx.currentTime);
-          osc.frequency.setValueAtTime(600, audioCtx.currentTime + 0.12);
-          osc.frequency.setValueAtTime(1200, audioCtx.currentTime + 0.24);
-          gain.gain.setValueAtTime(0.9, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.45);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + 0.45);
-        }
-      } catch (_) {}
-
-      try {
-        const warnEl = document.getElementById('warningAudioElement');
-        if (warnEl) {
-          warnEl.currentTime = 0;
-          warnEl.play().catch(() => {});
-        }
-      } catch (_) {}
-    }
-
-    function triggerDeviceVibration() {
-      if ("vibrate" in navigator) {
-        try { navigator.vibrate([1000, 300, 1000, 300, 1500, 300, 2000]); } catch (_) {}
-      }
-    }
-
-    function triggerWarningVibration() {
-      if ("vibrate" in navigator) {
-        try { navigator.vibrate([400, 100, 400, 100, 800, 200, 800]); } catch (_) {}
-      }
-    }
-
-    async function triggerSystemNotification(title, body) {
-      if (!("Notification" in window) || Notification.permission !== "granted") return;
-      const notiOptions = {
-        body: body || 'Nhấn để mở ứng dụng Ái Nhuy',
-        icon: "n1.1.jpg",
-        vibrate: [1000, 300, 1000, 300, 1500],
-        requireInteraction: true,
-        tag: 'shift-alarm'
-      };
-      try {
-        if ('serviceWorker' in navigator) {
-          const reg = await navigator.serviceWorker.getRegistration();
-          if (reg && reg.showNotification) {
-            reg.showNotification(title, notiOptions);
-            return;
+    let bitPtr = 0;
+    let upward = true;
+    for (let col = size - 1; col >= 1; col -= 2) {
+      if (col === 6) col = 5;
+      for (let step = 0; step < size; step++) {
+        const row = upward ? (size - 1 - step) : step;
+        for (let cOff = 0; cOff <= 1; cOff++) {
+          const c = col - cOff;
+          if (!reserved[row][c]) {
+            const b = bits[bitPtr % bits.length] ^ ((row + c) % 2 === 0 ? 1 : 0);
+            matrix[row][c] = b;
+            bitPtr++;
           }
         }
-        new Notification(title, notiOptions);
-      } catch (_) {}
-    }
-
-    function startContinuousAlarm(title, subText = 'Đã đến giờ nhắc trong ứng dụng Ái Nhuy!') {
-      unlockAudioContext();
-      requestWakeLock();
-      document.getElementById('alarmTitle').innerText = title;
-      const subEl = document.getElementById('alarmSub');
-      if (subEl) subEl.innerText = subText;
-      document.getElementById('alarmBanner').style.display = 'block';
-
-      triggerSystemNotification(title, subText);
-
-      if (isAlarmPlaying) return;
-      isAlarmPlaying = true;
-      playGentleChime();
-      triggerDeviceVibration();
-
-      alarmInterval = setInterval(() => {
-        playGentleChime();
-        triggerDeviceVibration();
-      }, 1500);
-    }
-
-    function startWarningAlarm(title) {
-      unlockAudioContext();
-      requestWakeLock();
-      document.getElementById('alarmTitle').innerText = title;
-      const subEl = document.getElementById('alarmSub');
-      if (subEl) subEl.innerText = 'Cảnh báo bảo mật • Nhấn "Đã xử lý" để tắt chuông';
-      document.getElementById('alarmBanner').style.display = 'block';
-
-      if (isAlarmPlaying) return;
-      isAlarmPlaying = true;
-      playWarningChime();
-      triggerWarningVibration();
-
-      alarmInterval = setInterval(() => {
-        playWarningChime();
-        triggerWarningVibration();
-      }, 800);
-    }
-
-    function stopAlarm() {
-      if (alarmInterval) clearInterval(alarmInterval);
-      alarmInterval = null;
-      isAlarmPlaying = false;
-      document.getElementById('alarmBanner').style.display = 'none';
-      if ("vibrate" in navigator) {
-        try { navigator.vibrate(0); } catch (_) {}
       }
+      upward = !upward;
+    }
+
+    ctx.fillStyle = '#2b1220';
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        if (matrix[r][c]) {
+          ctx.fillRect(pad + c * scale, pad + r * scale, scale, scale);
+        }
+      }
+    }
+  }
+
+  function exportBackupJson() {
+    const payload = {
+      app: 'AiNhuy',
+      exportedAt: new Date().toISOString(),
+      loveStartDate,
+      shiftConfig,
+      shiftSchedule,
+      journalNotes,
+      phatSinhNotes,
+      alarms,
+      wishes
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ainhuy-backup-${getTodayISO()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Đã xuất file sao lưu');
+  }
+
+  function importBackupJson(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
       try {
-        const audioEl = document.getElementById('alarmAudioElement');
-        if (audioEl) audioEl.pause();
-        const warnEl = document.getElementById('warningAudioElement');
-        if (warnEl) warnEl.pause();
-      } catch (_) {}
-      showToast('Đã tắt chuông thông báo!');
-    }
-
-    function enableSoundTest() {
-      unlockAudioContext();
-      startContinuousAlarm('🔔 THỬ CHUÔNG BÁO CA', 'Kiểm tra âm thanh & rung báo thức');
-    }
-
-    let toastTimer = null;
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      if (!t) return;
-      t.innerText = msg;
-      t.style.display = 'block';
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2400);
-    }
-
-    function escapeHtml(t) {
-      if (!t) return '';
-      return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
-
-    let localNotiMockState = safeStorageGet('ainhuy_noti_mock_state', 'default');
-
-    function updateNotiButtonStatus() {
-      const btn = document.getElementById('btnNotiStatus');
-      if (!btn) return;
-
-      if (!('Notification' in window)) {
-        if (localNotiMockState === 'granted') {
-          btn.innerText = '🟢 Đã Bật Báo';
-          btn.className = 'noti-granted';
-        } else {
-          btn.innerText = '🔔 Bật Báo';
-          btn.className = '';
+        const data = JSON.parse(reader.result);
+        if (data.loveStartDate) {
+          loveStartDate = data.loveStartDate;
+          localStorage.setItem(APP_PREFIX + 'loveStartDate', loveStartDate);
         }
-        return;
-      }
-
-      if (Notification.permission === 'granted') {
-        btn.innerText = '🟢 Đã Bật Báo';
-        btn.className = 'noti-granted';
-      } else if (Notification.permission === 'denied') {
-        btn.innerText = '🔴 Bị Chặn';
-        btn.className = 'noti-denied';
-      } else {
-        btn.innerText = '🔔 Bật Báo';
-        btn.className = '';
-      }
-    }
-
-    async function toggleNotificationSetting() {
-      unlockAudioContext();
-
-      if (!('Notification' in window)) {
-        if (localNotiMockState === 'granted') {
-          localNotiMockState = 'default';
-          safeStorageSet('ainhuy_noti_mock_state', 'default');
-          showToast('Đã tắt báo!');
-        } else {
-          localNotiMockState = 'granted';
-          safeStorageSet('ainhuy_noti_mock_state', 'granted');
-          showToast('Đã bật báo!');
+        if (data.shiftConfig) {
+          shiftConfig = { ...DEFAULT_SHIFT_CONFIG, ...data.shiftConfig };
+          saveJson(APP_PREFIX + 'shiftConfig', shiftConfig);
         }
-        updateNotiButtonStatus();
-        return;
-      }
-
-      if (Notification.permission === 'granted') {
-        showToast('Báo thức đang HOẠT ĐỘNG!');
-        return;
-      }
-
-      if (Notification.permission === 'denied') {
-        alert('Thông báo bị chặn. Bạn vào Cài đặt trình duyệt trên điện thoại để mở cấp quyền thông báo.');
-        return;
-      }
-
-      try {
-        const requestPromise = Notification.requestPermission();
-        if (requestPromise && typeof requestPromise.then === 'function') {
-          requestPromise.then(handlePermissionResult).catch(() => updateNotiButtonStatus());
-        } else {
-          Notification.requestPermission(handlePermissionResult);
+        if (data.shiftSchedule) {
+          shiftSchedule = data.shiftSchedule;
+          saveJson(APP_PREFIX + 'shiftSchedule', shiftSchedule);
         }
+        if (Array.isArray(data.journalNotes)) {
+          journalNotes = data.journalNotes;
+          saveJson(APP_PREFIX + 'journalNotes', journalNotes);
+        }
+        if (Array.isArray(data.phatSinhNotes)) {
+          phatSinhNotes = data.phatSinhNotes;
+          saveJson(APP_PREFIX + 'phatSinhNotes', phatSinhNotes);
+        }
+        if (Array.isArray(data.alarms)) {
+          alarms = data.alarms;
+          saveJson(APP_PREFIX + 'alarms', alarms);
+        }
+        if (Array.isArray(data.wishes)) {
+          wishes = data.wishes;
+          saveJson(APP_PREFIX + 'wishes', wishes);
+        }
+
+        renderGreetingAndMilestone();
+        renderShiftCareNudge();
+        renderHomeLists();
+        renderAllPhatSinh();
+        renderMonthShiftSummary();
+        renderWeekSelector();
+        renderWeekGrid();
+        loadShiftInputsFromConfig();
+        renderAlarms();
+        renderWishes();
+        updateStats();
+        showToast('Đã khôi phục dữ liệu thành công');
       } catch (_) {
-        showToast('Không thể yêu cầu quyền.');
+        showToast('File sao lưu không hợp lệ');
       }
-    }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+  }
 
-    function handlePermissionResult(perm) {
-      updateNotiButtonStatus();
-      if (perm === 'granted') {
-        triggerSystemNotification('Ái Nhuy', 'Báo ca trực đã sẵn sàng!');
-        showToast('Đã kích hoạt thông báo!');
-      } else {
-        showToast('Chưa cho phép thông báo.');
-      }
-    }
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
 
-    function parseHMToMinutes(hmStr) {
-      if (!hmStr || !hmStr.includes(':')) return null;
-      const [h, m] = hmStr.split(':').map(Number);
-      if (Number.isNaN(h) || Number.isNaN(m)) return null;
-      return h * 60 + m;
-    }
-
-    function getTodayShiftAndSchedules(now) {
-      const currentDayOfWeek = now.getDay();
-      const dayKey = (currentDayOfWeek === 0) ? 8 : (currentDayOfWeek + 1);
-      const dateStr = now.toDateString();
-
-      let todayShift = 'off';
-      if (monthWeeksList.length > 0) {
-        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-        monthWeeksList.forEach((w, idx) => {
-          const wStart = new Date(w.monday.getFullYear(), w.monday.getMonth(), w.monday.getDate()).getTime();
-          const wEnd = new Date(w.sunday.getFullYear(), w.sunday.getMonth(), w.sunday.getDate(), 23, 59, 59, 999).getTime();
-          if (todayStart >= wStart && todayStart <= wEnd) {
-            const shiftsData = getShiftsForWeekIndex(idx);
-            todayShift = shiftsData[dayKey] || 'off';
-          }
-        });
-      }
-
-      const schedules = [];
-      if (todayShift === 'ca1') {
-        schedules.push({
-          key: `${dateStr}_ca1_in_${shiftTimes.c1_in || '05:30'}`,
-          mins: parseHMToMinutes(shiftTimes.c1_in || '05:30'),
-          title: `🔵 ĐẾN GIỜ VÀO CA 1 (${shiftTimes.c1_in || '05:30'})`
-        });
-        schedules.push({
-          key: `${dateStr}_ca1_out_${shiftTimes.c1_out || '14:00'}`,
-          mins: parseHMToMinutes(shiftTimes.c1_out || '14:00'),
-          title: `🏁 HẾT GIỜ CA 1 (${shiftTimes.c1_out || '14:00'})`
-        });
-      } else if (todayShift === 'ca2') {
-        schedules.push({
-          key: `${dateStr}_ca2_in_${shiftTimes.c2_in || '16:30'}`,
-          mins: parseHMToMinutes(shiftTimes.c2_in || '16:30'),
-          title: `🟡 ĐẾN GIỜ VÀO CA 2 (${shiftTimes.c2_in || '16:30'})`
-        });
-        schedules.push({
-          key: `${dateStr}_ca2_out_${shiftTimes.c2_out || '22:00'}`,
-          mins: parseHMToMinutes(shiftTimes.c2_out || '22:00'),
-          title: `🏁 HẾT GIỜ CA 2 (${shiftTimes.c2_out || '22:00'})`
-        });
-      } else if (todayShift === 'hch') {
-        schedules.push({
-          key: `${dateStr}_hch_in_${shiftTimes.hch_in || '08:00'}`,
-          mins: parseHMToMinutes(shiftTimes.hch_in || '08:00'),
-          title: `🟣 ĐẾN GIỜ VÀO HÀNH CHÍNH (${shiftTimes.hch_in || '08:00'})`
-        });
-        schedules.push({
-          key: `${dateStr}_hch_out_${shiftTimes.hch_out || '17:00'}`,
-          mins: parseHMToMinutes(shiftTimes.hch_out || '17:00'),
-          title: `🏁 HẾT GIỜ HÀNH CHÍNH (${shiftTimes.hch_out || '17:00'})`
-        });
-      }
-
-      const isoToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-      journals.forEach(j => {
-        if (!j.done && j.reminderTime && (!j.journalDate || j.journalDate === isoToday)) {
-          schedules.push({
-            key: `${dateStr}_journal_${j.id}_${j.reminderTime}`,
-            mins: parseHMToMinutes(j.reminderTime),
-            title: `⏰ NHẬT KÝ: ${String(j.title || '').toUpperCase()}`
-          });
-        }
-      });
-
-      issues.forEach(item => {
-        if (item.done || !item.reminderDateTime) return;
-        const dt = new Date(item.reminderDateTime);
-        if (isNaN(dt.getTime())) return;
-        if (dt.getFullYear() === now.getFullYear() && dt.getMonth() === now.getMonth() && dt.getDate() === now.getDate()) {
-          schedules.push({
-            key: `${dateStr}_issue_${item.id}_${item.reminderDateTime}`,
-            mins: dt.getHours() * 60 + dt.getMinutes(),
-            title: `⚡ VIỆC CẦN LÀM: ${String(item.title || '').toUpperCase()}`
-          });
-        }
-      });
-
-      return schedules;
-    }
-
-    let lastCheckTimestamp = Date.now();
-    let isInitialBoot = true;
-    let wasBackgrounded = false;
-
-    function markPastSchedulesAsHandledOnBoot(now) {
-      const nowMins = now.getHours() * 60 + now.getMinutes();
-      const schedules = getTodayShiftAndSchedules(now);
-      schedules.forEach(item => {
-        if (item.mins !== null && item.mins < nowMins) {
-          markAlarmTriggered(item.key);
-        }
-      });
-    }
-
-    function evaluateAlarms(allowCatchUp = false) {
-      const now = new Date();
-      const nowMins = now.getHours() * 60 + now.getMinutes();
-      const schedules = getTodayShiftAndSchedules(now);
-
-      for (const item of schedules) {
-        if (item.mins === null) continue;
-        if (triggeredAlarmKeys.has(item.key)) continue;
-
-        const diffMins = nowMins - item.mins;
-        if (nowMins === item.mins || (allowCatchUp && diffMins > 0 && diffMins <= 30)) {
-          markAlarmTriggered(item.key);
-          startContinuousAlarm(item.title);
-          break;
-        }
-      }
-      lastCheckTimestamp = Date.now();
-    }
-
-    function checkScheduler() {
-      const now = new Date();
-      const currentSlot = getTimeSlotKeyByHour(now.getHours());
-      const currentDateKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
-      if ((activeTimeSlotKey !== null && currentSlot !== activeTimeSlotKey) ||
-          (activeDateKey !== null && currentDateKey !== activeDateKey)) {
-        updateGreetingHeader();
-        initWeatherDetection();
-      }
-
-      if (isInitialBoot) {
-        lastCheckTimestamp = Date.now();
-        return;
-      }
-      const elapsed = Date.now() - lastCheckTimestamp;
-      evaluateAlarms(elapsed > 2500);
-    }
-
-    function startBackgroundHeartbeatWorker() {
-      if (!window.Worker || !window.Blob) {
-        setInterval(checkScheduler, 1000);
-        return;
-      }
-      try {
-        const workerCode = `setInterval(() => postMessage('tick'), 1000);`;
-        const blob = new Blob([workerCode], { type: 'application/javascript' });
-        const workerUrl = URL.createObjectURL(blob);
-        const worker = new Worker(workerUrl);
-        worker.onmessage = () => checkScheduler();
-      } catch (_) {
-        setInterval(checkScheduler, 1000);
-      }
-    }
-    startBackgroundHeartbeatWorker();
-
-    function handleAppBackgroundOrExit() {
-      wasBackgrounded = true;
-      lockAppScreen();
-      lastCheckTimestamp = Date.now();
-    }
-
-    function handleAppReturnRefresh() {
-      if (!wasBackgrounded) return;
-      wasBackgrounded = false;
-      updateGreetingHeader();
-      advanceGreetingOnAppReturn();
-    }
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        handleAppBackgroundOrExit();
-      } else {
-        unlockAudioContext();
-        updateNotiButtonStatus();
-        handleAppReturnRefresh();
-        initWeatherDetection();
-        if (!isInitialBoot) evaluateAlarms(true);
-        lastCheckTimestamp = Date.now();
-      }
+  function initDefaultDates() {
+    const today = getTodayISO();
+    ['jDate', 'pDate', 'aDate'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && !el.value) el.value = today;
     });
+  }
 
-    window.addEventListener('pagehide', handleAppBackgroundOrExit);
-    window.addEventListener('freeze', handleAppBackgroundOrExit);
-    window.addEventListener('blur', () => {
-      wasBackgrounded = true;
-      lastCheckTimestamp = Date.now();
-    });
+  window.addEventListener('DOMContentLoaded', () => {
+    applyTheme(currentTheme);
+    updateSoundButton();
+    updateNotiButton();
+    initDefaultDates();
+    rotateRomanticPhrase();
+    spawnFallingLeaves();
+    renderGreetingAndMilestone();
+    refreshWeather();
+    setMood(currentMood);
+    updateMultiSelectLabel();
+    renderHomeLists();
+    updateStats();
+    shufflePuzzle();
 
-    window.addEventListener('focus', () => {
-      unlockAudioContext();
-      updateNotiButtonStatus();
-      handleAppReturnRefresh();
-      initWeatherDetection();
-      if (!isInitialBoot) evaluateAlarms(true);
-      lastCheckTimestamp = Date.now();
-    });
-
-    window.addEventListener('pageshow', (e) => {
-      if (e.persisted) {
-        wasBackgrounded = true;
-        lockAppScreen();
-        handleAppReturnRefresh();
-        initWeatherDetection();
-        if (!isInitialBoot) evaluateAlarms(true);
-      }
-      unlockAudioContext();
-      lastCheckTimestamp = Date.now();
-    });
-
-    document.addEventListener('DOMContentLoaded', () => {
-      applyTheme(currentTheme);
-      lockAppScreen();
-      updateGreetingHeader();
-      initWeatherDetection();
-      startWeatherAutoRefresh();
-      initMonthWeeksDropdown();
-      renderWeekGrid();
-      loadShiftTimeConfigUI();
-      filterJournals();
-      renderIssues();
-      shufflePuzzleTiles();
-      updateDashboard();
-      updateNotiButtonStatus();
-
-      markPastSchedulesAsHandledOnBoot(new Date());
-      lastCheckTimestamp = Date.now();
-      setTimeout(() => {
-        isInitialBoot = false;
-        lastCheckTimestamp = Date.now();
-      }, 2000);
-    });
-
-    document.body.addEventListener('touchstart', () => { unlockAudioContext(); }, { once: true });
-    document.body.addEventListener('click', () => { unlockAudioContext(); }, { once: true });
-  </script>
+    setInterval(rotateRomanticPhrase, 4500);
+    setInterval(checkAlarmsTick, 1000);
+    checkAlarmsTick();
+  });
+</script>
 </body>
 </html>

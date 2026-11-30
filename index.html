@@ -236,9 +236,9 @@
 
     @keyframes heartbeatText {
       0%, 100% { transform: scale(1); }
-      25% { transform: scale(1.04); }
-      50% { transform: scale(0.98); }
-      75% { transform: scale(1.03); }
+      25% { transform: scale(1.18); }
+      50% { transform: scale(0.95); }
+      75% { transform: scale(1.22); }
     }
 
     #romanticPhotoModal {
@@ -318,7 +318,7 @@
       border: 2px solid #f7c6d8;
       box-shadow: 0 10px 28px rgba(214, 58, 114, 0.2);
       margin-bottom: 16px;
-      animation: heartbeatText 2.2s ease-in-out infinite;
+      animation: heartbeatText 1.6s ease-in-out infinite;
     }
 
     .sticker-caption-below {
@@ -345,6 +345,7 @@
       font-size: 0.85rem;
       cursor: pointer;
       box-shadow: 0 4px 14px rgba(201, 51, 104, 0.3);
+      touch-action: manipulation;
     }
 
     @keyframes modalPop {
@@ -455,6 +456,53 @@
       0% { transform: translateY(0vh) translateX(0vw) rotate(0deg); opacity: 0.8; }
       50% { transform: translateY(55vh) translateX(10vw) rotate(180deg); opacity: 0.6; }
       100% { transform: translateY(110vh) translateX(-8vw) rotate(360deg); opacity: 0.08; }
+    }
+
+    .gift-burst-item {
+      position: fixed;
+      z-index: 100005;
+      pointer-events: none;
+      font-size: 2.3rem;
+      animation: giftBurstGiantBounce 1.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      filter: drop-shadow(0 8px 18px rgba(201, 51, 104, 0.38));
+    }
+
+    @keyframes giftBurstGiantBounce {
+      0% {
+        opacity: 0;
+        transform: translate(0, 18px) scale(0.35) rotate(-14deg);
+      }
+      18% {
+        opacity: 1;
+        transform: translate(calc(var(--dx) * 0.2), -36px) scale(1.65) rotate(12deg);
+      }
+      34% {
+        transform: translate(calc(var(--dx) * 0.38), -20px) scale(1.18) rotate(-8deg);
+      }
+      52% {
+        transform: translate(calc(var(--dx) * 0.6), -76px) scale(1.85) rotate(15deg);
+      }
+      75% {
+        opacity: 0.96;
+        transform: translate(calc(var(--dx) * 0.82), -112px) scale(1.45) rotate(-10deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--dx), -165px) scale(0.85) rotate(var(--rot));
+      }
+    }
+
+    .giant-heart-pulse {
+      display: inline-block;
+      font-size: 2.2rem;
+      animation: giantHeartBeat 0.95s ease-in-out infinite;
+    }
+
+    @keyframes giantHeartBeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.48); }
+      50% { transform: scale(0.92); }
+      75% { transform: scale(1.56); }
     }
 
     header {
@@ -857,17 +905,17 @@
 
     .nav-tabs {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
       margin-bottom: 12px;
     }
 
     .nav-tab-btn {
-      padding: 9px 4px;
+      padding: 8px 3px;
       border-radius: 12px;
       border: 1.5px solid var(--border);
       background: var(--bg);
-      font-size: 0.74rem;
+      font-size: 0.71rem;
       font-weight: 600;
       color: var(--muted);
       cursor: pointer;
@@ -887,13 +935,316 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      line-height: 1.18;
+      line-height: 1.16;
     }
 
     .nav-tab-btn.active-journal {
       background: linear-gradient(135deg, var(--accent), var(--primary)) !important;
       color: #ffffff !important;
       border-color: var(--primary-dark) !important;
+    }
+
+    .gift-qr-shell {
+      background: #ffffff;
+      border-radius: 22px;
+      border: 1.5px solid var(--border);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 24px rgba(201, 51, 104, 0.08);
+    }
+
+    .sub-feature-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .sub-feature-btn {
+      padding: 10px 8px;
+      border-radius: 14px;
+      border: 1.5px solid #f2b6cc;
+      background: #fff8fa;
+      color: #6b2944;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+    }
+
+    .sub-feature-btn.active {
+      background: linear-gradient(90deg, #f37da6 0%, #c43668 100%);
+      color: #ffffff;
+      border-color: #b52b5b;
+      box-shadow: 0 5px 14px rgba(196, 54, 104, 0.28);
+    }
+
+    .gift-hero-box {
+      background: linear-gradient(180deg, #fff6f9 0%, #ffedf3 100%);
+      border: 1.5px solid #f7c7d9;
+      border-radius: 18px;
+      padding: 20px 16px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .gift-box-emoji {
+      font-size: 2.3rem;
+      display: inline-block;
+      margin-bottom: 6px;
+      animation: giftBounce 2.2s ease-in-out infinite;
+    }
+
+    @keyframes giftBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-5px) scale(1.06); }
+    }
+
+    .gift-hero-title {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: #b52b5b;
+      margin-bottom: 4px;
+    }
+
+    .gift-hero-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .btn-open-gift-grad {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      background: linear-gradient(90deg, #f37da6 0%, #c43668 100%);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(196, 54, 104, 0.28);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .btn-open-gift-grad:active {
+      transform: scale(0.98);
+    }
+
+    .gift-hint-pill {
+      margin-top: 12px;
+      background: #ffffff;
+      border: 1px solid #f5c6d8;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #7c3552;
+      text-align: left;
+    }
+
+    .gift-reveal-card {
+      margin-top: 14px;
+      background: #ffffff;
+      border: 1.5px solid #f2a8c4;
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(201, 51, 104, 0.12);
+      animation: modalPop 0.24s ease;
+    }
+
+    .gift-sticker-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 1.85rem;
+      margin-bottom: 10px;
+    }
+
+    .gift-sticker-row span {
+      display: inline-block;
+      animation: heartbeatText 1.2s ease-in-out infinite;
+    }
+
+    .wish-section-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #b52b5b;
+      margin: 4px 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .wish-item-card {
+      background: #fff9fb;
+      border: 1px solid #f6cadb;
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+
+    .wish-item-card.done span {
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+
+    .qr-action-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .btn-qr-main {
+      flex: 1;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: linear-gradient(90deg, #f37da6 0%, #c43668 100%);
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(196, 54, 104, 0.25);
+    }
+
+    .btn-qr-clear {
+      border: 1.5px solid #f3bfd2;
+      border-radius: 14px;
+      padding: 12px 16px;
+      background: #fff8fa;
+      color: #a62c58;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .qr-result-box {
+      margin-top: 14px;
+      background: #fff7fa;
+      border: 1.5px solid #f5c2d5;
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .qr-canvas-wrap {
+      display: inline-flex;
+      padding: 10px;
+      background: #ffffff;
+      border-radius: 14px;
+      border: 1.5px solid #f4bdd2;
+      box-shadow: 0 4px 14px rgba(181, 43, 91, 0.1);
+      margin-bottom: 10px;
+    }
+
+    #romanticLetterStage {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100004;
+      background: radial-gradient(circle at 30% 20%, rgba(255, 196, 218, 0.97) 0%, rgba(164, 42, 92, 0.98) 65%, rgba(64, 14, 38, 0.99) 100%);
+      backdrop-filter: blur(10px);
+      overflow: hidden;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 18px;
+      color: #ffffff;
+    }
+
+    .floating-love-phrase {
+      position: absolute;
+      left: var(--left, 10%);
+      bottom: -60px;
+      font-family: "Times New Roman", Times, serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: var(--size, 1.05rem);
+      color: #fff6fa;
+      text-shadow: 0 2px 14px rgba(255, 120, 172, 0.85), 0 0 24px rgba(255, 230, 240, 0.6);
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 1;
+      animation: romanticPhraseFloat var(--dur, 7.5s) ease-in-out var(--delay, 0s) infinite;
+      opacity: 0;
+    }
+
+    @keyframes romanticPhraseFloat {
+      0% {
+        opacity: 0;
+        transform: translateY(0) translateX(0) scale(0.92);
+      }
+      18% {
+        opacity: 0.96;
+      }
+      50% {
+        transform: translateY(-48vh) translateX(var(--sway, 18px)) scale(1.03);
+      }
+      85% {
+        opacity: 0.9;
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-98vh) translateX(calc(var(--sway, 18px) * -0.6)) scale(0.96);
+      }
+    }
+
+    .romantic-stage-top {
+      position: relative;
+      z-index: 5;
+      text-align: center;
+      max-width: 420px;
+    }
+
+    .romantic-stage-center {
+      position: relative;
+      z-index: 5;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(255, 224, 236, 0.55);
+      border-radius: 22px;
+      padding: 18px 16px;
+      max-width: 390px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 12px 34px rgba(54, 10, 30, 0.35);
+    }
+
+    .romantic-stage-bottom {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .romantic-stage-close-btn {
+      background: #ffffff;
+      color: #9d174d;
+      border: 2px solid #fbcfe8;
+      padding: 10px 18px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      touch-action: manipulation;
+    }
+
+    .romantic-stage-close-btn:active {
+      transform: scale(0.95);
     }
 
     .card-box {
@@ -1427,7 +1778,7 @@
       font-size: 0.84rem;
       font-weight: 700;
       display: none;
-      z-index: 100005;
+      z-index: 100006;
       box-shadow: 0 8px 24px rgba(92, 22, 54, 0.36);
       text-align: center;
       max-width: 92%;
@@ -1438,7 +1789,8 @@
       header h1 { font-size: 0.88rem; }
       .header-btns button { padding: 6px 7px; font-size: 0.66rem; }
       .day-shift-select { font-size: 0.6rem; padding: 3px 1px; }
-      .nav-tab-btn { font-size: 0.68rem; }
+      .nav-tab-btn { font-size: 0.64rem; }
+      .sub-feature-btn { font-size: 0.74rem; padding: 9px 6px; }
       .summary-chips-grid { gap: 4px; }
       .summary-chip-num { font-size: 0.76rem; }
     }
@@ -1472,6 +1824,27 @@
         <button class="sticker-close-btn" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);" onclick="copyFunQuest()">📲 Gửi Zalo</button>
         <button class="btn-action" style="padding:10px 14px;" onclick="closeFunModal()">Đóng</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Màn hình hiệu ứng chữ bay bổng lãng mạn khi mở QR lời nhắn -->
+  <div id="romanticLetterStage">
+    <div id="floatingPhrasesContainer" style="position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:1;"></div>
+
+    <div class="romantic-stage-top">
+      <div style="font-size:0.74rem; font-weight:800; letter-spacing:0.6px; text-transform:uppercase; opacity:0.92;">✨ LỜI NHẮN BAY BỔNG LÃNG MẠN ✨</div>
+      <div style="font-family:'Times New Roman',Times,serif; font-style:italic; font-size:1.35rem; font-weight:800; margin-top:4px;">Gửi Ái Nhuy Yêu Thương 💕</div>
+    </div>
+
+    <div class="romantic-stage-center">
+      <div style="margin-bottom:8px;"><span class="giant-heart-pulse">💖</span> <span class="giant-heart-pulse" style="animation-delay:0.2s;">💘</span> <span class="giant-heart-pulse" style="animation-delay:0.4s;">💕</span></div>
+      <div id="romanticActiveMessageText" style="font-family:'Times New Roman',Times,serif; font-style:italic; font-size:1.15rem; font-weight:700; line-height:1.55; color:#fff9fc;"></div>
+    </div>
+
+    <div class="romantic-stage-bottom">
+      <button type="button" class="sticker-close-btn" onclick="cycleRomanticFloatingPhrase()">✨ Đổi câu bay</button>
+      <button type="button" class="sticker-close-btn" style="background:linear-gradient(135deg,#a78bfa,#6d28d9);" onclick="spawnBurstHeartsAndStickers(window.innerWidth/2, window.innerHeight/2, 22)">💖 Tung tim</button>
+      <button type="button" class="romantic-stage-close-btn" onclick="closeRomanticLetterEffect()">Đóng</button>
     </div>
   </div>
 
@@ -1580,6 +1953,7 @@
       </button>
       <button class="nav-tab-btn" id="tabBtn-issues" onclick="switchView('issues')">⚡ Việc Làm</button>
       <button class="nav-tab-btn" id="tabBtn-puzzle" onclick="switchView('puzzle')">🧩 Ghép Hình</button>
+      <button class="nav-tab-btn" id="tabBtn-giftqr" onclick="switchView('giftqr')">🎁 Quà &amp; QR</button>
     </div>
 
     <div id="view-shifts">
@@ -1800,6 +2174,65 @@
         </div>
       </div>
     </div>
+
+    <!-- Tab Quà & QR: 1. Hộp quà & Điều ước | 2. QR Lời nhắn -->
+    <div id="view-giftqr" style="display:none;">
+      <div class="gift-qr-shell">
+        <div class="sub-feature-tabs">
+          <button class="sub-feature-btn active" id="subTab-gift" onclick="switchGiftQrSubTab('gift')">1. Hộp quà &amp; Điều ước</button>
+          <button class="sub-feature-btn" id="subTab-qr" onclick="switchGiftQrSubTab('qr')">2. QR Lời nhắn</button>
+        </div>
+
+        <!-- Mục 1: Hộp quà & Điều ước -->
+        <div id="subView-gift">
+          <div class="gift-hero-box" id="giftHeroBox">
+            <div class="gift-box-emoji">🎁</div>
+            <div class="gift-hero-title">Hộp quà bất ngờ cho Ái Nhuy</div>
+            <div class="gift-hero-sub">Mỗi lần mở là một câu hỏi nhỏ hoặc lời nhắn thương thương</div>
+            <button type="button" class="btn-open-gift-grad" onclick="openSurpriseGift(event)">🎀 Mở quà ngay</button>
+            <div class="gift-hint-pill" id="giftSmallHint">🍵 Gợi ý nhỏ: Pha một ly nước ấm hoặc ăn món yêu thích để nạp lại năng lượng nhé!</div>
+
+            <div class="gift-reveal-card" id="giftRevealCard" style="display:none;">
+              <div class="gift-sticker-row" id="giftStickerRow">💖 🥰 🧸 🌸 😘</div>
+              <div id="giftRevealTitle" style="font-size:0.95rem; font-weight:800; color:#b52b5b; margin-bottom:6px;"></div>
+              <div id="giftRevealCheer" style="font-size:0.84rem; font-weight:700; color:#7c2747; line-height:1.45; margin-bottom:6px;"></div>
+              <div id="giftRevealQuestion" style="font-size:0.8rem; color:#5a263a; background:#fff5f8; border:1px dashed #f4b7ce; border-radius:12px; padding:8px 10px;"></div>
+            </div>
+          </div>
+
+          <div class="wish-section-title">🌟 Danh sách điều ước chung</div>
+          <div class="row" style="margin-bottom:10px;">
+            <input type="text" id="newWishInput" placeholder="Thêm điều ước nhỏ của hai đứa..." onkeydown="if(event.key==='Enter') addSharedWish()">
+            <button type="button" class="btn-action" style="flex:0 0 auto; padding:0 14px; font-weight:800; background:linear-gradient(135deg,#ff85ad,#b52b5b); color:#fff; border:none;" onclick="addSharedWish()">+ Thêm</button>
+          </div>
+          <div id="sharedWishList"></div>
+        </div>
+
+        <!-- Mục 2: QR Lời nhắn -->
+        <div id="subView-qr" style="display:none;">
+          <label for="qrMessageInput" style="font-size:0.84rem; font-weight:700; color:#4b2334; margin-bottom:6px;">Nhập lời nhắn muốn tạo mã QR gửi cho người khác</label>
+          <textarea id="qrMessageInput" placeholder="Viết lời nhắn yêu thương, dặn dò hoặc bất ngờ để tạo mã QR gửi cho người khác..."></textarea>
+
+          <div class="qr-action-row" style="margin-top:10px;">
+            <button type="button" class="btn-qr-main" onclick="generateLoveMessageQR()">▦ Tạo mã QR gửi người khác</button>
+            <button type="button" class="btn-qr-clear" onclick="clearLoveMessageQR()">Xóa</button>
+          </div>
+
+          <div class="qr-result-box" id="qrResultBox" style="display:none;">
+            <div style="font-size:0.74rem; font-weight:700; color:var(--muted); margin-bottom:6px;">Quét mã QR hoặc tải ảnh QR bên dưới để gửi cho người khác</div>
+            <div class="qr-canvas-wrap" onclick="openRomanticLetterEffect()" style="cursor:pointer;" title="Chạm để mở hiệu ứng chữ bay bổng lãng mạn">
+              <canvas id="loveQrCanvas" width="188" height="188"></canvas>
+            </div>
+            <div id="qrSavedTextPreview" style="font-size:0.84rem; font-weight:700; color:#7c2446; margin-bottom:10px; line-height:1.45; word-break:break-word;"></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+              <button type="button" class="sticker-close-btn" onclick="openRomanticLetterEffect()">✨ Xem chữ bay</button>
+              <button type="button" class="btn-action btn-zalo" style="flex:0 0 auto; padding:10px 14px; font-weight:700;" onclick="downloadLoveMessageQR()">⬇ Tải mã QR</button>
+              <button type="button" class="btn-action" style="flex:0 0 auto; padding:10px 14px; font-weight:700;" onclick="copyQrMessageText()">📋 Sao chép</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div id="toast" role="status" aria-live="polite">Thông báo</div>
@@ -1830,6 +2263,22 @@
       } catch (_) {
         return fallback;
       }
+    }
+
+    function fillRoundedRect(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') {
+        ctx.roundRect(x, y, w, h, radius);
+      } else {
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+      ctx.fill();
     }
 
     const THEMES = ['pink', 'lavender', 'peach'];
@@ -1895,17 +2344,16 @@
       wrongPinCount = 0;
       resetPinInputImmediate();
 
-      ['romanticPhotoModal', 'stickerShowcaseModal', 'funModal'].forEach(id => {
+      ['romanticPhotoModal', 'stickerShowcaseModal', 'funModal', 'romanticLetterStage'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.style.display = 'none';
       });
+      stopRomanticPhraseLoop();
 
       const searchKw = document.getElementById('searchKeyword');
       if (searchKw) searchKw.value = '';
       const filterDate = document.getElementById('filterJournalDate');
       if (filterDate) filterDate.value = '';
-
-      try { sessionStorage.clear(); } catch (_) {}
     }
 
     function lockAppScreen() {
@@ -2021,6 +2469,28 @@
       }, 1100);
     }
     createFallingLeaves();
+
+    function spawnBurstHeartsAndStickers(originX, originY, count = 22) {
+      const stickers = ['💖', '💘', '💕', '❤️', '🥰', '😘', '🧸', '🌸', '✨', '🍫', '🌹', '🎀', '💞', '💓'];
+      const cx = typeof originX === 'number' ? originX : window.innerWidth / 2;
+      const cy = typeof originY === 'number' ? originY : window.innerHeight / 2;
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'gift-burst-item';
+        el.textContent = stickers[Math.floor(Math.random() * stickers.length)];
+        const dx = (Math.random() - 0.5) * 260;
+        const rot = (Math.random() - 0.5) * 75;
+        el.style.left = (cx + (Math.random() - 0.5) * 70) + 'px';
+        el.style.top = (cy + (Math.random() - 0.5) * 30) + 'px';
+        el.style.setProperty('--dx', `${dx.toFixed(0)}px`);
+        el.style.setProperty('--rot', `${rot.toFixed(0)}deg`);
+        el.style.fontSize = (Math.random() * 0.95 + 1.95).toFixed(2) + 'rem';
+        el.style.animationDelay = (i * 0.038).toFixed(2) + 's';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2050);
+      }
+    }
 
     let journals = safeJsonParse(safeStorageGet('ainhuy_journals_v1', '[]'), []);
     if (!Array.isArray(journals)) journals = [];
@@ -2149,9 +2619,6 @@
     let alarmAudioBlobUrl = null;
     let warningAudioBlobUrl = null;
 
-    // =========================================================================
-    // LỜI CHÚC THEO 4 TRẠNG THÁI + KHUNG GIỜ + TỰ ĐỘNG ĐỔI KHI CHUYỂN/BẬT APP
-    // =========================================================================
     const moodQuotes = {
       sweet: [
         { title: "Chào tình yêu của anh! 💕", quote: "Chúc Ái Nhuy luôn vui vẻ, làm gì cũng suôn sẻ và luôn nhớ rằng anh thương em nhiều lắm." },
@@ -2305,9 +2772,6 @@
       buildGreetingList(new Date(), 'nextQuote');
     }
 
-    // =========================================================================
-    // KHO GIEO QUẺ DÍ DỎM, HÀI HƯỚC, ĐẬM TÌNH YÊU
-    // =========================================================================
     const loveQuests = [
       {
         badge: "😂 Quẻ Dí Dỏm",
@@ -2371,14 +2835,9 @@
     function copyFunQuest() {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(latestQuestText).then(() => showToast('Đã sao chép quẻ để gửi Zalo!'));
-      } else {
-        showToast('Đã chuẩn bị quẻ để gửi Zalo!');
       }
     }
 
-    // =========================================================================
-    // ICON THỜI TIẾT NHẠY THEO GPS, KHU VỰC & THỜI GIAN THỰC
-    // =========================================================================
     const weatherStates = [
       { type: 'sunny', label: '☀️ Trời nắng rực rỡ' },
       { type: 'fair', label: '⛅ Trời nhiều mây, dịu mát' },
@@ -2515,9 +2974,6 @@
       renderWeatherIcon(weatherStates[currentWeatherIndex].type, weatherStates[currentWeatherIndex].label);
     }
 
-    // =========================================================================
-    // NHẬT KÝ: THÊM, SỬA, LỌC, XÓA, GỬI ZALO
-    // =========================================================================
     function setJournalFormMode(isEditing) {
       const heading = document.getElementById('journalFormHeading');
       const saveBtn = document.getElementById('btnSaveJournal');
@@ -2543,7 +2999,6 @@
 
     function cancelEditJournal() {
       resetJournalFormInputs();
-      showToast('Đã hủy chế độ sửa nhật ký');
     }
 
     function saveJournalEntry() {
@@ -2605,7 +3060,6 @@
       setJournalFormMode(true);
       switchView('journal');
       window.scrollTo({ top: 120, behavior: 'smooth' });
-      showToast('Đang sửa nhật ký...');
     }
 
     function filterJournals() {
@@ -2685,13 +3139,11 @@
       const text = `💌 [NHẬT KÝ ÁI NHUY - ${j.journalDate || ''}]\n📌 ${j.title}\n------------------\n${j.content}`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => showToast('Đã sao chép sang Zalo!'));
-      } else {
-        showToast('Đã chuẩn bị nội dung nhật ký!');
       }
     }
 
     function switchView(tab) {
-      ['shifts', 'journal', 'issues', 'puzzle'].forEach(t => {
+      ['shifts', 'journal', 'issues', 'puzzle', 'giftqr'].forEach(t => {
         const viewEl = document.getElementById(`view-${t}`);
         const btnEl = document.getElementById(`tabBtn-${t}`);
         if (viewEl) viewEl.style.display = (t === tab) ? 'block' : 'none';
@@ -2703,6 +3155,400 @@
           }
         }
       });
+      if (tab === 'giftqr') {
+        renderSharedWishList();
+      } else if (tab === 'puzzle') {
+        renderPuzzleBoard();
+      }
+    }
+
+    const surpriseGiftPool = [
+      {
+        stickers: "💖 🥰 🧸 🌸 😘",
+        cheer: "Chúc Ái Nhuy hôm nay cười thật tươi, mọi việc đều suôn sẻ và luôn được cưng chiều hết mực! 💕",
+        question: "Câu hỏi nhỏ: Nếu hôm nay được nhận 1 món quà bất ngờ từ anh, em thích trà sữa, đồ ăn vặt hay 1 cái ôm thật chặt?"
+      },
+      {
+        stickers: "✨ 💘 🍓 🥳 💞",
+        cheer: "Hôm nay cô bé của anh đỉnh lắm luôn! Làm gì cũng gọn gàng, năng lượng ngập tràn nha! ⚡💖",
+        question: "Câu hỏi nhỏ: Điều đáng yêu nhất khiến em mỉm cười trong tuần này là gì vậy nhỉ?"
+      },
+      {
+        stickers: "🌷 🤗 🍯 💫 ❤️",
+        cheer: "Dù có hơi bận rộn hay mệt một chút thì nhớ luôn có anh ở đây thương em vô điều kiện nha! 🥰",
+        question: "Câu hỏi nhỏ: Cuối tuần rảnh rỗi, Ái Nhuy muốn đi dạo, ăn ngon hay ở nhà thư giãn cùng nhau?"
+      },
+      {
+        stickers: "🎀 😘 🧁 🌈 💖",
+        cheer: "Hôm nay em xứng đáng được nhận ngàn trái tim và thật nhiều điều ngọt ngào! Yêu em nhiều ơi là nhiều! 💘",
+        question: "Câu hỏi nhỏ: Thử nhắn cho anh 3 từ miêu tả tâm trạng của em lúc mở hộp quà này xem nào!"
+      }
+    ];
+
+    const surpriseHints = [
+      "🍵 Gợi ý nhỏ: Pha một ly nước ấm hoặc ăn món yêu thích để nạp lại năng lượng nhé!",
+      "💖 Gợi ý nhỏ: Thả lỏng vai 10 giây và nhớ rằng luôn có người thương em ở cạnh!",
+      "🌸 Gợi ý nhỏ: Uống thêm chút nước và dành cho mình một nụ cười thật xinh nhé!"
+    ];
+
+    let giftOpenCounter = 0;
+    let sharedWishes = safeJsonParse(safeStorageGet('ainhuy_shared_wishes_v1', 'null'), null);
+    if (!Array.isArray(sharedWishes)) {
+      sharedWishes = [
+        { id: 1, text: "Cùng đi ăn món ngon & chụp thật nhiều ảnh kỷ niệm 🍜📸", done: false },
+        { id: 2, text: "Một buổi chiều dạo mát ngắm cảnh bình yên bên nhau 🌸🌅", done: false }
+      ];
+    }
+
+    function switchGiftQrSubTab(subKey) {
+      ['gift', 'qr'].forEach(k => {
+        const btn = document.getElementById(`subTab-${k}`);
+        const view = document.getElementById(`subView-${k}`);
+        if (btn) btn.classList.toggle('active', k === subKey);
+        if (view) view.style.display = (k === subKey) ? 'block' : 'none';
+      });
+      if (subKey === 'gift') {
+        renderSharedWishList();
+      }
+    }
+
+    function openSurpriseGift(ev) {
+      const item = surpriseGiftPool[giftOpenCounter % surpriseGiftPool.length];
+      giftOpenCounter++;
+
+      const card = document.getElementById('giftRevealCard');
+      const stkEl = document.getElementById('giftStickerRow');
+      const titleEl = document.getElementById('giftRevealTitle');
+      const cheerEl = document.getElementById('giftRevealCheer');
+      const qEl = document.getElementById('giftRevealQuestion');
+      const hintEl = document.getElementById('giftSmallHint');
+
+      if (stkEl) stkEl.textContent = item.stickers;
+      if (titleEl) titleEl.textContent = `🎁 Quà bất ngờ #${giftOpenCounter} cho Ái Nhuy`;
+      if (cheerEl) cheerEl.textContent = item.cheer;
+      if (qEl) qEl.textContent = item.question;
+      if (card) card.style.display = 'block';
+      if (hintEl) hintEl.textContent = surpriseHints[giftOpenCounter % surpriseHints.length];
+
+      const rect = ev && ev.currentTarget ? ev.currentTarget.getBoundingClientRect() : null;
+      const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+      const y = rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
+      spawnBurstHeartsAndStickers(x, y, 22);
+    }
+
+    function renderSharedWishList() {
+      const box = document.getElementById('sharedWishList');
+      if (!box) return;
+      if (!sharedWishes.length) {
+        box.innerHTML = `<div style="text-align:center; color:var(--muted); font-size:0.8rem; padding:10px;">Chưa có điều ước nào, thêm điều ước đầu tiên nhé 💕</div>`;
+        return;
+      }
+      box.innerHTML = sharedWishes.map(w => `
+        <div class="wish-item-card ${w.done ? 'done' : ''}">
+          <span onclick="toggleSharedWish(${w.id})" style="cursor:pointer; flex:1; font-weight:600;">${w.done ? '✅' : '💖'} ${escapeHtml(w.text)}</span>
+          <button type="button" class="btn-action btn-delete" style="flex:0 0 auto; min-width:auto; padding:5px 8px;" onclick="deleteSharedWish(${w.id})">🗑</button>
+        </div>
+      `).join('');
+    }
+
+    function addSharedWish() {
+      const inp = document.getElementById('newWishInput');
+      if (!inp) return;
+      const txt = inp.value.trim();
+      if (!txt) {
+        showToast('Nhập điều ước trước khi thêm nhé!');
+        return;
+      }
+      sharedWishes.unshift({ id: Date.now(), text: txt, done: false });
+      safeStorageSet('ainhuy_shared_wishes_v1', JSON.stringify(sharedWishes));
+      inp.value = '';
+      renderSharedWishList();
+    }
+
+    function toggleSharedWish(id) {
+      sharedWishes = sharedWishes.map(w => w.id === id ? { ...w, done: !w.done } : w);
+      safeStorageSet('ainhuy_shared_wishes_v1', JSON.stringify(sharedWishes));
+      renderSharedWishList();
+    }
+
+    function deleteSharedWish(id) {
+      sharedWishes = sharedWishes.filter(w => w.id !== id);
+      safeStorageSet('ainhuy_shared_wishes_v1', JSON.stringify(sharedWishes));
+      renderSharedWishList();
+    }
+
+    function buildQrPayloadForRecipient(msg) {
+      try {
+        const base = new URL(window.location.href);
+        base.hash = 'msg=' + encodeURIComponent(msg);
+        return base.href;
+      } catch (_) {
+        return msg;
+      }
+    }
+
+    function drawStylizedLoveQR(canvas, text) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const size = canvas.width;
+      const modules = 25;
+      const pad = 12;
+      const cell = (size - pad * 2) / modules;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, size, size);
+
+      const grid = Array.from({ length: modules }, () => Array(modules).fill(false));
+
+      function placeFinder(r0, c0) {
+        for (let r = -1; r <= 7; r++) {
+          for (let c = -1; c <= 7; c++) {
+            const rr = r0 + r;
+            const cc = c0 + c;
+            if (rr < 0 || rr >= modules || cc < 0 || cc >= modules) continue;
+            const onBorder = r === 0 || r === 6 || c === 0 || c === 6;
+            const onCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            grid[rr][cc] = (r >= 0 && r <= 6 && c >= 0 && c <= 6) ? (onBorder || onCenter) : false;
+          }
+        }
+      }
+
+      placeFinder(0, 0);
+      placeFinder(0, modules - 7);
+      placeFinder(modules - 7, 0);
+
+      let hash = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        hash ^= text.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+
+      for (let r = 0; r < modules; r++) {
+        for (let c = 0; c < modules; c++) {
+          const inFinderA = r < 8 && c < 8;
+          const inFinderB = r < 8 && c >= modules - 8;
+          const inFinderC = r >= modules - 8 && c < 8;
+          if (inFinderA || inFinderB || inFinderC) continue;
+          const bitMix = ((hash >>> ((r * 7 + c * 13) % 24)) ^ (r * 31 + c * 17 + text.length * 11)) & 1;
+          grid[r][c] = bitMix === 1;
+        }
+      }
+
+      ctx.fillStyle = '#8b1d49';
+      for (let r = 0; r < modules; r++) {
+        for (let c = 0; c < modules; c++) {
+          if (!grid[r][c]) continue;
+          const x = pad + c * cell;
+          const y = pad + r * cell;
+          fillRoundedRect(ctx, x + 0.6, y + 0.6, cell - 1.2, cell - 1.2, 3);
+        }
+      }
+
+      const mid = size / 2;
+      ctx.fillStyle = '#fff5f8';
+      ctx.beginPath();
+      ctx.arc(mid, mid, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#e85d8a';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.font = '16px serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('💕', mid, mid + 1);
+    }
+
+    let currentQrMessage = "";
+    let romanticPhraseTimer = null;
+    let romanticPhraseIdx = 0;
+
+    const romanticFloatingLines = [
+      "Anh thương Ái Nhuy nhiều lắm 💕",
+      "Chạm nhẹ là thấy yêu thương 🌸",
+      "Mỗi ngày bên em đều thật dịu dàng ✨",
+      "Giữ gìn sức khỏe nhé cô bé của anh 💖",
+      "Gửi ngàn cái ôm ấm áp tới em 🤗",
+      "Dù ở đâu anh vẫn luôn nhớ em 💘",
+      "Cười thật tươi nhé tình yêu nhỏ 🥰",
+      "Thương em từ những điều giản dị nhất 🌷"
+    ];
+
+    function generateLoveMessageQR() {
+      const inp = document.getElementById('qrMessageInput');
+      const msg = (inp ? inp.value : '').trim();
+      if (!msg) {
+        showToast('Vui lòng nhập lời nhắn trước khi tạo mã QR!');
+        return;
+      }
+      currentQrMessage = msg;
+      const box = document.getElementById('qrResultBox');
+      const prev = document.getElementById('qrSavedTextPreview');
+      const canvas = document.getElementById('loveQrCanvas');
+      if (box) box.style.display = 'block';
+      if (prev) prev.textContent = msg;
+      drawStylizedLoveQR(canvas, buildQrPayloadForRecipient(msg));
+    }
+
+    function clearLoveMessageQR() {
+      const inp = document.getElementById('qrMessageInput');
+      const box = document.getElementById('qrResultBox');
+      if (inp) inp.value = '';
+      currentQrMessage = '';
+      if (box) box.style.display = 'none';
+      closeRomanticLetterEffect();
+    }
+
+    function copyQrMessageText() {
+      const text = currentQrMessage || (document.getElementById('qrMessageInput')?.value || '').trim();
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Đã sao chép lời nhắn!'));
+      }
+    }
+
+    function downloadLoveMessageQR() {
+      const text = currentQrMessage || (document.getElementById('qrMessageInput')?.value || '').trim();
+      const canvas = document.getElementById('loveQrCanvas');
+      if (!text || !canvas) {
+        showToast('Vui lòng tạo mã QR trước khi tải!');
+        return;
+      }
+      drawStylizedLoveQR(canvas, buildQrPayloadForRecipient(text));
+
+      const exportSize = 512;
+      const pad = 28;
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = exportSize;
+      outCanvas.height = exportSize + 64;
+      const octx = outCanvas.getContext('2d');
+      if (!octx) return;
+
+      octx.fillStyle = '#fff5f8';
+      octx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+
+      octx.fillStyle = '#ffffff';
+      fillRoundedRect(octx, 14, 14, exportSize - 28, exportSize - 14, 24);
+      octx.drawImage(canvas, pad, pad, exportSize - pad * 2, exportSize - pad * 2);
+
+      const safePreview = text.length > 48 ? text.slice(0, 45) + '...' : text;
+      octx.fillStyle = '#8b1d49';
+      octx.font = 'bold 18px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      octx.textAlign = 'center';
+      octx.textBaseline = 'middle';
+      octx.fillText(safePreview, outCanvas.width / 2, exportSize + 30);
+
+      try {
+        const dataUrl = outCanvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.href = dataUrl;
+        link.download = `ma_qr_loi_nhan_${Date.now()}.png`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('Đã tải ảnh mã QR về máy để gửi!');
+      } catch (_) {
+        showToast('Không thể tải ảnh QR trên thiết bị này.');
+      }
+    }
+
+    function spawnFloatingLovePhrase() {
+      const container = document.getElementById('floatingPhrasesContainer');
+      if (!container) return;
+
+      const userPhrase = currentQrMessage || (document.getElementById('qrMessageInput')?.value || '').trim();
+      const pool = userPhrase
+        ? [userPhrase, ...romanticFloatingLines]
+        : romanticFloatingLines;
+
+      const phraseText = pool[romanticPhraseIdx % pool.length];
+      romanticPhraseIdx++;
+
+      const el = document.createElement('div');
+      el.className = 'floating-love-phrase';
+      el.textContent = `✨ ${phraseText} 💕`;
+      const leftPct = Math.floor(Math.random() * 52) + 8;
+      const swayPx = (Math.random() > 0.5 ? 1 : -1) * (Math.floor(Math.random() * 24) + 12);
+      const durSec = (Math.random() * 2.5 + 6.2).toFixed(1) + 's';
+      const fontSize = (Math.random() * 0.25 + 0.98).toFixed(2) + 'rem';
+
+      el.style.setProperty('--left', `${leftPct}%`);
+      el.style.setProperty('--sway', `${swayPx}px`);
+      el.style.setProperty('--dur', durSec);
+      el.style.setProperty('--size', fontSize);
+      el.style.setProperty('--delay', '0s');
+
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 9200);
+    }
+
+    function cycleRomanticFloatingPhrase() {
+      const userPhrase = currentQrMessage || (document.getElementById('qrMessageInput')?.value || '').trim();
+      const pool = userPhrase
+        ? [userPhrase, ...romanticFloatingLines]
+        : romanticFloatingLines;
+      const activeEl = document.getElementById('romanticActiveMessageText');
+      if (activeEl) {
+        activeEl.textContent = pool[romanticPhraseIdx % pool.length];
+      }
+      spawnFloatingLovePhrase();
+      spawnFloatingLovePhrase();
+    }
+
+    function openRomanticLetterEffect() {
+      const stage = document.getElementById('romanticLetterStage');
+      const activeEl = document.getElementById('romanticActiveMessageText');
+      const msg = currentQrMessage || (document.getElementById('qrMessageInput')?.value || '').trim() || romanticFloatingLines[0];
+      if (activeEl) activeEl.textContent = msg;
+      if (!stage) return;
+
+      stage.style.display = 'flex';
+      stopRomanticPhraseLoop();
+      for (let i = 0; i < 4; i++) {
+        setTimeout(() => spawnFloatingLovePhrase(), i * 550);
+      }
+      romanticPhraseTimer = setInterval(() => {
+        if (!document.hidden && stage.style.display === 'flex') {
+          spawnFloatingLovePhrase();
+        }
+      }, 1500);
+    }
+
+    function stopRomanticPhraseLoop() {
+      if (romanticPhraseTimer) {
+        clearInterval(romanticPhraseTimer);
+        romanticPhraseTimer = null;
+      }
+      const container = document.getElementById('floatingPhrasesContainer');
+      if (container) container.innerHTML = '';
+    }
+
+    function closeRomanticLetterEffect() {
+      const stage = document.getElementById('romanticLetterStage');
+      if (stage) stage.style.display = 'none';
+      stopRomanticPhraseLoop();
+    }
+
+    function checkHashMessageOnLoad() {
+      try {
+        const h = window.location.hash || '';
+        const match = h.match(/msg=([^&]+)/);
+        if (match && match[1]) {
+          const decoded = decodeURIComponent(match[1]).trim();
+          if (decoded) {
+            currentQrMessage = decoded;
+            const inp = document.getElementById('qrMessageInput');
+            if (inp) inp.value = decoded;
+            const box = document.getElementById('qrResultBox');
+            const prev = document.getElementById('qrSavedTextPreview');
+            const canvas = document.getElementById('loveQrCanvas');
+            if (box) box.style.display = 'block';
+            if (prev) prev.textContent = decoded;
+            drawStylizedLoveQR(canvas, buildQrPayloadForRecipient(decoded));
+          }
+        }
+      } catch (_) {}
     }
 
     function updateGreetingHeader() {
@@ -2821,8 +3667,6 @@
       const text = lines.join('\n');
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => showToast('Đã sao chép tóm tắt lịch tuần!'));
-      } else {
-        showToast('Đã tạo tóm tắt lịch tuần!');
       }
     }
 
@@ -2833,7 +3677,8 @@
       const todayStart = new Date(curYear, curMonth, now.getDate()).getTime();
 
       let countCa1 = 0, countCa2 = 0, countHch = 0, countOff = 0;
-      let nearestOffDiffDays = null;
+      let nearestUpcomingOffDiffDays = null;
+      let nearestPastOffDiffDays = null;
 
       for (let d = 1; d <= new Date(curYear, curMonth + 1, 0).getDate(); d++) {
         const dateObj = new Date(curYear, curMonth, d);
@@ -2856,16 +3701,26 @@
         else countOff++;
 
         const diffDays = Math.round((dateObj.getTime() - todayStart) / (1000 * 60 * 60 * 24));
-        if (shift === 'off' && diffDays >= 0) {
-          if (nearestOffDiffDays === null || diffDays < nearestOffDiffDays) nearestOffDiffDays = diffDays;
+        if (shift === 'off') {
+          if (diffDays >= 0) {
+            if (nearestUpcomingOffDiffDays === null || diffDays < nearestUpcomingOffDiffDays) {
+              nearestUpcomingOffDiffDays = diffDays;
+            }
+          } else {
+            const absPast = Math.abs(diffDays);
+            if (nearestPastOffDiffDays === null || absPast < nearestPastOffDiffDays) {
+              nearestPastOffDiffDays = absPast;
+            }
+          }
         }
       }
 
       const totalWorkDays = countCa1 + countCa2 + countHch;
-      let offPillText = 'Chưa có Off';
-      if (nearestOffDiffDays === 0) offPillText = '🔴 Hôm nay Off';
-      else if (nearestOffDiffDays === 1) offPillText = '🌴 Ngày mai Off';
-      else if (nearestOffDiffDays !== null) offPillText = `🌴 Off sau ${nearestOffDiffDays} ngày`;
+      let offPillText = countOff > 0 ? `${countOff} ngày Off tháng này` : '0 ngày Off';
+      if (nearestUpcomingOffDiffDays === 0) offPillText = '🔴 Hôm nay Off';
+      else if (nearestUpcomingOffDiffDays === 1) offPillText = '🌴 Ngày mai Off';
+      else if (nearestUpcomingOffDiffDays !== null) offPillText = `🌴 Off sau ${nearestUpcomingOffDiffDays} ngày`;
+      else if (countOff > 0 && nearestPastOffDiffDays !== null) offPillText = `🔴 Off gần nhất ${nearestPastOffDiffDays} ngày trước`;
 
       const summaryEl = document.getElementById('monthShiftSummary');
       if (summaryEl) {
@@ -2902,15 +3757,18 @@
       const cdVal = document.getElementById('statOffCountdown');
       const cdSub = document.getElementById('statOffSub');
       if (cdVal && cdSub) {
-        if (nearestOffDiffDays === 0) {
+        if (nearestUpcomingOffDiffDays === 0) {
           cdVal.textContent = 'Hôm nay!';
           cdSub.textContent = `Làm ${totalWorkDays} • Off ${countOff} ngày`;
-        } else if (nearestOffDiffDays !== null) {
-          cdVal.textContent = `${nearestOffDiffDays} ngày`;
+        } else if (nearestUpcomingOffDiffDays !== null) {
+          cdVal.textContent = `${nearestUpcomingOffDiffDays} ngày`;
           cdSub.textContent = `Làm ${totalWorkDays} • Off ${countOff} ngày`;
+        } else if (countOff > 0) {
+          cdVal.textContent = `${countOff} Off`;
+          cdSub.textContent = `Đã qua kỳ Off trong tháng`;
         } else {
           cdVal.textContent = '--';
-          cdSub.textContent = `Làm ${totalWorkDays} • Off ${countOff} ngày`;
+          cdSub.textContent = `Làm ${totalWorkDays} • Off 0 ngày`;
         }
       }
     }
@@ -3003,7 +3861,6 @@
         else col.classList.add('is-off');
       }
       updateMonthSummaryAndOffCountdown();
-      showToast('Đã lưu lịch ca!');
     }
 
     function copyCurrentWeekToAll() {
@@ -3305,9 +4162,6 @@
       showToast(`Đã xuất ${count} mốc lịch vào file .ics!`);
     }
 
-    // =========================================================================
-    // SAO LƯU & KHÔI PHỤC DỮ LIỆU JSON
-    // =========================================================================
     function exportAllDataJson() {
       const weekShiftsMap = {};
       monthWeeksList.forEach(w => {
@@ -3324,6 +4178,7 @@
         journals,
         issues,
         weekShiftsMap,
+        sharedWishes,
         puzzleBest: safeJsonParse(safeStorageGet('ainhuy_puzzle_best_v1', '{}'), {})
       };
 
@@ -3363,6 +4218,10 @@
           issues = parsed.issues;
           safeStorageSet('ainhuy_issues_v1', JSON.stringify(issues));
         }
+        if (Array.isArray(parsed.sharedWishes)) {
+          sharedWishes = parsed.sharedWishes;
+          safeStorageSet('ainhuy_shared_wishes_v1', JSON.stringify(sharedWishes));
+        }
         if (parsed.shiftTimes && typeof parsed.shiftTimes === 'object') {
           shiftTimes = { ...defaultShiftTimes, ...parsed.shiftTimes };
           safeStorageSet('ainhuy_shift_times', JSON.stringify(shiftTimes));
@@ -3391,6 +4250,7 @@
         updateMonthSummaryAndOffCountdown();
         filterJournals();
         renderIssues();
+        renderSharedWishList();
         updateDashboard();
         updatePuzzleBestLabel();
         showToast('Đã khôi phục dữ liệu thành công!');
@@ -3399,9 +4259,6 @@
       e.target.value = '';
     }
 
-    // =========================================================================
-    // VIỆC CẦN LÀM: THÊM, SỬA, LỌC, XÓA, GỬI ZALO
-    // =========================================================================
     function setIssueFormMode(isEditing) {
       const heading = document.getElementById('issueFormHeading');
       const saveBtn = document.getElementById('btnSaveIssue');
@@ -3422,7 +4279,6 @@
 
     function cancelEditIssue() {
       resetIssueFormInputs();
-      showToast('Đã hủy chế độ sửa việc làm');
     }
 
     function saveIssue() {
@@ -3472,7 +4328,6 @@
       setIssueFormMode(true);
       switchView('issues');
       window.scrollTo({ top: 120, behavior: 'smooth' });
-      showToast('Đang sửa công việc...');
     }
 
     function renderIssues() {
@@ -3541,14 +4396,9 @@
       const text = `⚡ [VIỆC CẦN LÀM - ${i.priority.toUpperCase()}]\n📌 ${i.title}\n⏰ ${i.createdAt}\n------------------\n${i.content}`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => showToast('Đã copy nội dung!'));
-      } else {
-        showToast('Đã chuẩn bị nội dung công việc!');
       }
     }
 
-    // =========================================================================
-    // GHÉP HÌNH: ĐA KÍCH THƯỚC (3x3, 4x3, 4x4), ĐẾM GIỜ & KỶ LỤC BƯỚC
-    // =========================================================================
     let puzzleCols = 4;
     let puzzleRows = 3;
     let puzzleTotal = puzzleCols * puzzleRows;
@@ -3609,6 +4459,9 @@
       puzzleRows = cfg.r;
       puzzleTotal = puzzleCols * puzzleRows;
 
+      const sizeSel = document.getElementById('puzzleSizeSelect');
+      if (sizeSel && sizeSel.value !== puzzleModeKey) sizeSel.value = puzzleModeKey;
+
       const grid = document.getElementById('puzzleGrid12');
       if (grid) {
         grid.style.aspectRatio = cfg.aspect;
@@ -3637,7 +4490,6 @@
         const previewImg = document.getElementById('puzzlePreviewImg');
         if (previewImg) previewImg.src = puzzleImageSrc;
         shufflePuzzleTiles();
-        showToast(`Đã nạp ảnh mới vào ${puzzleTotal} khung ghép!`);
       };
       reader.readAsDataURL(file);
       e.target.value = '';
@@ -3673,14 +4525,17 @@
     function renderPuzzleBoard() {
       const grid = document.getElementById('puzzleGrid12');
       if (!grid) return;
-      grid.innerHTML = '';
 
       let correctCount = 0;
+      puzzleBoard.forEach((pieceId, slotIdx) => {
+        if (pieceId === slotIdx) correctCount++;
+      });
+
+      grid.innerHTML = '';
       puzzleBoard.forEach((pieceId, slotIdx) => {
         const row = Math.floor(pieceId / puzzleCols);
         const col = pieceId % puzzleCols;
         const isCorrect = (pieceId === slotIdx);
-        if (isCorrect) correctCount++;
 
         const posX = puzzleCols > 1 ? (col / (puzzleCols - 1)) * 100 : 0;
         const posY = puzzleRows > 1 ? (row / (puzzleRows - 1)) * 100 : 0;
@@ -4018,9 +4873,7 @@
         } else {
           Notification.requestPermission(handlePermissionResult);
         }
-      } catch (_) {
-        showToast('Không thể yêu cầu quyền.');
-      }
+      } catch (_) {}
     }
 
     function handlePermissionResult(perm) {
@@ -4028,8 +4881,6 @@
       if (perm === 'granted') {
         triggerSystemNotification('Ái Nhuy', 'Báo ca trực đã sẵn sàng!');
         showToast('Đã kích hoạt thông báo!');
-      } else {
-        showToast('Chưa cho phép thông báo.');
       }
     }
 
@@ -4078,7 +4929,6 @@
           mins: inMins,
           title: `${todayPair.icon} ĐẾN GIỜ VÀO ${todayPair.name} (${todayPair.inStr})`
         });
-        // Nếu tan ca không qua nửa đêm (outMins >= inMins) thì hẹn tan ca trên ngày hôm nay
         if (inMins !== null && outMins !== null && outMins >= inMins) {
           schedules.push({
             key: `${dateStr}_${todayShift}_out_${todayPair.outStr}`,
@@ -4088,7 +4938,6 @@
         }
       }
 
-      // Kiểm tra ca của ngày hôm qua nếu kéo dài qua 00:00 sang hôm nay
       const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
       const yShift = getShiftForCalendarDate(yesterday);
       const yPair = getShiftTimesPair(yShift);
@@ -4266,6 +5115,8 @@
       renderIssues();
       updatePuzzleBestLabel();
       shufflePuzzleTiles();
+      renderSharedWishList();
+      checkHashMessageOnLoad();
       updateDashboard();
       updateNotiButtonStatus();
 

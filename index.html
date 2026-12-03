@@ -3946,6 +3946,54 @@
       ].join('\r\n');
     }
 
+    function buildFourLayerAlarms(labelText, uidPrefix) {
+      const safeText = escapeICS(labelText);
+
+      const layer1Display0 = [
+        'BEGIN:VALARM',
+        `UID:${uidPrefix}-L1-DISP-0M`,
+        'TRIGGER:PT0M',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:${safeText}`,
+        'END:VALARM'
+      ].join('\r\n');
+
+      const layer2Audio1 = [
+        'BEGIN:VALARM',
+        `UID:${uidPrefix}-L2-AUD-1M`,
+        'TRIGGER:PT1M',
+        'ACTION:AUDIO',
+        'ATTACH;VALUE=URI:Basso',
+        'REPEAT:2',
+        'DURATION:PT30S',
+        `DESCRIPTION:${escapeICS('BÁO ÂM THANH (+1 PHÚT): ' + labelText)}`,
+        'END:VALARM'
+      ].join('\r\n');
+
+      const layer3Audio3 = [
+        'BEGIN:VALARM',
+        `UID:${uidPrefix}-L3-AUD-3M`,
+        'TRIGGER:PT3M',
+        'ACTION:AUDIO',
+        'ATTACH;VALUE=URI:Alarm',
+        'REPEAT:2',
+        'DURATION:PT30S',
+        `DESCRIPTION:${escapeICS('NHẮC ÂM THANH (+3 PHÚT): ' + labelText)}`,
+        'END:VALARM'
+      ].join('\r\n');
+
+      const layer4Display5 = [
+        'BEGIN:VALARM',
+        `UID:${uidPrefix}-L4-DISP-5M`,
+        'TRIGGER:PT5M',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:${escapeICS('NHẮC LẦN CUỐI (+5 PHÚT): ' + labelText)}`,
+        'END:VALARM'
+      ].join('\r\n');
+
+      return [layer1Display0, layer2Audio1, layer3Audio3, layer4Display5].join('\r\n');
+    }
+
     function exportToICSCalendarList(weekIndices) {
       const events = [];
       const now = new Date();
@@ -3978,30 +4026,6 @@
           `DTSTART;TZID=${tzName}:${startLocal}`,
           `DTEND;TZID=${tzName}:${endLocal}`
         ];
-      }
-
-      function buildShiftAlarms(labelText, uidPrefix) {
-        const safeDesc = escapeICS('BÁO CA TRỰC: ' + labelText);
-        return [
-          'BEGIN:VALARM',
-          `UID:${uidPrefix}-0`,
-          'TRIGGER:PT0M',
-          'ACTION:DISPLAY',
-          `DESCRIPTION:${safeDesc}`,
-          'END:VALARM',
-          'BEGIN:VALARM',
-          `UID:${uidPrefix}-2`,
-          'TRIGGER:PT2M',
-          'ACTION:DISPLAY',
-          `DESCRIPTION:${escapeICS('Nhắc lại (+2 phút): ' + labelText)}`,
-          'END:VALARM',
-          'BEGIN:VALARM',
-          `UID:${uidPrefix}-5`,
-          'TRIGGER:PT5M',
-          'ACTION:DISPLAY',
-          `DESCRIPTION:${escapeICS('Nhắc lại (+5 phút): ' + labelText)}`,
-          'END:VALARM'
-        ].join('\r\n');
       }
 
       let count = 0;
@@ -4080,8 +4104,10 @@
             `DESCRIPTION:${escapeICS(inSummary)}`,
             'PRIORITY:1',
             'TRANSP:OPAQUE',
+            'X-MICROSOFT-CDO-IMPORTANCE:2',
+            'X-APPLE-DEFAULT-ALARM:TRUE',
             'STATUS:CONFIRMED',
-            buildShiftAlarms(inSummary, inUid),
+            buildFourLayerAlarms(inSummary, inUid),
             'END:VEVENT'
           ].join('\r\n'));
 
@@ -4096,8 +4122,10 @@
             `DESCRIPTION:${escapeICS(outSummary)}`,
             'PRIORITY:1',
             'TRANSP:OPAQUE',
+            'X-MICROSOFT-CDO-IMPORTANCE:2',
+            'X-APPLE-DEFAULT-ALARM:TRUE',
             'STATUS:CONFIRMED',
-            buildShiftAlarms(outSummary, outUid),
+            buildFourLayerAlarms(outSummary, outUid),
             'END:VEVENT'
           ].join('\r\n'));
         }
@@ -4128,15 +4156,17 @@
           `DESCRIPTION:${escapeICS(item.content || titleTxt)}`,
           'PRIORITY:1',
           'TRANSP:OPAQUE',
+          'X-MICROSOFT-CDO-IMPORTANCE:2',
+          'X-APPLE-DEFAULT-ALARM:TRUE',
           'STATUS:CONFIRMED',
-          buildShiftAlarms(titleTxt, issueUid),
+          buildFourLayerAlarms(titleTxt, issueUid),
           'END:VEVENT'
         ].join('\r\n'));
       });
 
       const headerParts = [
         'BEGIN:VCALENDAR',
-        'PRODID:-//AiNhuy//AlarmShiftExact//VI',
+        'PRODID:-//AiNhuy//AlarmShift4Layers//VI',
         'VERSION:2.0',
         'CALSCALE:GREGORIAN',
         'METHOD:PUBLISH',
@@ -4159,7 +4189,7 @@
       document.body.removeChild(link);
       setTimeout(() => window.URL.revokeObjectURL(url), 1000);
 
-      showToast(`Đã xuất ${count} mốc lịch vào file .ics!`);
+      showToast(`Đã xuất ${count} mốc lịch (4 lớp báo thức) vào file .ics!`);
     }
 
     function exportAllDataJson() {

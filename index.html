@@ -647,6 +647,77 @@
       font-weight: 700;
     }
 
+
+    /* Bộ sưu tập 3 khung ảnh kỷ niệm – tối ưu màn hình điện thoại */
+    .memory-gallery {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(7px, 2.4vw, 13px);
+      align-items: center;
+      padding: 10px 4px 14px;
+      margin: 0 0 5px;
+      overflow: visible;
+    }
+    .memory-frame {
+      position: relative;
+      min-width: 0;
+      padding: 6px 6px 9px;
+      background: #fff;
+      border: 1px solid rgba(221, 164, 185, .75);
+      border-radius: 9px 9px 7px 7px;
+      box-shadow: 0 5px 13px rgba(92, 38, 62, .16);
+      transform: rotate(-2.8deg);
+      transition: transform .22s ease, box-shadow .22s ease;
+    }
+    .memory-frame:nth-child(2) { transform: translateY(-3px) rotate(1.4deg); z-index: 1; }
+    .memory-frame:nth-child(3) { transform: rotate(2.8deg); }
+    .memory-frame:active { transform: translateY(-2px) rotate(0); box-shadow: 0 8px 18px rgba(92,38,62,.2); }
+    .memory-photo {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      border-radius: 4px;
+      background: linear-gradient(145deg, #fff0f5, #f4eaff);
+    }
+    .memory-frame-caption {
+      display: block;
+      padding-top: 6px;
+      color: #87516a;
+      font-family: "Times New Roman", serif;
+      font-style: italic;
+      font-size: clamp(.62rem, 2.5vw, .76rem);
+      line-height: 1.1;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .memory-add-btn {
+      display: block;
+      width: 100%;
+      margin-top: 5px;
+      padding: 5px 2px;
+      border: 1px solid #f0c3d4;
+      border-radius: 7px;
+      background: #fff5f8;
+      color: #a33e68;
+      font-size: clamp(.59rem, 2.4vw, .7rem);
+      font-weight: 800;
+      line-height: 1.2;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .memory-file-input { display: none !important; }
+    @media (min-width: 600px) {
+      .memory-gallery { max-width: 540px; margin-left: auto; margin-right: auto; gap: 18px; padding-top: 14px; }
+      .memory-frame { padding: 9px 9px 12px; }
+      .memory-photo { aspect-ratio: 5 / 4; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .memory-frame { transition: none; }
+    }
+
     .mood-strip {
       display: flex;
       align-items: center;
@@ -1646,14 +1717,6 @@
     .card-c2 .time-input-wrap input { border-color: #e6be4c !important; color: #78580e !important; }
     .card-hch .time-input-wrap input { border-color: #b48ef0 !important; color: #53268c !important; }
 
-    .backup-strip {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px dashed var(--border);
-    }
 
     .puzzle-top-bar {
       display: flex;
@@ -1903,6 +1966,27 @@
       <div class="weather-widget" id="weatherWidget" onclick="cycleWeatherDemo()" title="Chạm để chuyển đổi icon thời tiết"></div>
     </div>
 
+    <section class="memory-gallery" aria-label="Ba khung ảnh kỷ niệm">
+      <div class="memory-frame">
+        <img class="memory-photo" id="memoryPhoto1" alt="Ảnh kỷ niệm thứ nhất">
+        <span class="memory-frame-caption">Khoảnh khắc đẹp</span>
+        <button type="button" class="memory-add-btn" onclick="document.getElementById('memoryInput1').click()">＋ Thêm ảnh</button>
+        <input class="memory-file-input" type="file" id="memoryInput1" accept="image/*" onchange="handleMemoryPhoto(event,1)">
+      </div>
+      <div class="memory-frame">
+        <img class="memory-photo" id="memoryPhoto2" alt="Ảnh kỷ niệm thứ hai">
+        <span class="memory-frame-caption">Yêu thương</span>
+        <button type="button" class="memory-add-btn" onclick="document.getElementById('memoryInput2').click()">＋ Thêm ảnh</button>
+        <input class="memory-file-input" type="file" id="memoryInput2" accept="image/*" onchange="handleMemoryPhoto(event,2)">
+      </div>
+      <div class="memory-frame">
+        <img class="memory-photo" id="memoryPhoto3" alt="Ảnh kỷ niệm thứ ba">
+        <span class="memory-frame-caption">Lưu giữ nhé</span>
+        <button type="button" class="memory-add-btn" onclick="document.getElementById('memoryInput3').click()">＋ Thêm ảnh</button>
+        <input class="memory-file-input" type="file" id="memoryInput3" accept="image/*" onchange="handleMemoryPhoto(event,3)">
+      </div>
+    </section>
+
     <div class="mood-strip">
       <div class="mood-pills" id="moodPills">
         <button class="mood-btn active" data-mood="sweet" onclick="setMood('sweet')">💕 Ngọt ngào</button>
@@ -2025,11 +2109,6 @@
             </div>
           </div>
 
-          <div class="backup-strip">
-            <button class="btn-action" onclick="exportAllDataJson()">💾 Sao Lưu (.json)</button>
-            <button class="btn-action" onclick="triggerImportDataJson()">📥 Khôi Phục (.json)</button>
-            <input type="file" id="importJsonInput" accept="application/json,.json" style="display:none;" onchange="handleImportDataJson(event)">
-          </div>
         </div>
       </div>
     </div>
@@ -4192,101 +4271,78 @@
       showToast(`Đã xuất ${count} mốc lịch (4 lớp báo thức) vào file .ics!`);
     }
 
-    function exportAllDataJson() {
-      const weekShiftsMap = {};
-      monthWeeksList.forEach(w => {
-        const k = getWeekStorageKey(w.index);
-        weekShiftsMap[k] = getShiftsForWeekIndex(w.index);
+
+    // Ảnh khung kỷ niệm: nén ảnh trước khi lưu để nhẹ và dùng được offline.
+    const MEMORY_PHOTO_KEYS = ['ainhuy_memory_photo_1', 'ainhuy_memory_photo_2', 'ainhuy_memory_photo_3'];
+    function loadMemoryPhotos() {
+      MEMORY_PHOTO_KEYS.forEach((key, index) => {
+        const data = safeStorageGet(key, '');
+        const img = document.getElementById(`memoryPhoto${index + 1}`);
+        if (img && data && data.startsWith('data:image/')) {
+          img.src = data;
+          img.dataset.hasPhoto = '1';
+        } else if (img) {
+          img.src = createMemoryPlaceholder(index + 1);
+        }
       });
-
-      const payload = {
-        app: 'Ái Nhuy',
-        exportedAt: new Date().toISOString(),
-        theme: currentTheme,
-        mood: currentMood,
-        shiftTimes,
-        journals,
-        issues,
-        weekShiftsMap,
-        sharedWishes,
-        puzzleBest: safeJsonParse(safeStorageGet('ainhuy_puzzle_best_v1', '{}'), {})
-      };
-
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `ai_nhuy_backup_${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast('Đã xuất file sao lưu (.json)!');
     }
 
-    function triggerImportDataJson() {
-      const inp = document.getElementById('importJsonInput');
-      if (inp) inp.click();
+    function createMemoryPlaceholder(slot) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="600" viewBox="0 0 480 600"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#fff0f5"/><stop offset="1" stop-color="#f0e8ff"/></linearGradient></defs><rect width="480" height="600" fill="url(#g)"/><circle cx="240" cy="245" r="66" fill="#fff" opacity=".8"/><text x="240" y="270" text-anchor="middle" font-size="76">♡</text><text x="240" y="390" text-anchor="middle" font-family="serif" font-style="italic" font-size=" thirty" fill="#a65b7a">Ảnh kỷ niệm ${slot}</text><text x="240" y="440" text-anchor="middle" font-size="25" fill="#b77a96">Chạm “Thêm ảnh”</text></svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace(' thirty','30'));
     }
 
-    function handleImportDataJson(e) {
-      const file = e.target.files && e.target.files[0];
+    function compressMemoryImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Không đọc được ảnh.'));
+        reader.onload = () => {
+          const image = new Image();
+          image.onerror = () => reject(new Error('Định dạng ảnh không được hỗ trợ.'));
+          image.onload = () => {
+            const maxSide = 1100;
+            const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+            canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+            const ctx = canvas.getContext('2d', { alpha: false });
+            if (!ctx) return reject(new Error('Thiết bị không hỗ trợ xử lý ảnh.'));
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+            try { resolve(canvas.toDataURL('image/jpeg', 0.78)); }
+            catch (error) { reject(error); }
+          };
+          image.src = String(reader.result || '');
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleMemoryPhoto(event, slot) {
+      const file = event.target.files && event.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function () {
-        const parsed = safeJsonParse(String(reader.result || ''), null);
-        if (!parsed || typeof parsed !== 'object') {
-          showToast('File sao lưu không hợp lệ!');
-          return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        showToast('Vui lòng chọn một tệp hình ảnh.');
+        event.target.value = '';
+        return;
+      }
+      try {
+        const dataUrl = await compressMemoryImage(file);
+        const key = MEMORY_PHOTO_KEYS[slot - 1];
+        safeStorageSet(key, dataUrl);
+        const img = document.getElementById(`memoryPhoto${slot}`);
+        if (img) {
+          img.src = dataUrl;
+          img.dataset.hasPhoto = '1';
         }
-
-        if (Array.isArray(parsed.journals)) {
-          journals = parsed.journals;
-          safeStorageSet('ainhuy_journals_v1', JSON.stringify(journals));
-        }
-        if (Array.isArray(parsed.issues)) {
-          issues = parsed.issues;
-          safeStorageSet('ainhuy_issues_v1', JSON.stringify(issues));
-        }
-        if (Array.isArray(parsed.sharedWishes)) {
-          sharedWishes = parsed.sharedWishes;
-          safeStorageSet('ainhuy_shared_wishes_v1', JSON.stringify(sharedWishes));
-        }
-        if (parsed.shiftTimes && typeof parsed.shiftTimes === 'object') {
-          shiftTimes = { ...defaultShiftTimes, ...parsed.shiftTimes };
-          safeStorageSet('ainhuy_shift_times', JSON.stringify(shiftTimes));
-          loadShiftTimeConfigUI();
-        }
-        if (parsed.weekShiftsMap && typeof parsed.weekShiftsMap === 'object') {
-          Object.entries(parsed.weekShiftsMap).forEach(([k, v]) => {
-            if (v && typeof v === 'object') safeStorageSet(k, JSON.stringify(v));
-          });
-        }
-        if (parsed.puzzleBest && typeof parsed.puzzleBest === 'object') {
-          puzzleBestMap = { ...puzzleBestMap, ...parsed.puzzleBest };
-          safeStorageSet('ainhuy_puzzle_best_v1', JSON.stringify(puzzleBestMap));
-        }
-        if (parsed.theme && THEMES.includes(parsed.theme)) {
-          applyTheme(parsed.theme);
-        }
-        if (parsed.mood && moodQuotes[parsed.mood]) {
-          currentMood = parsed.mood;
-          safeStorageSet('ainhuy_mood', currentMood);
-          syncMoodButtonsUI();
-          buildGreetingList(new Date(), 'keep');
-        }
-
-        renderWeekGrid();
-        updateMonthSummaryAndOffCountdown();
-        filterJournals();
-        renderIssues();
-        renderSharedWishList();
-        updateDashboard();
-        updatePuzzleBestLabel();
-        showToast('Đã khôi phục dữ liệu thành công!');
-      };
-      reader.readAsText(file);
-      e.target.value = '';
+        showToast(`Đã cập nhật ảnh khung ${slot}.`);
+      } catch (error) {
+        console.error('Memory photo error:', error);
+        showToast('Ảnh chưa lưu được. Hãy thử ảnh có dung lượng nhỏ hơn.');
+      } finally {
+        event.target.value = '';
+      }
     }
 
     function setIssueFormMode(isEditing) {
@@ -5134,6 +5190,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       applyTheme(currentTheme);
+      loadMemoryPhotos();
       lockAppScreen();
       updateGreetingHeader();
       initWeatherDetection();

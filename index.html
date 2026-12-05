@@ -463,27 +463,22 @@
     #giftBurstLayer {
       position: fixed;
       inset: 0;
-      width: 100%;
+      width: 100vw;
       height: 100vh;
-      height: 100dvh;
       overflow: hidden;
       pointer-events: none;
       z-index: 100005;
-      contain: layout style;
-      isolation: isolate;
+      contain: layout style size;
     }
 
     .gift-burst-item {
       position: absolute;
-      display: block;
       left: 0;
       top: 0;
       pointer-events: none;
       line-height: 1;
-      white-space: nowrap;
       will-change: transform, opacity;
-      transform-origin: center;
-      filter: drop-shadow(0 2px 4px rgba(190, 35, 95, .22));
+      animation: giftBurstGiantBounce 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     @keyframes giftBurstGiantBounce {
@@ -721,13 +716,10 @@
       display: block;
       width: 100%;
       height: 100%;
-      object-fit: contain;
-      object-position: center center;
+      object-fit: cover;
       transform-origin: center center;
       will-change: transform;
       cursor: grab;
-      user-select: none;
-      -webkit-user-drag: none;
     }
     .memory-photo.dragging {
       cursor: grabbing;
@@ -2618,91 +2610,68 @@
       const layer = document.getElementById('giftBurstLayer');
       if (!layer) return;
 
-      // Xóa hiệu ứng cũ khi mở quà liên tiếp để tránh chồng DOM và giật máy.
-      giftBurstTimers.forEach(id => clearTimeout(id));
-      giftBurstTimers = [];
-      layer.replaceChildren();
+      // Xóa hẹn giờ cũ nếu bấm liên tiếp để không dồn quá tải DOM
+      while (giftBurstTimers.length) {
+        clearTimeout(giftBurstTimers.pop());
+      }
 
       const stickers = [
         '💖', '💘', '💕', '❤️', '💗', '💓', '🩷', '💝',
-        '🌸', '🌷', '🌹', '🌺', '🌻', '🌼', '💐', '✨',
-        '🌷', '💞', '💟', '🪷', '🌼', '💐'
+        '🌸', '🌷', '🌹', '🌺', '🌻', '🌼', '💐', '✨'
       ];
 
-      const viewport = window.visualViewport;
-      const vw = Math.max(320, Math.round(viewport ? viewport.width : window.innerWidth));
-      const vh = Math.max(480, Math.round(viewport ? viewport.height : window.innerHeight));
-      const cx = Number.isFinite(originX) ? originX : vw / 2;
-      const cy = Number.isFinite(originY) ? originY : vh * 0.58;
+      const vw = Math.max(320, window.innerWidth || document.documentElement.clientWidth);
+      const vh = Math.max(480, window.innerHeight || document.documentElement.clientHeight);
+      const cx = typeof originX === 'number' ? originX : vw / 2;
+      const cy = typeof originY === 'number' ? originY : vh * 0.56;
 
-      // Hơn 300 biểu tượng chia thành nhiều đợt, phủ đều từ mép đến giữa màn hình.
-      const base = Math.max(72, Math.min(100, Number(count) || 72));
+      // 4 đợt bung mạnh liên tiếp, phủ kín toàn bộ 100% diện tích màn hình kể cả 4 góc
       const waves = [
-        base,
-        Math.round(base * 1.12),
-        Math.round(base * 1.22),
-        Math.round(base * 1.08)
+        Math.max(42, count),
+        Math.max(56, Math.round(count * 1.25)),
+        Math.max(68, Math.round(count * 1.45)),
+        Math.max(64, Math.round(count * 1.35))
       ];
 
       waves.forEach((waveCount, waveIndex) => {
         const timerId = window.setTimeout(() => {
           const frag = document.createDocumentFragment();
-          const animatedItems = [];
           const cols = Math.ceil(Math.sqrt(waveCount * (vw / vh)));
           const rows = Math.ceil(waveCount / cols);
-          const cellW = vw / cols;
-          const cellH = vh / rows;
 
           for (let i = 0; i < waveCount; i++) {
-            const el = document.createElement('span');
+            const el = document.createElement('div');
             el.className = 'gift-burst-item';
             el.textContent = stickers[Math.floor(Math.random() * stickers.length)];
-            el.style.fontSize = `${(Math.random() * 1.35 + 1.25).toFixed(2)}rem`;
 
-            const col = i % cols;
-            const row = Math.floor(i / cols);
-            const sx = cx + (Math.random() - 0.5) * 34;
-            const sy = cy + (Math.random() - 0.5) * 28;
-            const tx = Math.max(-18, Math.min(vw - 8, (col + Math.random()) * cellW - 12));
-            const ty = Math.max(-18, Math.min(vh - 8, (row + Math.random()) * cellH - 12));
-            const midX = sx + (tx - sx) * (0.48 + Math.random() * 0.12);
-            const midY = sy + (ty - sy) * (0.48 + Math.random() * 0.12) - (35 + Math.random() * 85);
-            const bounceX = tx + (Math.random() - 0.5) * Math.min(90, cellW * 0.7);
-            const bounceY = ty - (18 + Math.random() * 55);
-            const rotation = (Math.random() - 0.5) * 600;
-            const duration = 2400 + Math.random() * 1100;
+            // Chia lưới đều toàn màn hình kết hợp độ lệch ngẫu nhiên để nảy tràn full màn hình
+            const gridCol = i % cols;
+            const gridRow = Math.floor(i / cols) % rows;
+            const cellW = vw / cols;
+            const cellH = vh / rows;
 
-            el.style.left = '0px';
-            el.style.top = '0px';
+            const startX = cx + (Math.random() - 0.5) * 90;
+            const startY = cy + (Math.random() - 0.5) * 45;
+
+            const targetX = (gridCol + Math.random()) * cellW - 14;
+            const targetY = (gridRow + Math.random()) * cellH - 14;
+            const rot = (Math.random() - 0.5) * 520;
+
+            el.style.setProperty('--sx', `${startX.toFixed(1)}px`);
+            el.style.setProperty('--sy', `${startY.toFixed(1)}px`);
+            el.style.setProperty('--tx', `${targetX.toFixed(1)}px`);
+            el.style.setProperty('--ty', `${targetY.toFixed(1)}px`);
+            el.style.setProperty('--rot', `${rot.toFixed(0)}deg`);
+            el.style.fontSize = `${(Math.random() * 1.15 + 1.35).toFixed(2)}rem`;
+            el.style.animationDuration = `${(1.85 + Math.random() * 0.95).toFixed(2)}s`;
+            el.style.animationDelay = `${(Math.random() * 0.24).toFixed(2)}s`;
+
+            el.addEventListener('animationend', () => el.remove(), { once: true });
             frag.appendChild(el);
-            animatedItems.push({ el, sx, sy, midX, midY, tx, ty, bounceX, bounceY, rotation, duration });
           }
 
           layer.appendChild(frag);
-
-          // Dùng tọa độ pixel thực, không dùng calc(var * số) vốn lỗi trên một số trình duyệt.
-          animatedItems.forEach(motion => {
-            const { el } = motion;
-            if (typeof el.animate === 'function') {
-              el.animate([
-                { opacity: 0, transform: `translate3d(${m.sx}px,${m.sy}px,0) scale(.18) rotate(-35deg)`, offset: 0 },
-                { opacity: 1, transform: `translate3d(${m.midX}px,${m.midY}px,0) scale(1.42) rotate(18deg)`, offset: .34 },
-                { opacity: 1, transform: `translate3d(${m.bounceX}px,${m.bounceY}px,0) scale(1.08) rotate(-16deg)`, offset: .68 },
-                { opacity: .92, transform: `translate3d(${m.tx}px,${m.ty}px,0) scale(1.32) rotate(${m.rotation}deg)`, offset: .86 },
-                { opacity: 0, transform: `translate3d(${m.tx}px,${m.ty}px,0) scale(.72) rotate(${m.rotation + 80}deg)`, offset: 1 }
-              ], {
-                duration: m.duration,
-                delay: Math.random() * 180,
-                easing: 'cubic-bezier(.22,.75,.28,1)',
-                fill: 'forwards'
-              }).onfinish = () => el.remove();
-            } else {
-              el.style.opacity = '1';
-              el.style.transform = `translate3d(${m.tx}px,${m.ty}px,0) scale(1.2)`;
-              window.setTimeout(() => el.remove(), m.duration);
-            }
-          });
-        }, waveIndex * 260);
+        }, waveIndex * 320);
 
         giftBurstTimers.push(timerId);
       });
@@ -4616,7 +4585,7 @@
         const saved = safeJsonParse(safeStorageGet(memoryTransformKey(slot), 'null'), null);
         if (saved && typeof saved === 'object') {
           memoryTransformState[slot] = {
-            scale: Math.min(4.5, Math.max(1, Number(saved.scale) || 1)),
+            scale: Math.min(3.5, Math.max(0.6, Number(saved.scale) || 1)),
             x: Number(saved.x) || 0,
             y: Number(saved.y) || 0
           };
@@ -4630,19 +4599,8 @@
 
     function applyMemoryPhotoTransform(slot) {
       const img = document.getElementById(`memoryPhoto${slot}`);
-      const viewport = document.getElementById(`memoryViewport${slot}`);
-      if (!img || !viewport) return;
+      if (!img) return;
       const st = memoryTransformState[slot] || { scale: 1, x: 0, y: 0 };
-      st.scale = Math.min(4.5, Math.max(1, Number(st.scale) || 1));
-      const rect = viewport.getBoundingClientRect();
-      const nw = img.naturalWidth || rect.width;
-      const nh = img.naturalHeight || rect.height;
-      const fit = Math.min(rect.width / nw, rect.height / nh);
-      const maxX = Math.max(0, (nw * fit * st.scale - rect.width) / 2);
-      const maxY = Math.max(0, (nh * fit * st.scale - rect.height) / 2);
-      st.x = Math.min(maxX, Math.max(-maxX, Number(st.x) || 0));
-      st.y = Math.min(maxY, Math.max(-maxY, Number(st.y) || 0));
-      memoryTransformState[slot] = st;
       img.style.transform = `translate3d(${st.x.toFixed(1)}px, ${st.y.toFixed(1)}px, 0) scale(${st.scale.toFixed(3)})`;
     }
 
@@ -4668,15 +4626,8 @@
 
         function clampPan(slotNum, xVal, yVal, scaleVal) {
           const rect = viewport.getBoundingClientRect();
-          const naturalW = img.naturalWidth || rect.width;
-          const naturalH = img.naturalHeight || rect.height;
-          const fitScale = Math.min(rect.width / naturalW, rect.height / naturalH);
-          const fittedW = naturalW * fitScale;
-          const fittedH = naturalH * fitScale;
-          const safeScale = Math.min(4.5, Math.max(1, scaleVal || 1));
-          // Chỉ cho kéo trong phần ảnh đang phóng lớn, không để lộ khoảng trống ở mép khung.
-          const maxPanX = Math.max(0, (fittedW * safeScale - rect.width) / 2);
-          const maxPanY = Math.max(0, (fittedH * safeScale - rect.height) / 2);
+          const maxPanX = Math.max(40, (rect.width * Math.max(1, scaleVal)) * 0.45);
+          const maxPanY = Math.max(40, (rect.height * Math.max(1, scaleVal)) * 0.45);
           return {
             x: Math.min(maxPanX, Math.max(-maxPanX, xVal)),
             y: Math.min(maxPanY, Math.max(-maxPanY, yVal))
@@ -4703,7 +4654,7 @@
           if (e.touches.length === 2 && pinchStartDist > 0) {
             e.preventDefault();
             const curDist = getTouchDist(e.touches[0], e.touches[1]);
-            const nextScale = Math.min(4.5, Math.max(1, pinchStartScale * (curDist / pinchStartDist)));
+            const nextScale = Math.min(3.5, Math.max(0.6, pinchStartScale * (curDist / pinchStartDist)));
             memoryTransformState[slot].scale = nextScale;
             const clamped = clampPan(slot, memoryTransformState[slot].x, memoryTransformState[slot].y, nextScale);
             memoryTransformState[slot].x = clamped.x;
@@ -4766,7 +4717,7 @@
         viewport.addEventListener('wheel', (e) => {
           e.preventDefault();
           const delta = e.deltaY < 0 ? 0.12 : -0.12;
-          const nextScale = Math.min(4.5, Math.max(1, (memoryTransformState[slot].scale || 1) + delta));
+          const nextScale = Math.min(3.5, Math.max(0.6, (memoryTransformState[slot].scale || 1) + delta));
           memoryTransformState[slot].scale = nextScale;
           const clamped = clampPan(slot, memoryTransformState[slot].x, memoryTransformState[slot].y, nextScale);
           memoryTransformState[slot].x = clamped.x;
@@ -4784,19 +4735,12 @@
         const data = safeStorageGet(key, '');
         const img = document.getElementById(`memoryPhoto${slot}`);
         if (img && data && data.startsWith('data:image/')) {
-          img.onload = () => {
-            applyMemoryPhotoTransform(slot);
-            img.onload = null;
-          };
           img.src = data;
           img.dataset.hasPhoto = '1';
         } else if (img) {
           img.src = createMemoryPlaceholder(slot);
-          img.onload = () => {
-            applyMemoryPhotoTransform(slot);
-            img.onload = null;
-          };
         }
+        applyMemoryPhotoTransform(slot);
       });
     }
 
@@ -4813,7 +4757,7 @@
           const image = new Image();
           image.onerror = () => reject(new Error('Định dạng ảnh không được hỗ trợ.'));
           image.onload = () => {
-            const maxSide = 2200;
+            const maxSide = 1100;
             const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
             const canvas = document.createElement('canvas');
             canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
@@ -4823,7 +4767,7 @@
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
-            try { resolve(canvas.toDataURL('image/jpeg', 0.92)); }
+            try { resolve(canvas.toDataURL('image/jpeg', 0.78)); }
             catch (error) { reject(error); }
           };
           image.src = String(reader.result || '');
@@ -4848,12 +4792,9 @@
         saveMemoryTransform(slot);
         const img = document.getElementById(`memoryPhoto${slot}`);
         if (img) {
-          img.onload = () => {
-            applyMemoryPhotoTransform(slot);
-            img.onload = null;
-          };
           img.src = dataUrl;
           img.dataset.hasPhoto = '1';
+          applyMemoryPhotoTransform(slot);
         }
         showToast(`Đã thêm ảnh khung ${slot} — kéo hoặc chụm 2 ngón để chỉnh!`);
       } catch (error) {

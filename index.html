@@ -173,6 +173,7 @@
       color: var(--text);
       padding-bottom: 90px;
       min-height: 100vh;
+      overflow-x: hidden;
     }
 
     #lockScreen {
@@ -458,22 +459,69 @@
       100% { transform: translateY(110vh) translateX(-8vw) rotate(360deg); opacity: 0.08; }
     }
 
-    .gift-burst-item {
+    /* Lớp phủ toàn màn hình ngăn tràn viewport và chống giật giao diện khi tung tim & hoa */
+    #giftBurstLayer {
       position: fixed;
-      z-index: 100005;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
       pointer-events: none;
-      font-size: 2.3rem;
-      animation: giftBurstGiantBounce 1.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      filter: drop-shadow(0 8px 18px rgba(201, 51, 104, 0.38));
+      z-index: 100005;
+      contain: layout style size;
+    }
+
+    .gift-burst-item {
+      position: absolute;
+      left: 0;
+      top: 0;
+      pointer-events: none;
+      line-height: 1;
+      will-change: transform, opacity;
+      animation: giftBurstGiantBounce 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     @keyframes giftBurstGiantBounce {
-      0% { opacity:0; transform:translate(0, 0) scale(.25) rotate(-25deg); }
-      12% { opacity:1; transform:translate(calc(var(--dx) * .12), calc(var(--dy) * .12)) scale(1.55) rotate(12deg); }
-      34% { opacity:1; transform:translate(calc(var(--dx) * .38), calc(var(--dy) * .38)) scale(1.12) rotate(-12deg); }
-      58% { opacity:.96; transform:translate(calc(var(--dx) * .68), calc(var(--dy) * .68)) scale(1.48) rotate(18deg); }
-      82% { opacity:.82; transform:translate(calc(var(--dx) * .9), calc(var(--dy) * .9)) scale(1.08) rotate(-18deg); }
-      100% { opacity:0; transform:translate(var(--dx), var(--dy)) scale(.65) rotate(var(--rot)); }
+      0% {
+        opacity: 0;
+        transform: translate3d(var(--sx), var(--sy), 0) scale(0.25) rotate(-25deg);
+      }
+      14% {
+        opacity: 1;
+        transform: translate3d(
+          calc(var(--sx) + (var(--tx) - var(--sx)) * 0.16),
+          calc(var(--sy) + (var(--ty) - var(--sy)) * 0.16 - 24px),
+          0
+        ) scale(1.42) rotate(14deg);
+      }
+      38% {
+        opacity: 1;
+        transform: translate3d(
+          calc(var(--sx) + (var(--tx) - var(--sx)) * 0.44),
+          calc(var(--sy) + (var(--ty) - var(--sy)) * 0.44 + 12px),
+          0
+        ) scale(1.06) rotate(-14deg);
+      }
+      64% {
+        opacity: 0.96;
+        transform: translate3d(
+          calc(var(--sx) + (var(--tx) - var(--sx)) * 0.74),
+          calc(var(--sy) + (var(--ty) - var(--sy)) * 0.74 - 18px),
+          0
+        ) scale(1.36) rotate(20deg);
+      }
+      85% {
+        opacity: 0.85;
+        transform: translate3d(
+          calc(var(--sx) + (var(--tx) - var(--sx)) * 0.92),
+          calc(var(--sy) + (var(--ty) - var(--sy)) * 0.92 + 6px),
+          0
+        ) scale(1.1) rotate(-16deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(var(--tx), var(--ty), 0) scale(0.75) rotate(var(--rot));
+      }
     }
 
     .giant-heart-pulse {
@@ -630,7 +678,6 @@
       color: var(--muted);
       font-weight: 700;
     }
-
 
     /* Bộ sưu tập 3 khung ảnh kỷ niệm – tối ưu màn hình điện thoại */
     .memory-gallery {
@@ -1095,6 +1142,7 @@
       cursor: pointer;
       box-shadow: 0 6px 18px rgba(196, 54, 104, 0.28);
       transition: transform 0.14s ease, box-shadow 0.14s ease;
+      touch-action: manipulation;
     }
 
     .btn-open-gift-grad:active {
@@ -1713,7 +1761,6 @@
     .card-c2 .time-input-wrap input { border-color: #e6be4c !important; color: #78580e !important; }
     .card-hch .time-input-wrap input { border-color: #b48ef0 !important; color: #53268c !important; }
 
-
     .puzzle-top-bar {
       display: flex;
       gap: 6px;
@@ -1857,6 +1904,9 @@
 </head>
 <body>
 
+  <!-- Lớp phủ cố định toàn màn hình dành riêng cho trái tim & hoa nảy lên -->
+  <div id="giftBurstLayer" aria-hidden="true"></div>
+
   <div id="romanticPhotoModal">
     <div class="romantic-modal-card">
       <img src="t2.jpg" alt="Nhân vật nam" class="romantic-modal-img">
@@ -1902,7 +1952,7 @@
 
     <div class="romantic-stage-bottom">
       <button type="button" class="sticker-close-btn" onclick="cycleRomanticFloatingPhrase()">✨ Đổi câu bay</button>
-      <button type="button" class="sticker-close-btn" style="background:linear-gradient(135deg,#a78bfa,#6d28d9);" onclick="spawnBurstHeartsAndStickers(window.innerWidth/2, window.innerHeight/2, 22)">💖 Tung tim</button>
+      <button type="button" class="sticker-close-btn" style="background:linear-gradient(135deg,#a78bfa,#6d28d9);" onclick="spawnBurstHeartsAndStickers(window.innerWidth/2, window.innerHeight/2, 55)">💖 Tung tim</button>
       <button type="button" class="romantic-stage-close-btn" onclick="closeRomanticLetterEffect()">Đóng</button>
     </div>
   </div>
@@ -2431,6 +2481,9 @@
       });
       stopRomanticPhraseLoop();
 
+      const burstLayer = document.getElementById('giftBurstLayer');
+      if (burstLayer) burstLayer.innerHTML = '';
+
       const searchKw = document.getElementById('searchKeyword');
       if (searchKw) searchKw.value = '';
       const filterDate = document.getElementById('filterJournalDate');
@@ -2551,35 +2604,76 @@
     }
     createFallingLeaves();
 
-    function spawnBurstHeartsAndStickers(originX, originY, count = 22) {
-      const stickers = ['💖','💘','💕','❤️','💗','💓','🌸','🌷','🌹','🌺','✨','🩷'];
-      const cx = typeof originX === 'number' ? originX : window.innerWidth / 2;
-      const cy = typeof originY === 'number' ? originY : window.innerHeight * 0.58;
-      // Ba đợt liên tiếp: số lượng tăng dần và lan khắp màn hình.
-      const waves = [Math.max(24, count), Math.max(48, count * 2), Math.max(72, count * 3)];
+    let giftBurstTimers = [];
+
+    function spawnBurstHeartsAndStickers(originX, originY, count = 56) {
+      const layer = document.getElementById('giftBurstLayer');
+      if (!layer) return;
+
+      // Xóa hẹn giờ cũ nếu bấm liên tiếp để không dồn quá tải DOM
+      while (giftBurstTimers.length) {
+        clearTimeout(giftBurstTimers.pop());
+      }
+
+      const stickers = [
+        '💖', '💘', '💕', '❤️', '💗', '💓', '🩷', '💝',
+        '🌸', '🌷', '🌹', '🌺', '🌻', '🌼', '💐', '✨'
+      ];
+
+      const vw = Math.max(320, window.innerWidth || document.documentElement.clientWidth);
+      const vh = Math.max(480, window.innerHeight || document.documentElement.clientHeight);
+      const cx = typeof originX === 'number' ? originX : vw / 2;
+      const cy = typeof originY === 'number' ? originY : vh * 0.56;
+
+      // 4 đợt bung mạnh liên tiếp, phủ kín toàn bộ 100% diện tích màn hình kể cả 4 góc
+      const waves = [
+        Math.max(42, count),
+        Math.max(56, Math.round(count * 1.25)),
+        Math.max(68, Math.round(count * 1.45)),
+        Math.max(64, Math.round(count * 1.35))
+      ];
+
       waves.forEach((waveCount, waveIndex) => {
-        window.setTimeout(() => {
+        const timerId = window.setTimeout(() => {
+          const frag = document.createDocumentFragment();
+          const cols = Math.ceil(Math.sqrt(waveCount * (vw / vh)));
+          const rows = Math.ceil(waveCount / cols);
+
           for (let i = 0; i < waveCount; i++) {
             const el = document.createElement('div');
             el.className = 'gift-burst-item';
             el.textContent = stickers[Math.floor(Math.random() * stickers.length)];
+
+            // Chia lưới đều toàn màn hình kết hợp độ lệch ngẫu nhiên để nảy tràn full màn hình
+            const gridCol = i % cols;
+            const gridRow = Math.floor(i / cols) % rows;
+            const cellW = vw / cols;
+            const cellH = vh / rows;
+
             const startX = cx + (Math.random() - 0.5) * 90;
             const startY = cy + (Math.random() - 0.5) * 45;
-            const targetX = Math.random() * Math.max(1, window.innerWidth) - startX;
-            const targetY = (Math.random() * Math.max(1, window.innerHeight) - startY);
-            const rot = (Math.random() - 0.5) * 540;
-            el.style.left = `${startX}px`;
-            el.style.top = `${startY}px`;
-            el.style.setProperty('--dx', `${targetX.toFixed(0)}px`);
-            el.style.setProperty('--dy', `${targetY.toFixed(0)}px`);
+
+            const targetX = (gridCol + Math.random()) * cellW - 14;
+            const targetY = (gridRow + Math.random()) * cellH - 14;
+            const rot = (Math.random() - 0.5) * 520;
+
+            el.style.setProperty('--sx', `${startX.toFixed(1)}px`);
+            el.style.setProperty('--sy', `${startY.toFixed(1)}px`);
+            el.style.setProperty('--tx', `${targetX.toFixed(1)}px`);
+            el.style.setProperty('--ty', `${targetY.toFixed(1)}px`);
             el.style.setProperty('--rot', `${rot.toFixed(0)}deg`);
-            el.style.fontSize = `${(Math.random() * 1.05 + 1.35).toFixed(2)}rem`;
-            el.style.animationDuration = `${(2.0 + Math.random() * 1.15).toFixed(2)}s`;
-            el.style.animationDelay = `${(Math.random() * 0.28).toFixed(2)}s`;
-            document.body.appendChild(el);
+            el.style.fontSize = `${(Math.random() * 1.15 + 1.35).toFixed(2)}rem`;
+            el.style.animationDuration = `${(1.85 + Math.random() * 0.95).toFixed(2)}s`;
+            el.style.animationDelay = `${(Math.random() * 0.24).toFixed(2)}s`;
+
             el.addEventListener('animationend', () => el.remove(), { once: true });
+            frag.appendChild(el);
           }
-        }, waveIndex * 430);
+
+          layer.appendChild(frag);
+        }, waveIndex * 320);
+
+        giftBurstTimers.push(timerId);
       });
     }
 
@@ -2765,85 +2859,83 @@
       ]
     };
 
-
-    // 300 câu chúc bổ sung: 4 chủ đề cảm xúc x 5 khung giờ x 15 câu.
     const expandedWishLines = {
-  "sweet": [
-    "Anh gửi em một nụ hôn thật nhẹ và một lời thương thật dài.",
-    "Chỉ cần em mỉm cười, ngày của anh cũng bỗng dịu dàng hơn.",
-    "Em luôn là điều đáng yêu mà anh muốn nâng niu mỗi ngày.",
-    "Dù cách xa, sự quan tâm của anh vẫn luôn ở cạnh em.",
-    "Mong hôm nay có thật nhiều điều nhỏ bé khiến em vui.",
-    "Anh tự hào vì có một cô gái ấm áp và đáng yêu như em.",
-    "Chúc trái tim em luôn bình yên và đầy ắp yêu thương.",
-    "Mỗi khoảnh khắc bên em đều là một món quà quý giá.",
-    "Nhớ dành cho mình một chút dịu dàng như em vẫn dành cho mọi người.",
-    "Anh mong mọi điều tốt đẹp sẽ nhẹ nhàng tìm đến em.",
-    "Em không cần hoàn hảo, chỉ cần luôn là chính em.",
-    "Gửi em một cái ôm từ xa, thật lâu và thật ấm.",
-    "Ngày hôm nay cũng hãy để bản thân được yêu chiều nhé.",
-    "Anh thương cả những lúc em vui tươi lẫn khi em trầm lặng.",
-    "Mong nụ cười luôn ở lại trên môi em."
-  ],
-  "tired": [
-    "Nếu mệt, hãy nghỉ vài phút, hít thở sâu và uống chút nước nhé.",
-    "Em không cần cố quá sức; chậm lại cũng là biết chăm sóc mình.",
-    "Hãy thả lỏng vai, thư giãn mắt và cho cơ thể một khoảng nghỉ.",
-    "Việc còn lại có thể chờ một chút, sức khỏe của em quan trọng hơn.",
-    "Đừng quên ăn đúng bữa để có năng lượng nhé cô gái.",
-    "Một ngày vất vả không có nghĩa là em làm chưa đủ tốt.",
-    "Hãy chia việc thành từng bước nhỏ, rồi mọi thứ sẽ nhẹ hơn.",
-    "Anh gửi em một cái ôm để xua bớt mệt mỏi.",
-    "Cho phép mình nghỉ ngơi mà không cần thấy áy náy nhé.",
-    "Uống một cốc nước và đứng dậy vận động nhẹ nào.",
-    "Em đã cố gắng nhiều rồi, hãy ghi nhận điều đó.",
-    "Đừng ôm hết mọi chuyện vào lòng, hãy chia sẻ khi cần.",
-    "Mong phần còn lại của ngày thật êm và ít áp lực.",
-    "Giữ ấm, ăn đủ và dành thời gian hồi sức cho mình nhé.",
-    "Mệt thì nghỉ, rồi mình lại tiếp tục bằng nhịp độ vừa sức."
-  ],
-  "boost": [
-    "Bắt đầu từ việc nhỏ nhất, em sẽ tạo nên tiến bộ lớn.",
-    "Tin vào khả năng của mình, em đã vượt qua nhiều điều rồi.",
-    "Tập trung từng bước, kết quả tốt sẽ đến từ sự bền bỉ.",
-    "Đừng ngại thử; mỗi lần bắt đầu là một lần trưởng thành.",
-    "Hôm nay hãy chọn một mục tiêu rõ ràng và hoàn thành nó.",
-    "Khó khăn chỉ là một đoạn đường, không phải điểm kết thúc.",
-    "Em có đủ bản lĩnh để xử lý từng việc một cách bình tĩnh.",
-    "Giữ tinh thần tích cực và bước tiếp với sự tự tin nhé.",
-    "Một chút kiên trì hôm nay sẽ thành niềm tự hào ngày mai.",
-    "Đừng so sánh hành trình của mình với bất kỳ ai.",
-    "Thành công đến từ những cố gắng nhỏ được lặp lại mỗi ngày.",
-    "Ngẩng cao đầu, hít sâu và làm điều cần làm nhé.",
-    "Em xứng đáng tự hào về những gì mình đang nỗ lực.",
-    "Chọn bình tĩnh thay vì lo lắng, chọn hành động thay vì chần chừ.",
-    "Không cần nhanh nhất, chỉ cần không bỏ cuộc."
-  ],
-  "cuddle": [
-    "Nếu cần được dỗ dành, hãy tưởng tượng anh đang ôm em thật chặt.",
-    "Em có thể kể mọi điều, không cần phải tỏ ra mạnh mẽ mọi lúc.",
-    "Mong một điều dễ thương sẽ làm trái tim em nhẹ đi.",
-    "Đừng buồn một mình nhé, em luôn xứng đáng được lắng nghe.",
-    "Gửi em nghìn cái ôm và một lời nhắc: em rất đáng quý.",
-    "Nếu hôm nay chưa vui, ngày mai mình thử lại từ đầu.",
-    "Hãy cho mình thời gian, cảm xúc nào rồi cũng sẽ dịu lại.",
-    "Anh mong em được đối xử dịu dàng, nhất là bởi chính mình.",
-    "Một nụ cười nhỏ cũng đủ làm khởi đầu cho điều tốt đẹp.",
-    "Không sao nếu em cần yên tĩnh một lúc, anh vẫn thương em.",
-    "Đừng tự trách mình vì những điều ngoài tầm kiểm soát.",
-    "Em không đơn độc; hãy tìm người tin cậy để sẻ chia nhé.",
-    "Thả lỏng đôi tay, hít thở và để lòng mình được nghỉ.",
-    "Anh gửi một chiếc chăn ấm và một cái ôm tinh thần đến em.",
-    "Mong mọi muộn phiền tan dần, nhường chỗ cho sự bình yên."
-  ]
-};
+      "sweet": [
+        "Anh gửi em một nụ hôn thật nhẹ và một lời thương thật dài.",
+        "Chỉ cần em mỉm cười, ngày của anh cũng bỗng dịu dàng hơn.",
+        "Em luôn là điều đáng yêu mà anh muốn nâng niu mỗi ngày.",
+        "Dù cách xa, sự quan tâm của anh vẫn luôn ở cạnh em.",
+        "Mong hôm nay có thật nhiều điều nhỏ bé khiến em vui.",
+        "Anh tự hào vì có một cô gái ấm áp và đáng yêu như em.",
+        "Chúc trái tim em luôn bình yên và đầy ắp yêu thương.",
+        "Mỗi khoảnh khắc bên em đều là một món quà quý giá.",
+        "Nhớ dành cho mình một chút dịu dàng như em vẫn dành cho mọi người.",
+        "Anh mong mọi điều tốt đẹp sẽ nhẹ nhàng tìm đến em.",
+        "Em không cần hoàn hảo, chỉ cần luôn là chính em.",
+        "Gửi em một cái ôm từ xa, thật lâu và thật ấm.",
+        "Ngày hôm nay cũng hãy để bản thân được yêu chiều nhé.",
+        "Anh thương cả những lúc em vui tươi lẫn khi em trầm lặng.",
+        "Mong nụ cười luôn ở lại trên môi em."
+      ],
+      "tired": [
+        "Nếu mệt, hãy nghỉ vài phút, hít thở sâu và uống chút nước nhé.",
+        "Em không cần cố quá sức; chậm lại cũng là biết chăm sóc mình.",
+        "Hãy thả lỏng vai, thư giãn mắt và cho cơ thể một khoảng nghỉ.",
+        "Việc còn lại có thể chờ một chút, sức khỏe của em quan trọng hơn.",
+        "Đừng quên ăn đúng bữa để có năng lượng nhé cô gái.",
+        "Một ngày vất vả không có nghĩa là em làm chưa đủ tốt.",
+        "Hãy chia việc thành từng bước nhỏ, rồi mọi thứ sẽ nhẹ hơn.",
+        "Anh gửi em một cái ôm để xua bớt mệt mỏi.",
+        "Cho phép mình nghỉ ngơi mà không cần thấy áy náy nhé.",
+        "Uống một cốc nước và đứng dậy vận động nhẹ nào.",
+        "Em đã cố gắng nhiều rồi, hãy ghi nhận điều đó.",
+        "Đừng ôm hết mọi chuyện vào lòng, hãy chia sẻ khi cần.",
+        "Mong phần còn lại của ngày thật êm và ít áp lực.",
+        "Giữ ấm, ăn đủ và dành thời gian hồi sức cho mình nhé.",
+        "Mệt thì nghỉ, rồi mình lại tiếp tục bằng nhịp độ vừa sức."
+      ],
+      "boost": [
+        "Bắt đầu từ việc nhỏ nhất, em sẽ tạo nên tiến bộ lớn.",
+        "Tin vào khả năng của mình, em đã vượt qua nhiều điều rồi.",
+        "Tập trung từng bước, kết quả tốt sẽ đến từ sự bền bỉ.",
+        "Đừng ngại thử; mỗi lần bắt đầu là một lần trưởng thành.",
+        "Hôm nay hãy chọn một mục tiêu rõ ràng và hoàn thành nó.",
+        "Khó khăn chỉ là một đoạn đường, không phải điểm kết thúc.",
+        "Em có đủ bản lĩnh để xử lý từng việc một cách bình tĩnh.",
+        "Giữ tinh thần tích cực và bước tiếp với sự tự tin nhé.",
+        "Một chút kiên trì hôm nay sẽ thành niềm tự hào ngày mai.",
+        "Đừng so sánh hành trình của mình với bất kỳ ai.",
+        "Thành công đến từ những cố gắng nhỏ được lặp lại mỗi ngày.",
+        "Ngẩng cao đầu, hít sâu và làm điều cần làm nhé.",
+        "Em xứng đáng tự hào về những gì mình đang nỗ lực.",
+        "Chọn bình tĩnh thay vì lo lắng, chọn hành động thay vì chần chừ.",
+        "Không cần nhanh nhất, chỉ cần không bỏ cuộc."
+      ],
+      "cuddle": [
+        "Nếu cần được dỗ dành, hãy tưởng tượng anh đang ôm em thật chặt.",
+        "Em có thể kể mọi điều, không cần phải tỏ ra mạnh mẽ mọi lúc.",
+        "Mong một điều dễ thương sẽ làm trái tim em nhẹ đi.",
+        "Đừng buồn một mình nhé, em luôn xứng đáng được lắng nghe.",
+        "Gửi em nghìn cái ôm và một lời nhắc: em rất đáng quý.",
+        "Nếu hôm nay chưa vui, ngày mai mình thử lại từ đầu.",
+        "Hãy cho mình thời gian, cảm xúc nào rồi cũng sẽ dịu lại.",
+        "Anh mong em được đối xử dịu dàng, nhất là bởi chính mình.",
+        "Một nụ cười nhỏ cũng đủ làm khởi đầu cho điều tốt đẹp.",
+        "Không sao nếu em cần yên tĩnh một lúc, anh vẫn thương em.",
+        "Đừng tự trách mình vì những điều ngoài tầm kiểm soát.",
+        "Em không đơn độc; hãy tìm người tin cậy để sẻ chia nhé.",
+        "Thả lỏng đôi tay, hít thở và để lòng mình được nghỉ.",
+        "Anh gửi một chiếc chăn ấm và một cái ôm tinh thần đến em.",
+        "Mong mọi muộn phiền tan dần, nhường chỗ cho sự bình yên."
+      ]
+    };
     const expandedWishTimePrompts = {
-  "earlyMorning": "Chào buổi sáng,",
-  "midday": "Giữa ngày bận rộn,",
-  "afternoon": "Buổi chiều rồi,",
-  "evening": "Khi ngày dần khép lại,",
-  "lateNight": "Trong đêm yên tĩnh,"
-};
+      "earlyMorning": "Chào buổi sáng,",
+      "midday": "Giữa ngày bận rộn,",
+      "afternoon": "Buổi chiều rồi,",
+      "evening": "Khi ngày dần khép lại,",
+      "lateNight": "Trong đêm yên tĩnh,"
+    };
     const expandedWishesByMoodTime = {};
     Object.keys(expandedWishLines).forEach(mood => {
       expandedWishesByMoodTime[mood] = {};
@@ -2991,409 +3083,108 @@
     let latestQuestText = loveQuests[0].text;
     let lastQuestIdx = -1;
 
-    // 100 quẻ mới chia đều 5 chủ đề: tình yêu, nhớ mong, vui vẻ, động lực, bình yên.
     const newLoveQuests100 = [
-  {
-    "badge": "💗 Quẻ Tình Yêu · 01/20",
-    "text": "Hôm nay hãy gửi một lời thương chân thành đến người khiến em mỉm cười."
-  },
-  {
-    "badge": "💗 Quẻ Tình Yêu · 02/20",
-    "text": "Tình yêu đẹp nhất là cùng nhau tôn trọng và lắng nghe."
-  },
-  {
-    "badge": "💗 Quẻ Tình Yêu · 03/20",
-    "text": "Một tin nhắn dịu dàng có thể làm ngày của ai đó sáng hơn."
-  },
-  {
-    "badge": "💗 Quẻ Tình Yêu · 04/20",
-    "text": "Hãy nhớ rằng em xứng đáng với tình cảm chân thành và bình yên."
-  },
-  {
-    "badge": "💗 Quẻ Tình Yêu · 05/20",
-    "text": "Điều ngọt ngào hôm nay: nói một lời cảm ơn với người em thương."
-  },
-  {
-    "badge": "💗 Quẻ Tình Yêu · 06/20",
-    "text": "Đừng ngại thể hiện sự quan tâm bằng một hành động nhỏ."
-  },
-  {
-    "badge": "💗 Quẻ Tình Yêu · 07/20",
-    "text": "Quẻ nhắc em yêu thương bản thân trước khi ôm lấy cả thế giới."
-  },
-  {
-    "badge": "💗 Quẻ Tình Yêu · 08/20",
-    "text": "Một cuộc trò chuyện thật lòng sẽ giúp hai trái tim gần nhau hơn."
-  },
-  {
-    "badge": "💗 Quẻ Tình Yêu · 09/20",
-    "text": "Hãy lưu lại một khoảnh khắc đẹp hôm nay để mai cùng nhớ."
-  },
-  {
-    "badge": "💗 Quẻ Tình Yêu · 10/20",
-    "text": "Yêu không chỉ là lời nói, mà còn là sự kiên nhẫn mỗi ngày."
-  },
-  {
-    "badge": "💗 Quẻ Tình Yêu · 11/20",
-    "text": "Cho người thương biết em trân trọng những điều giản dị."
-  },
-  {
-    "badge": "💗 Quẻ Tình Yêu · 12/20",
-    "text": "Hôm nay hãy chọn dịu dàng thay vì hơn thua."
-  },
-  {
-    "badge": "💗 Quẻ Tình Yêu · 13/20",
-    "text": "Đừng quên dành thời gian chất lượng cho người em yêu quý."
-  },
-  {
-    "badge": "💗 Quẻ Tình Yêu · 14/20",
-    "text": "Một cái ôm đúng lúc đôi khi quý hơn ngàn lời giải thích."
-  },
-  {
-    "badge": "💗 Quẻ Tình Yêu · 15/20",
-    "text": "Tình cảm bền lâu được nuôi bằng sự tin tưởng và chân thành."
-  },
-  {
-    "badge": "💗 Quẻ Tình Yêu · 16/20",
-    "text": "Hãy nói điều em nghĩ bằng giọng điệu nhẹ nhàng."
-  },
-  {
-    "badge": "💗 Quẻ Tình Yêu · 17/20",
-    "text": "Quẻ báo một ngày thích hợp để làm hòa và trao nhau nụ cười."
-  },
-  {
-    "badge": "💗 Quẻ Tình Yêu · 18/20",
-    "text": "Thêm một chút quan tâm, ngày thường cũng hóa đáng nhớ."
-  },
-  {
-    "badge": "💗 Quẻ Tình Yêu · 19/20",
-    "text": "Đừng giữ lời yêu thương trong lòng, hãy nói khi còn có thể."
-  },
-  {
-    "badge": "💗 Quẻ Tình Yêu · 20/20",
-    "text": "Chúc trái tim em luôn được nâng niu và tôn trọng."
-  },
-  {
-    "badge": "🌙 Quẻ Nhớ Mong · 01/20",
-    "text": "Có người đang gửi đến em một nỗi nhớ dịu dàng từ xa."
-  },
-  {
-    "badge": "🌙 Quẻ Nhớ Mong · 02/20",
-    "text": "Hãy gửi một biểu tượng trái tim cho người em đang nhớ."
-  },
-  {
-    "badge": "🌙 Quẻ Nhớ Mong · 03/20",
-    "text": "Khoảng cách không làm mất đi sự quan tâm chân thành."
-  },
-  {
-    "badge": "🌙 Quẻ Nhớ Mong · 04/20",
-    "text": "Một bài hát quen có thể đưa em về một kỷ niệm đẹp."
-  },
-  {
-    "badge": "🌙 Quẻ Nhớ Mong · 05/20",
-    "text": "Nếu nhớ ai, hãy nhắn một câu hỏi thăm thật giản dị."
-  },
-  {
-    "badge": "🌙 Quẻ Nhớ Mong · 06/20",
-    "text": "Đôi khi chỉ cần biết người kia bình an là đã thấy vui."
-  },
-  {
-    "badge": "🌙 Quẻ Nhớ Mong · 07/20",
-    "text": "Hãy giữ một tấm ảnh đẹp làm kỷ niệm của hôm nay."
-  },
-  {
-    "badge": "🌙 Quẻ Nhớ Mong · 08/20",
-    "text": "Nỗi nhớ sẽ dịu hơn khi em chăm sóc tốt cho chính mình."
-  },
-  {
-    "badge": "🌙 Quẻ Nhớ Mong · 09/20",
-    "text": "Chọn một điều vui để kể với người em thương nhé."
-  },
-  {
-    "badge": "🌙 Quẻ Nhớ Mong · 10/20",
-    "text": "Một lời chúc ngủ ngon cũng đủ làm ấm lòng ai đó."
-  },
-  {
-    "badge": "🌙 Quẻ Nhớ Mong · 11/20",
-    "text": "Hãy để nỗi nhớ trở thành động lực sống tích cực."
-  },
-  {
-    "badge": "🌙 Quẻ Nhớ Mong · 12/20",
-    "text": "Người thương có thể ở xa, nhưng sự tử tế luôn ở gần."
-  },
-  {
-    "badge": "🌙 Quẻ Nhớ Mong · 13/20",
-    "text": "Đừng quên hỏi thăm người thân mà lâu rồi em chưa trò chuyện."
-  },
-  {
-    "badge": "🌙 Quẻ Nhớ Mong · 14/20",
-    "text": "Một kỷ niệm đẹp đáng được nâng niu, không phải để buồn."
-  },
-  {
-    "badge": "🌙 Quẻ Nhớ Mong · 15/20",
-    "text": "Gửi một lời nhắn ấm áp, không cần chờ dịp đặc biệt."
-  },
-  {
-    "badge": "🌙 Quẻ Nhớ Mong · 16/20",
-    "text": "Hôm nay hãy mỉm cười khi nhớ về điều tốt đẹp."
-  },
-  {
-    "badge": "🌙 Quẻ Nhớ Mong · 17/20",
-    "text": "Khoảng lặng đôi khi giúp ta hiểu điều gì thật sự quan trọng."
-  },
-  {
-    "badge": "🌙 Quẻ Nhớ Mong · 18/20",
-    "text": "Nhớ mong là cảm xúc đẹp khi đi cùng sự tin tưởng."
-  },
-  {
-    "badge": "🌙 Quẻ Nhớ Mong · 19/20",
-    "text": "Hãy dành một phút nghĩ về người đã luôn động viên em."
-  },
-  {
-    "badge": "🌙 Quẻ Nhớ Mong · 20/20",
-    "text": "Chúc nỗi nhớ hôm nay hóa thành niềm vui nhẹ nhàng."
-  },
-  {
-    "badge": "😄 Quẻ Vui Vẻ · 01/20",
-    "text": "Nhiệm vụ hôm nay: tìm ba điều nhỏ khiến em bật cười."
-  },
-  {
-    "badge": "😄 Quẻ Vui Vẻ · 02/20",
-    "text": "Hãy nghe một bài nhạc yêu thích và nhún nhảy vài nhịp."
-  },
-  {
-    "badge": "😄 Quẻ Vui Vẻ · 03/20",
-    "text": "Trao một nụ cười cho người em gặp hôm nay nhé."
-  },
-  {
-    "badge": "😄 Quẻ Vui Vẻ · 04/20",
-    "text": "Quẻ vui báo hiệu: một tách nước ngon đang chờ em."
-  },
-  {
-    "badge": "😄 Quẻ Vui Vẻ · 05/20",
-    "text": "Chụp một tấm ảnh thật tự nhiên để lưu khoảnh khắc này."
-  },
-  {
-    "badge": "😄 Quẻ Vui Vẻ · 06/20",
-    "text": "Hãy kể một chuyện vui cho người thân hoặc bạn bè."
-  },
-  {
-    "badge": "😄 Quẻ Vui Vẻ · 07/20",
-    "text": "Thử đổi vị trí ngồi hoặc đi dạo ngắn để làm mới tâm trạng."
-  },
-  {
-    "badge": "😄 Quẻ Vui Vẻ · 08/20",
-    "text": "Hôm nay cho phép mình tận hưởng một món ăn yêu thích."
-  },
-  {
-    "badge": "😄 Quẻ Vui Vẻ · 09/20",
-    "text": "Đừng quên cười với chính mình trong gương nhé."
-  },
-  {
-    "badge": "😄 Quẻ Vui Vẻ · 10/20",
-    "text": "Một lời khen chân thành sẽ làm ngày của ai đó đẹp hơn."
-  },
-  {
-    "badge": "😄 Quẻ Vui Vẻ · 11/20",
-    "text": "Chọn một màu sắc tươi sáng cho ngày hôm nay."
-  },
-  {
-    "badge": "😄 Quẻ Vui Vẻ · 12/20",
-    "text": "Hãy mở cửa đón ánh sáng và hít thở thật sâu."
-  },
-  {
-    "badge": "😄 Quẻ Vui Vẻ · 13/20",
-    "text": "Thử làm một việc vui mà em đã trì hoãn."
-  },
-  {
-    "badge": "😄 Quẻ Vui Vẻ · 14/20",
-    "text": "Quẻ nhắc: niềm vui nhỏ cũng xứng đáng được ăn mừng."
-  },
-  {
-    "badge": "😄 Quẻ Vui Vẻ · 15/20",
-    "text": "Gửi một sticker dễ thương cho người em quý."
-  },
-  {
-    "badge": "😄 Quẻ Vui Vẻ · 16/20",
-    "text": "Hãy vận động nhẹ vài phút để cơ thể tỉnh táo hơn."
-  },
-  {
-    "badge": "😄 Quẻ Vui Vẻ · 17/20",
-    "text": "Tự thưởng cho mình một khoảng nghỉ không màn hình."
-  },
-  {
-    "badge": "😄 Quẻ Vui Vẻ · 18/20",
-    "text": "Hôm nay hãy ưu tiên những cuộc trò chuyện tích cực."
-  },
-  {
-    "badge": "😄 Quẻ Vui Vẻ · 19/20",
-    "text": "Điều may mắn có thể bắt đầu từ một thái độ vui vẻ."
-  },
-  {
-    "badge": "😄 Quẻ Vui Vẻ · 20/20",
-    "text": "Chúc em lan tỏa năng lượng tốt đến mọi người."
-  },
-  {
-    "badge": "⚡ Quẻ Động Lực · 01/20",
-    "text": "Chọn một việc quan trọng nhất và bắt tay làm ngay trong 10 phút."
-  },
-  {
-    "badge": "⚡ Quẻ Động Lực · 02/20",
-    "text": "Đừng chờ hoàn hảo mới bắt đầu; hãy bắt đầu rồi cải thiện."
-  },
-  {
-    "badge": "⚡ Quẻ Động Lực · 03/20",
-    "text": "Mỗi bước nhỏ hôm nay đều đưa em gần mục tiêu hơn."
-  },
-  {
-    "badge": "⚡ Quẻ Động Lực · 04/20",
-    "text": "Hãy viết ra ba việc cần làm và hoàn thành từng việc."
-  },
-  {
-    "badge": "⚡ Quẻ Động Lực · 05/20",
-    "text": "Kiên trì quan trọng hơn cảm hứng nhất thời."
-  },
-  {
-    "badge": "⚡ Quẻ Động Lực · 06/20",
-    "text": "Em đã đi xa hơn em nghĩ, đừng phủ nhận nỗ lực của mình."
-  },
-  {
-    "badge": "⚡ Quẻ Động Lực · 07/20",
-    "text": "Nếu gặp khó, hãy chia vấn đề thành phần nhỏ dễ xử lý."
-  },
-  {
-    "badge": "⚡ Quẻ Động Lực · 08/20",
-    "text": "Tập trung vào điều em có thể kiểm soát."
-  },
-  {
-    "badge": "⚡ Quẻ Động Lực · 09/20",
-    "text": "Thử thách hôm nay là cơ hội luyện sự bình tĩnh."
-  },
-  {
-    "badge": "⚡ Quẻ Động Lực · 10/20",
-    "text": "Hãy đứng dậy, uống nước và quay lại với quyết tâm mới."
-  },
-  {
-    "badge": "⚡ Quẻ Động Lực · 11/20",
-    "text": "Đừng để một sai sót làm lu mờ cả quá trình cố gắng."
-  },
-  {
-    "badge": "⚡ Quẻ Động Lực · 12/20",
-    "text": "Đặt mục tiêu vừa sức và hoàn thành thật chắc chắn."
-  },
-  {
-    "badge": "⚡ Quẻ Động Lực · 13/20",
-    "text": "Một ngày tốt bắt đầu bằng một hành động chủ động."
-  },
-  {
-    "badge": "⚡ Quẻ Động Lực · 14/20",
-    "text": "Giữ lời hứa nhỏ với bản thân hôm nay nhé."
-  },
-  {
-    "badge": "⚡ Quẻ Động Lực · 15/20",
-    "text": "Hãy ghi nhận một thành quả dù nhỏ của mình."
-  },
-  {
-    "badge": "⚡ Quẻ Động Lực · 16/20",
-    "text": "Không cần nhanh hơn ai, chỉ cần tốt hơn hôm qua."
-  },
-  {
-    "badge": "⚡ Quẻ Động Lực · 17/20",
-    "text": "Đừng ngại hỏi giúp đỡ khi cần để tiến xa hơn."
-  },
-  {
-    "badge": "⚡ Quẻ Động Lực · 18/20",
-    "text": "Chọn tập trung thay vì phân tâm trong 20 phút tới."
-  },
-  {
-    "badge": "⚡ Quẻ Động Lực · 19/20",
-    "text": "Thở sâu, bình tĩnh và giải quyết từng việc một."
-  },
-  {
-    "badge": "⚡ Quẻ Động Lực · 20/20",
-    "text": "Em có thể làm được nhiều hơn khi tin vào chính mình."
-  },
-  {
-    "badge": "🌸 Quẻ Bình Yên · 01/20",
-    "text": "Hãy dành hai phút thở chậm và thả lỏng cơ thể."
-  },
-  {
-    "badge": "🌸 Quẻ Bình Yên · 02/20",
-    "text": "Uống một cốc nước và chăm sóc bản thân ngay lúc này."
-  },
-  {
-    "badge": "🌸 Quẻ Bình Yên · 03/20",
-    "text": "Không phải chuyện gì cũng cần giải quyết trong hôm nay."
-  },
-  {
-    "badge": "🌸 Quẻ Bình Yên · 04/20",
-    "text": "Hãy tạm rời màn hình và nhìn ra xa để mắt nghỉ ngơi."
-  },
-  {
-    "badge": "🌸 Quẻ Bình Yên · 05/20",
-    "text": "Chọn một góc yên tĩnh để nạp lại năng lượng."
-  },
-  {
-    "badge": "🌸 Quẻ Bình Yên · 06/20",
-    "text": "Tha thứ cho bản thân về một điều chưa trọn vẹn."
-  },
-  {
-    "badge": "🌸 Quẻ Bình Yên · 07/20",
-    "text": "Hãy sắp xếp lại bàn làm việc để tâm trí nhẹ nhàng hơn."
-  },
-  {
-    "badge": "🌸 Quẻ Bình Yên · 08/20",
-    "text": "Đặt điện thoại xuống vài phút và tận hưởng hiện tại."
-  },
-  {
-    "badge": "🌸 Quẻ Bình Yên · 09/20",
-    "text": "Một giấc ngủ đủ sẽ giúp ngày mai dễ dàng hơn."
-  },
-  {
-    "badge": "🌸 Quẻ Bình Yên · 10/20",
-    "text": "Hãy nói không với việc vượt quá giới hạn của mình."
-  },
-  {
-    "badge": "🌸 Quẻ Bình Yên · 11/20",
-    "text": "Đừng quên ăn uống đúng giờ và vận động vừa sức."
-  },
-  {
-    "badge": "🌸 Quẻ Bình Yên · 12/20",
-    "text": "Viết ra điều khiến em biết ơn trong ngày hôm nay."
-  },
-  {
-    "badge": "🌸 Quẻ Bình Yên · 13/20",
-    "text": "Cho cảm xúc của mình được hiện diện mà không phán xét."
-  },
-  {
-    "badge": "🌸 Quẻ Bình Yên · 14/20",
-    "text": "Điều em cần lúc này có thể chỉ là nghỉ ngơi."
-  },
-  {
-    "badge": "🌸 Quẻ Bình Yên · 15/20",
-    "text": "Hãy tìm một người đáng tin để chia sẻ nếu lòng nặng trĩu."
-  },
-  {
-    "badge": "🌸 Quẻ Bình Yên · 16/20",
-    "text": "Giữ không gian sống gọn gàng để tâm trí thư thái."
-  },
-  {
-    "badge": "🌸 Quẻ Bình Yên · 17/20",
-    "text": "Chậm lại một chút để nhận ra những điều đẹp quanh mình."
-  },
-  {
-    "badge": "🌸 Quẻ Bình Yên · 18/20",
-    "text": "Chọn một việc khiến em cảm thấy được chăm sóc."
-  },
-  {
-    "badge": "🌸 Quẻ Bình Yên · 19/20",
-    "text": "Để ngày hôm nay khép lại bằng sự nhẹ nhàng."
-  },
-  {
-    "badge": "🌸 Quẻ Bình Yên · 20/20",
-    "text": "Chúc em bình an, vững vàng và luôn biết yêu quý mình."
-  }
-];
+      { "badge": "💗 Quẻ Tình Yêu · 01/20", "text": "Hôm nay hãy gửi một lời thương chân thành đến người khiến em mỉm cười." },
+      { "badge": "💗 Quẻ Tình Yêu · 02/20", "text": "Tình yêu đẹp nhất là cùng nhau tôn trọng và lắng nghe." },
+      { "badge": "💗 Quẻ Tình Yêu · 03/20", "text": "Một tin nhắn dịu dàng có thể làm ngày của ai đó sáng hơn." },
+      { "badge": "💗 Quẻ Tình Yêu · 04/20", "text": "Hãy nhớ rằng em xứng đáng với tình cảm chân thành và bình yên." },
+      { "badge": "💗 Quẻ Tình Yêu · 05/20", "text": "Điều ngọt ngào hôm nay: nói một lời cảm ơn với người em thương." },
+      { "badge": "💗 Quẻ Tình Yêu · 06/20", "text": "Đừng ngại thể hiện sự quan tâm bằng một hành động nhỏ." },
+      { "badge": "💗 Quẻ Tình Yêu · 07/20", "text": "Quẻ nhắc em yêu thương bản thân trước khi ôm lấy cả thế giới." },
+      { "badge": "💗 Quẻ Tình Yêu · 08/20", "text": "Một cuộc trò chuyện thật lòng sẽ giúp hai trái tim gần nhau hơn." },
+      { "badge": "💗 Quẻ Tình Yêu · 09/20", "text": "Hãy lưu lại một khoảnh khắc đẹp hôm nay để mai cùng nhớ." },
+      { "badge": "💗 Quẻ Tình Yêu · 10/20", "text": "Yêu không chỉ là lời nói, mà còn là sự kiên nhẫn mỗi ngày." },
+      { "badge": "💗 Quẻ Tình Yêu · 11/20", "text": "Cho người thương biết em trân trọng những điều giản dị." },
+      { "badge": "💗 Quẻ Tình Yêu · 12/20", "text": "Hôm nay hãy chọn dịu dàng thay vì hơn thua." },
+      { "badge": "💗 Quẻ Tình Yêu · 13/20", "text": "Đừng quên dành thời gian chất lượng cho người em yêu quý." },
+      { "badge": "💗 Quẻ Tình Yêu · 14/20", "text": "Một cái ôm đúng lúc đôi khi quý hơn ngàn lời giải thích." },
+      { "badge": "💗 Quẻ Tình Yêu · 15/20", "text": "Tình cảm bền lâu được nuôi bằng sự tin tưởng và chân thành." },
+      { "badge": "💗 Quẻ Tình Yêu · 16/20", "text": "Hãy nói điều em nghĩ bằng giọng điệu nhẹ nhàng." },
+      { "badge": "💗 Quẻ Tình Yêu · 17/20", "text": "Quẻ báo một ngày thích hợp để làm hòa và trao nhau nụ cười." },
+      { "badge": "💗 Quẻ Tình Yêu · 18/20", "text": "Thêm một chút quan tâm, ngày thường cũng hóa đáng nhớ." },
+      { "badge": "💗 Quẻ Tình Yêu · 19/20", "text": "Đừng giữ lời yêu thương trong lòng, hãy nói khi còn có thể." },
+      { "badge": "💗 Quẻ Tình Yêu · 20/20", "text": "Chúc trái tim em luôn được nâng niu và tôn trọng." },
+      { "badge": "🌙 Quẻ Nhớ Mong · 01/20", "text": "Có người đang gửi đến em một nỗi nhớ dịu dàng từ xa." },
+      { "badge": "🌙 Quẻ Nhớ Mong · 02/20", "text": "Hãy gửi một biểu tượng trái tim cho người em đang nhớ." },
+      { "badge": "🌙 Quẻ Nhớ Mong · 03/20", "text": "Khoảng cách không làm mất đi sự quan tâm chân thành." },
+      { "badge": "🌙 Quẻ Nhớ Mong · 04/20", "text": "Một bài hát quen có thể đưa em về một kỷ niệm đẹp." },
+      { "badge": "🌙 Quẻ Nhớ Mong · 05/20", "text": "Nếu nhớ ai, hãy nhắn một câu hỏi thăm thật giản dị." },
+      { "badge": "🌙 Quẻ Nhớ Mong · 06/20", "text": "Đôi khi chỉ cần biết người kia bình an là đã thấy vui." },
+      { "badge": "🌙 Quẻ Nhớ Mong · 07/20", "text": "Hãy giữ một tấm ảnh đẹp làm kỷ niệm của hôm nay." },
+      { "badge": "🌙 Quẻ Nhớ Mong · 08/20", "text": "Nỗi nhớ sẽ dịu hơn khi em chăm sóc tốt cho chính mình." },
+      { "badge": "🌙 Quẻ Nhớ Mong · 09/20", "text": "Chọn một điều vui để kể với người em thương nhé." },
+      { "badge": "🌙 Quẻ Nhớ Mong · 10/20", "text": "Một lời chúc ngủ ngon cũng đủ làm ấm lòng ai đó." },
+      { "badge": "🌙 Quẻ Nhớ Mong · 11/20", "text": "Hãy để nỗi nhớ trở thành động lực sống tích cực." },
+      { "badge": "🌙 Quẻ Nhớ Mong · 12/20", "text": "Người thương có thể ở xa, nhưng sự tử tế luôn ở gần." },
+      { "badge": "🌙 Quẻ Nhớ Mong · 13/20", "text": "Đừng quên hỏi thăm người thân mà lâu rồi em chưa trò chuyện." },
+      { "badge": "🌙 Quẻ Nhớ Mong · 14/20", "text": "Một kỷ niệm đẹp đáng được nâng niu, không phải để buồn." },
+      { "badge": "🌙 Quẻ Nhớ Mong · 15/20", "text": "Gửi một lời nhắn ấm áp, không cần chờ dịp đặc biệt." },
+      { "badge": "🌙 Quẻ Nhớ Mong · 16/20", "text": "Hôm nay hãy mỉm cười khi nhớ về điều tốt đẹp." },
+      { "badge": "🌙 Quẻ Nhớ Mong · 17/20", "text": "Khoảng lặng đôi khi giúp ta hiểu điều gì thật sự quan trọng." },
+      { "badge": "🌙 Quẻ Nhớ Mong · 18/20", "text": "Nhớ mong là cảm xúc đẹp khi đi cùng sự tin tưởng." },
+      { "badge": "🌙 Quẻ Nhớ Mong · 19/20", "text": "Hãy dành một phút nghĩ về người đã luôn động viên em." },
+      { "badge": "🌙 Quẻ Nhớ Mong · 20/20", "text": "Chúc nỗi nhớ hôm nay hóa thành niềm vui nhẹ nhàng." },
+      { "badge": "😄 Quẻ Vui Vẻ · 01/20", "text": "Nhiệm vụ hôm nay: tìm ba điều nhỏ khiến em bật cười." },
+      { "badge": "😄 Quẻ Vui Vẻ · 02/20", "text": "Hãy nghe một bài nhạc yêu thích và nhún nhảy vài nhịp." },
+      { "badge": "😄 Quẻ Vui Vẻ · 03/20", "text": "Trao một nụ cười cho người em gặp hôm nay nhé." },
+      { "badge": "😄 Quẻ Vui Vẻ · 04/20", "text": "Quẻ vui báo hiệu: một tách nước ngon đang chờ em." },
+      { "badge": "😄 Quẻ Vui Vẻ · 05/20", "text": "Chụp một tấm ảnh thật tự nhiên để lưu khoảnh khắc này." },
+      { "badge": "😄 Quẻ Vui Vẻ · 06/20", "text": "Hãy kể một chuyện vui cho người thân hoặc bạn bè." },
+      { "badge": "😄 Quẻ Vui Vẻ · 07/20", "text": "Thử đổi vị trí ngồi hoặc đi dạo ngắn để làm mới tâm trạng." },
+      { "badge": "😄 Quẻ Vui Vẻ · 08/20", "text": "Hôm nay cho phép mình tận hưởng một món ăn yêu thích." },
+      { "badge": "😄 Quẻ Vui Vẻ · 09/20", "text": "Đừng quên cười với chính mình trong gương nhé." },
+      { "badge": "😄 Quẻ Vui Vẻ · 10/20", "text": "Một lời khen chân thành sẽ làm ngày của ai đó đẹp hơn." },
+      { "badge": "😄 Quẻ Vui Vẻ · 11/20", "text": "Chọn một màu sắc tươi sáng cho ngày hôm nay." },
+      { "badge": "😄 Quẻ Vui Vẻ · 12/20", "text": "Hãy mở cửa đón ánh sáng và hít thở thật sâu." },
+      { "badge": "😄 Quẻ Vui Vẻ · 13/20", "text": "Thử làm một việc vui mà em đã trì hoãn." },
+      { "badge": "😄 Quẻ Vui Vẻ · 14/20", "text": "Quẻ nhắc: niềm vui nhỏ cũng xứng đáng được ăn mừng." },
+      { "badge": "😄 Quẻ Vui Vẻ · 15/20", "text": "Gửi một sticker dễ thương cho người em quý." },
+      { "badge": "😄 Quẻ Vui Vẻ · 16/20", "text": "Hãy vận động nhẹ vài phút để cơ thể tỉnh táo hơn." },
+      { "badge": "😄 Quẻ Vui Vẻ · 17/20", "text": "Tự thưởng cho mình một khoảng nghỉ không màn hình." },
+      { "badge": "😄 Quẻ Vui Vẻ · 18/20", "text": "Hôm nay hãy ưu tiên những cuộc trò chuyện tích cực." },
+      { "badge": "😄 Quẻ Vui Vẻ · 19/20", "text": "Điều may mắn có thể bắt đầu từ một thái độ vui vẻ." },
+      { "badge": "😄 Quẻ Vui Vẻ · 20/20", "text": "Chúc em lan tỏa năng lượng tốt đến mọi người." },
+      { "badge": "⚡ Quẻ Động Lực · 01/20", "text": "Chọn một việc quan trọng nhất và bắt tay làm ngay trong 10 phút." },
+      { "badge": "⚡ Quẻ Động Lực · 02/20", "text": "Đừng chờ hoàn hảo mới bắt đầu; hãy bắt đầu rồi cải thiện." },
+      { "badge": "⚡ Quẻ Động Lực · 03/20", "text": "Mỗi bước nhỏ hôm nay đều đưa em gần mục tiêu hơn." },
+      { "badge": "⚡ Quẻ Động Lực · 04/20", "text": "Hãy viết ra ba việc cần làm và hoàn thành từng việc." },
+      { "badge": "⚡ Quẻ Động Lực · 05/20", "text": "Kiên trì quan trọng hơn cảm hứng nhất thời." },
+      { "badge": "⚡ Quẻ Động Lực · 06/20", "text": "Em đã đi xa hơn em nghĩ, đừng phủ nhận nỗ lực của mình." },
+      { "badge": "⚡ Quẻ Động Lực · 07/20", "text": "Nếu gặp khó, hãy chia vấn đề thành phần nhỏ dễ xử lý." },
+      { "badge": "⚡ Quẻ Động Lực · 08/20", "text": "Tập trung vào điều em có thể kiểm soát." },
+      { "badge": "⚡ Quẻ Động Lực · 09/20", "text": "Thử thách hôm nay là cơ hội luyện sự bình tĩnh." },
+      { "badge": "⚡ Quẻ Động Lực · 10/20", "text": "Hãy đứng dậy, uống nước và quay lại với quyết tâm mới." },
+      { "badge": "⚡ Quẻ Động Lực · 11/20", "text": "Đừng để một sai sót làm lu mờ cả quá trình cố gắng." },
+      { "badge": "⚡ Quẻ Động Lực · 12/20", "text": "Đặt mục tiêu vừa sức và hoàn thành thật chắc chắn." },
+      { "badge": "⚡ Quẻ Động Lực · 13/20", "text": "Một ngày tốt bắt đầu bằng một hành động chủ động." },
+      { "badge": "⚡ Quẻ Động Lực · 14/20", "text": "Giữ lời hứa nhỏ với bản thân hôm nay nhé." },
+      { "badge": "⚡ Quẻ Động Lực · 15/20", "text": "Hãy ghi nhận một thành quả dù nhỏ của mình." },
+      { "badge": "⚡ Quẻ Động Lực · 16/20", "text": "Không cần nhanh hơn ai, chỉ cần tốt hơn hôm qua." },
+      { "badge": "⚡ Quẻ Động Lực · 17/20", "text": "Đừng ngại hỏi giúp đỡ khi cần để tiến xa hơn." },
+      { "badge": "⚡ Quẻ Động Lực · 18/20", "text": "Chọn tập trung thay vì phân tâm trong 20 phút tới." },
+      { "badge": "⚡ Quẻ Động Lực · 19/20", "text": "Thở sâu, bình tĩnh và giải quyết từng việc một." },
+      { "badge": "⚡ Quẻ Động Lực · 20/20", "text": "Em có thể làm được nhiều hơn khi tin vào chính mình." },
+      { "badge": "🌸 Quẻ Bình Yên · 01/20", "text": "Hãy dành hai phút thở chậm và thả lỏng cơ thể." },
+      { "badge": "🌸 Quẻ Bình Yên · 02/20", "text": "Uống một cốc nước và chăm sóc bản thân ngay lúc này." },
+      { "badge": "🌸 Quẻ Bình Yên · 03/20", "text": "Không phải chuyện gì cũng cần giải quyết trong hôm nay." },
+      { "badge": "🌸 Quẻ Bình Yên · 04/20", "text": "Hãy tạm rời màn hình và nhìn ra xa để mắt nghỉ ngơi." },
+      { "badge": "🌸 Quẻ Bình Yên · 05/20", "text": "Chọn một góc yên tĩnh để nạp lại năng lượng." },
+      { "badge": "🌸 Quẻ Bình Yên · 06/20", "text": "Tha thứ cho bản thân về một điều chưa trọn vẹn." },
+      { "badge": "🌸 Quẻ Bình Yên · 07/20", "text": "Hãy sắp xếp lại bàn làm việc để tâm trí nhẹ nhàng hơn." },
+      { "badge": "🌸 Quẻ Bình Yên · 08/20", "text": "Đặt điện thoại xuống vài phút và tận hưởng hiện tại." },
+      { "badge": "🌸 Quẻ Bình Yên · 09/20", "text": "Một giấc ngủ đủ sẽ giúp ngày mai dễ dàng hơn." },
+      { "badge": "🌸 Quẻ Bình Yên · 10/20", "text": "Hãy nói không với việc vượt quá giới hạn của mình." },
+      { "badge": "🌸 Quẻ Bình Yên · 11/20", "text": "Đừng quên ăn uống đúng giờ và vận động vừa sức." },
+      { "badge": "🌸 Quẻ Bình Yên · 12/20", "text": "Viết ra điều khiến em biết ơn trong ngày hôm nay." },
+      { "badge": "🌸 Quẻ Bình Yên · 13/20", "text": "Cho cảm xúc của mình được hiện diện mà không phán xét." },
+      { "badge": "🌸 Quẻ Bình Yên · 14/20", "text": "Điều em cần lúc này có thể chỉ là nghỉ ngơi." },
+      { "badge": "🌸 Quẻ Bình Yên · 15/20", "text": "Hãy tìm một người đáng tin để chia sẻ nếu lòng nặng trĩu." },
+      { "badge": "🌸 Quẻ Bình Yên · 16/20", "text": "Giữ không gian sống gọn gàng để tâm trí thư thái." },
+      { "badge": "🌸 Quẻ Bình Yên · 17/20", "text": "Chậm lại một chút để nhận ra những điều đẹp quanh mình." },
+      { "badge": "🌸 Quẻ Bình Yên · 18/20", "text": "Chọn một việc khiến em cảm thấy được chăm sóc." },
+      { "badge": "🌸 Quẻ Bình Yên · 19/20", "text": "Để ngày hôm nay khép lại bằng sự nhẹ nhàng." },
+      { "badge": "🌸 Quẻ Bình Yên · 20/20", "text": "Chúc em bình an, vững vàng và luôn biết yêu quý mình." }
+    ];
     const allLoveQuests = [...loveQuests, ...newLoveQuests100];
 
     function openLoveQuest() {
@@ -3819,7 +3610,7 @@
       const rect = ev && ev.currentTarget ? ev.currentTarget.getBoundingClientRect() : null;
       const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
       const y = rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
-      spawnBurstHeartsAndStickers(x, y, 22);
+      spawnBurstHeartsAndStickers(x, y, 56);
     }
 
     function renderSharedWishList() {
@@ -4778,8 +4569,6 @@
       showToast(`Đã xuất ${count} mốc lịch (4 lớp báo thức) vào file .ics!`);
     }
 
-
-    // Ảnh khung kỷ niệm: nén ảnh trước khi lưu & hỗ trợ phóng to thu nhỏ, kéo dịch bằng tay.
     const MEMORY_PHOTO_KEYS = ['ainhuy_memory_photo_1', 'ainhuy_memory_photo_2', 'ainhuy_memory_photo_3'];
     const memoryTransformState = {
       1: { scale: 1, x: 0, y: 0 },
@@ -5117,15 +4906,15 @@
         div.innerHTML = `
           <div class="card-top">
             <span class="badge badge-phat-sinh">${escapeHtml(item.priority)}</span>
-            <span class="card-time">${escapeHtml(item.createdAt)}</span>
+            <span class="card-time">${item.createdAt}</span>
           </div>
           <div class="card-title">${escapeHtml(item.title)}</div>
-          ${reminderText ? `<div class="card-alarm-tag">⏰ Hẹn xử lý: ${reminderText}</div>` : ''}
+          ${reminderText ? `<div class="card-alarm-tag">⏰ Hẹn giờ: ${reminderText}</div>` : ''}
           <div class="card-desc">${escapeHtml(item.content) || 'Không có mô tả chi tiết'}</div>
           <div class="card-actions">
             <button class="btn-action btn-edit" onclick="startEditIssue(${item.id})">✏️ Sửa</button>
-            <button class="btn-action btn-zalo" onclick="copyIssueZalo(${item.id})">📲 Báo Việc</button>
-            <button class="btn-action" onclick="toggleDoneIssue(${item.id})">${item.done ? '↩ Mở lại' : '✔ Đã Xong'}</button>
+            <button class="btn-action btn-zalo" onclick="copyIssueZalo(${item.id})">📲 Gửi Zalo</button>
+            <button class="btn-action" onclick="toggleDoneIssue(${item.id})">${item.done ? '↩ Mở lại' : '✔ Xong'}</button>
             <button class="btn-delete btn-action" onclick="deleteIssue(${item.id})">🗑 Xóa</button>
           </div>
         `;
@@ -5144,100 +4933,492 @@
       issues = issues.filter(i => i.id !== id);
       safeStorageSet('ainhuy_issues_v1', JSON.stringify(issues));
       renderIssues(); updateDashboard();
-      showToast('Đã xóa công việc');
+      showToast('Đã xóa việc cần làm');
     }
 
     function copyIssueZalo(id) {
       const i = issues.find(x => x.id === id);
       if (!i) return;
-      const text = `⚡ [VIỆC CẦN LÀM - ${i.priority.toUpperCase()}]\n📌 ${i.title}\n⏰ ${i.createdAt}\n------------------\n${i.content}`;
+      const text = `⚡ [VIỆC CẦN LÀM - ${i.priority}]\n📌 ${i.title}\n------------------\n${i.content}`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast('Đã copy nội dung!'));
+        navigator.clipboard.writeText(text).then(() => showToast('Đã sao chép sang Zalo!'));
       }
     }
 
-    let puzzleGridConfig = safeStorageGet('ainhuy_puzzle_grid_v1', '4x3');
-    let puzzleCols = 4;
-    let puzzleRows = 3;
-    let puzzleTotalTiles = 12;
-
-    function parsePuzzleGridSize(val) {
-      if (val === '3x3') return { cols: 3, rows: 3, total: 9, key: '3x3' };
-      if (val === '4x4') return { cols: 4, rows: 4, total: 16, key: '4x4' };
-      return { cols: 4, rows: 3, total: 12, key: '4x3' };
+    function updateDashboard() {
+      document.getElementById('statJournals').innerText = journals.length;
+      document.getElementById('statJournalsSub').innerText = `${journals.filter(j => j.done).length} xong`;
+      document.getElementById('statIssues').innerText = issues.length;
+      document.getElementById('statIssuesSub').innerText = `${issues.filter(i => !i.done).length} mở`;
     }
 
+    function unlockAudioContext() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        if (!alarmAudioBlobUrl) alarmAudioBlobUrl = generateGentleAlarmWav();
+        if (!warningAudioBlobUrl) warningAudioBlobUrl = generateWarningAlarmWav();
+
+        const audioEl = document.getElementById('alarmAudioElement');
+        if (audioEl && !audioEl.src) {
+          audioEl.src = alarmAudioBlobUrl;
+        }
+        const warnEl = document.getElementById('warningAudioElement');
+        if (warnEl && !warnEl.src) {
+          warnEl.src = warningAudioBlobUrl;
+        }
+      } catch (e) {}
+    }
+
+    function playWarningSoundOnce() {
+      try {
+        unlockAudioContext();
+        const warnEl = document.getElementById('warningAudioElement');
+        if (warnEl) {
+          warnEl.volume = 1.0;
+          warnEl.play().catch(() => {});
+        }
+        if (audioCtx) {
+          const now = audioCtx.currentTime;
+          [880, 440, 880, 440].forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+            gain.gain.setValueAtTime(0.35, now + idx * 0.11);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.11 + 0.1);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.11);
+            osc.stop(now + idx * 0.11 + 0.11);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function startWarningAlarm(titleText) {
+      if (isAlarmPlaying) stopAlarm();
+      isAlarmPlaying = true;
+      currentAlarmPayload = { title: titleText, subText: 'Cảnh báo truy cập trái phép! Chạm ĐÃ XỬ LÝ để tắt.' };
+      const bannerEl = document.getElementById('alarmBanner');
+      if (bannerEl) {
+        bannerEl.style.display = 'block';
+        document.getElementById('alarmTitle').innerText = titleText;
+        document.getElementById('alarmSub').innerText = 'Cảnh báo bảo mật! Chạm "Đã xử lý" để tắt âm thanh';
+      }
+      playWarningSoundOnce();
+      if (navigator.vibrate) navigator.vibrate([500, 150, 500, 150, 500]);
+      alarmInterval = setInterval(() => {
+        playWarningSoundOnce();
+        if (navigator.vibrate) navigator.vibrate([500, 150, 500]);
+      }, 900);
+    }
+
+    function playGentleChimeOnce() {
+      try {
+        unlockAudioContext();
+        const audioEl = document.getElementById('alarmAudioElement');
+        if (audioEl) {
+          audioEl.volume = 1.0;
+          audioEl.play().catch(() => {});
+        }
+        if (audioCtx) {
+          const now = audioCtx.currentTime;
+          const chordFreqs = [523.25, 659.25, 783.99];
+          chordFreqs.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.16);
+            gain.gain.linearRampToValueAtTime(0.32, now + idx * 0.16 + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.75);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.16);
+            osc.stop(now + idx * 0.16 + 0.8);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function enableSoundTest() {
+      unlockAudioContext();
+      startAlarm('🔔 CHUÔNG BÁO THỬ NGHIỆM ĐANG KÊU', 'Chạm "Đã xử lý" để tắt chuông thử nghiệm');
+    }
+
+    function startAlarm(titleText, subText = 'Chạm "Đã xử lý" để tắt chuông & rung') {
+      if (isAlarmPlaying) stopAlarm();
+      isAlarmPlaying = true;
+      currentAlarmPayload = { title: titleText, subText };
+
+      const bannerEl = document.getElementById('alarmBanner');
+      if (bannerEl) {
+        bannerEl.style.display = 'block';
+        document.getElementById('alarmTitle').innerText = titleText;
+        document.getElementById('alarmSub').innerText = subText;
+      }
+
+      playGentleChimeOnce();
+      if (navigator.vibrate) navigator.vibrate([450, 180, 450, 180, 600]);
+      alarmInterval = setInterval(() => {
+        playGentleChimeOnce();
+        if (navigator.vibrate) navigator.vibrate([450, 180, 450]);
+      }, 2200);
+      sendSystemNotification(titleText, subText);
+    }
+
+    function stopAlarm() {
+      isAlarmPlaying = false;
+      if (alarmInterval) { clearInterval(alarmInterval); alarmInterval = null; }
+      const audioEl = document.getElementById('alarmAudioElement');
+      if (audioEl) { audioEl.pause(); audioEl.currentTime = 0; }
+      const warnEl = document.getElementById('warningAudioElement');
+      if (warnEl) { warnEl.pause(); warnEl.currentTime = 0; }
+      if (navigator.vibrate) navigator.vibrate(0);
+      const bannerEl = document.getElementById('alarmBanner');
+      if (bannerEl) bannerEl.style.display = 'none';
+    }
+
+    function snoozeAlarm(minutes = 5) {
+      const savedTitle = currentAlarmPayload.title || '⏰ NHẮC LẠI BÁO CA!';
+      stopAlarm();
+      showToast(`Đã báo lại sau ${minutes} phút!`);
+      setTimeout(() => {
+        startAlarm(`🔁 NHẮC LẠI: ${savedTitle}`, 'Nhắc lại sau 5 phút • Chạm "Đã xử lý" để tắt');
+      }, minutes * 60 * 1000);
+    }
+
+    function parseHMToMinutes(hmStr) {
+      if (!hmStr || !hmStr.includes(':')) return null;
+      const [h, m] = hmStr.split(':').map(Number);
+      if (isNaN(h) || isNaN(m)) return null;
+      return h * 60 + m;
+    }
+
+    function formatMinutesToHM(totalMins) {
+      let mins = ((totalMins % 1440) + 1440) % 1440;
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function getShiftForDate(dateObj) {
+      const targetTime = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()).getTime();
+      const dayOfWeek = dateObj.getDay();
+      const dayKey = (dayOfWeek === 0) ? 8 : (dayOfWeek + 1);
+
+      let foundShift = null;
+      monthWeeksList.forEach((w, idx) => {
+        const wStart = new Date(w.monday.getFullYear(), w.monday.getMonth(), w.monday.getDate()).getTime();
+        const wEnd = new Date(w.sunday.getFullYear(), w.sunday.getMonth(), w.sunday.getDate()).getTime();
+        if (targetTime >= wStart && targetTime <= wEnd) {
+          foundShift = getShiftsForWeekIndex(idx)[dayKey] || 'off';
+        }
+      });
+
+      if (foundShift !== null) return foundShift;
+      const fallbackShifts = getShiftsForWeekIndex(currentWeekIndex);
+      return fallbackShifts[dayKey] || 'off';
+    }
+
+    function evaluateAlarms(isCatchUpOnOpen = false) {
+      const now = new Date();
+      const todayKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+      const todayISO = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const nowTotalMins = now.getHours() * 60 + now.getMinutes();
+
+      const lookbackWindow = isCatchUpOnOpen ? 10 : 2;
+
+      function isTimeDue(targetTotalMins) {
+        if (targetTotalMins === null) return false;
+        const diff = nowTotalMins - targetTotalMins;
+        return diff >= 0 && diff <= lookbackWindow;
+      }
+
+      const todayShift = getShiftForDate(now);
+      let shiftIn = null, shiftOut = null, shiftName = '';
+      if (todayShift === 'ca1') {
+        shiftIn = shiftTimes.c1_in; shiftOut = shiftTimes.c1_out; shiftName = 'Ca 1';
+      } else if (todayShift === 'ca2') {
+        shiftIn = shiftTimes.c2_in; shiftOut = shiftTimes.c2_out; shiftName = 'Ca 2';
+      } else if (todayShift === 'hch') {
+        shiftIn = shiftTimes.hch_in; shiftOut = shiftTimes.hch_out; shiftName = 'H.Chính';
+      }
+
+      if (todayShift !== 'off' && shiftIn && shiftOut) {
+        const inMins = parseHMToMinutes(shiftIn);
+        const outMins = parseHMToMinutes(shiftOut);
+
+        if (inMins !== null) {
+          const pre30Mins = inMins - 30;
+          const kPre30 = `s_pre30_${todayKey}_${todayShift}_${shiftIn}`;
+          if (pre30Mins >= 0 && isTimeDue(pre30Mins) && !triggeredAlarmKeys.has(kPre30)) {
+            markAlarmTriggered(kPre30);
+            startAlarm(
+              `⏳ CÒN 30 PHÚT NỮA VÀO ${shiftName.toUpperCase()} (${shiftIn})!`,
+              'Chuẩn bị tư trang, điểm tâm nhẹ và xuất phát đúng giờ nhé Ái Nhuy 💕'
+            );
+          }
+
+          const pre10Mins = inMins - 10;
+          const kPre10 = `s_pre10_${todayKey}_${todayShift}_${shiftIn}`;
+          if (pre10Mins >= 0 && isTimeDue(pre10Mins) && !triggeredAlarmKeys.has(kPre10)) {
+            markAlarmTriggered(kPre10);
+            startAlarm(
+              `⚡ SẮP ĐẾN GIỜ VÀO ${shiftName.toUpperCase()} (${shiftIn})!`,
+              'Còn 10 phút nữa bắt đầu ca trực, sẵn sàng check-in nhé!'
+            );
+          }
+
+          const kIn = `s_in_${todayKey}_${todayShift}_${shiftIn}`;
+          if (isTimeDue(inMins) && !triggeredAlarmKeys.has(kIn)) {
+            markAlarmTriggered(kIn);
+            startAlarm(
+              `⏰ ĐẾN GIỜ VÀO ${shiftName.toUpperCase()} (${shiftIn})!`,
+              `Chúc Ái Nhuy làm việc ${shiftName} thật suôn sẻ & nhiều niềm vui 💕`
+            );
+          }
+        }
+
+        if (outMins !== null && (inMins === null || outMins >= inMins)) {
+          const kOut = `s_out_${todayKey}_${todayShift}_${shiftOut}`;
+          if (isTimeDue(outMins) && !triggeredAlarmKeys.has(kOut)) {
+            markAlarmTriggered(kOut);
+            startAlarm(
+              `🏁 ĐẾN GIỜ TAN ${shiftName.toUpperCase()} (${shiftOut})!`,
+              'Hoàn thành ca trực rồi! Nghỉ ngơi, ăn uống đầy đủ nhé tình yêu 💕'
+            );
+          }
+        }
+      }
+
+      const yesterdayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+      const yesterdayShift = getShiftForDate(yesterdayDate);
+      if (yesterdayShift !== 'off') {
+        let yIn = null, yOut = null, yName = '';
+        if (yesterdayShift === 'ca1') { yIn = shiftTimes.c1_in; yOut = shiftTimes.c1_out; yName = 'Ca 1'; }
+        else if (yesterdayShift === 'ca2') { yIn = shiftTimes.c2_in; yOut = shiftTimes.c2_out; yName = 'Ca 2'; }
+        else if (yesterdayShift === 'hch') { yIn = shiftTimes.hch_in; yOut = shiftTimes.hch_out; yName = 'H.Chính'; }
+
+        const yInMins = parseHMToMinutes(yIn);
+        const yOutMins = parseHMToMinutes(yOut);
+        if (yInMins !== null && yOutMins !== null && yOutMins < yInMins) {
+          const kCrossOut = `s_cross_out_${todayKey}_${yesterdayShift}_${yOut}`;
+          if (isTimeDue(yOutMins) && !triggeredAlarmKeys.has(kCrossOut)) {
+            markAlarmTriggered(kCrossOut);
+            startAlarm(
+              `🏁 ĐẾN GIỜ TAN ${yName.toUpperCase()} (${yOut})!`,
+              'Ca trực qua đêm đã kết thúc, về nghỉ ngơi giữ gìn sức khỏe nhé 💕'
+            );
+          }
+        }
+      }
+
+      const tomorrowDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      const tomorrowShift = getShiftForDate(tomorrowDate);
+      if (tomorrowShift !== 'off') {
+        let tIn = null, tName = '';
+        if (tomorrowShift === 'ca1') { tIn = shiftTimes.c1_in; tName = 'Ca 1'; }
+        else if (tomorrowShift === 'ca2') { tIn = shiftTimes.c2_in; tName = 'Ca 2'; }
+        else if (tomorrowShift === 'hch') { tIn = shiftTimes.hch_in; tName = 'H.Chính'; }
+
+        const tInMins = parseHMToMinutes(tIn);
+        if (tInMins !== null && tInMins < 30) {
+          const prevDayPre30Mins = 1440 + (tInMins - 30);
+          const kCrossPre30 = `s_cross_pre30_${todayKey}_${tomorrowShift}_${tIn}`;
+          if (isTimeDue(prevDayPre30Mins) && !triggeredAlarmKeys.has(kCrossPre30)) {
+            markAlarmTriggered(kCrossPre30);
+            startAlarm(
+              `⏳ CÒN 30 PHÚT NỮA VÀO ${tName.toUpperCase()} (${tIn})!`,
+              `Chuẩn bị vào ca lúc ${formatMinutesToHM(tInMins)} nhé Ái Nhuy 💕`
+            );
+          }
+        }
+      }
+
+      journals.forEach(j => {
+        if (!j.done && j.reminderTime && (!j.journalDate || j.journalDate === todayISO)) {
+          const jMins = parseHMToMinutes(j.reminderTime);
+          const kJ = `j_${j.id}_${todayKey}_${j.reminderTime}`;
+          if (isTimeDue(jMins) && !triggeredAlarmKeys.has(kJ)) {
+            markAlarmTriggered(kJ);
+            startAlarm(`💌 NHẮC NHẬT KÝ: ${j.title}`, j.content || 'Đến giờ nhắc trang nhật ký yêu thương!');
+          }
+        }
+      });
+
+      issues.forEach(item => {
+        if (!item.done && item.reminderDateTime) {
+          const targetDt = new Date(item.reminderDateTime);
+          if (!isNaN(targetDt.getTime())) {
+            const targetKey = `${targetDt.getFullYear()}-${targetDt.getMonth() + 1}-${targetDt.getDate()}`;
+            if (targetKey === todayKey) {
+              const targetMins = targetDt.getHours() * 60 + targetDt.getMinutes();
+              const kI = `i_${item.id}_${todayKey}_${targetMins}`;
+              if (isTimeDue(targetMins) && !triggeredAlarmKeys.has(kI)) {
+                markAlarmTriggered(kI);
+                startAlarm(`⚡ NHẮC VIỆC CẦN LÀM: ${item.title}`, item.content || `Mức độ: ${item.priority}`);
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function updateNotificationButtonUI() {
+      const btn = document.getElementById('btnNotiStatus');
+      if (!btn) return;
+      btn.classList.remove('noti-granted', 'noti-denied');
+
+      if (!("Notification" in window)) {
+        btn.innerText = "🔕 Không hỗ trợ";
+        btn.classList.add('noti-denied');
+        return;
+      }
+
+      if (Notification.permission === "granted") {
+        btn.innerText = "🔔 Đã Bật Báo";
+        btn.classList.add('noti-granted');
+      } else if (Notification.permission === "denied") {
+        btn.innerText = "🔕 Bị Chặn Báo";
+        btn.classList.add('noti-denied');
+      } else {
+        btn.innerText = "🔔 Bật Báo";
+      }
+    }
+
+    async function toggleNotificationSetting() {
+      unlockAudioContext();
+      if (!("Notification" in window)) {
+        showToast("Trình duyệt không hỗ trợ thông báo đẩy");
+        return;
+      }
+      if (Notification.permission === "granted") {
+        updateNotificationButtonUI();
+        sendSystemNotification("Ái Nhuy - Kiểm tra thông báo", "Hệ thống nhắc giờ ca trực đang hoạt động ổn định 💕");
+        showToast("Thông báo đã bật sẵn! Đã gửi thông báo thử.");
+        return;
+      }
+      if (Notification.permission === "denied") {
+        updateNotificationButtonUI();
+        showToast("Thông báo đang bị chặn trong cài đặt trình duyệt!");
+        return;
+      }
+      try {
+        const perm = await Notification.requestPermission();
+        updateNotificationButtonUI();
+        if (perm === "granted") {
+          showToast("Đã bật thông báo nhắc ca!");
+          sendSystemNotification("Ái Nhuy", "Đã kích hoạt thông báo nhắc ca tự động 💕");
+        } else {
+          showToast("Bạn chưa cấp quyền thông báo");
+        }
+      } catch (e) {
+        updateNotificationButtonUI();
+      }
+    }
+
+    function sendSystemNotification(title, body) {
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          new Notification(title, { body, icon: 'n1.1.jpg', requireInteraction: true });
+        } catch (e) {}
+      }
+    }
+
+    async function requestWakeLock() {
+      try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.innerText = msg;
+      t.style.display = 'block';
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3200);
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    let puzzleCols = 4;
+    let puzzleRows = 3;
+    let puzzleTotal = 12;
     let puzzleImageSrc = safeStorageGet('ainhuy_puzzle_img_v1', '') || 'n1.1.jpg';
-    let puzzleTiles = [];
-    let puzzleSelectedIndex = null;
+    let puzzleTilesOrder = [];
+    let selectedPuzzleIndex = null;
     let puzzleMoves = 0;
     let puzzleSeconds = 0;
     let puzzleTimerInterval = null;
-    let puzzleGameStarted = false;
-    let puzzleGameWon = false;
+    let puzzleCompleted = false;
 
-    function applyPuzzleGridStyle() {
-      const cfg = parsePuzzleGridSize(puzzleGridConfig);
-      puzzleCols = cfg.cols;
-      puzzleRows = cfg.rows;
-      puzzleTotalTiles = cfg.total;
-      puzzleGridConfig = cfg.key;
-
-      const gridEl = document.getElementById('puzzleGrid12');
-      const headingEl = document.getElementById('puzzleHeading');
-      const selEl = document.getElementById('puzzleSizeSelect');
-      if (selEl) selEl.value = puzzleGridConfig;
-      if (headingEl) {
-        headingEl.innerText = `🧩 Ghép Hình ${puzzleCols}×${puzzleRows} (${puzzleTotalTiles} Khung - Chạm 2 ô để đổi chỗ)`;
-      }
-      if (gridEl) {
-        gridEl.style.gridTemplateColumns = `repeat(${puzzleCols}, 1fr)`;
-        gridEl.style.gridTemplateRows = `repeat(${puzzleRows}, 1fr)`;
-      }
+    function getPuzzleBestKey() {
+      return `ainhuy_puzzle_best_${puzzleCols}x${puzzleRows}`;
     }
 
-    function changePuzzleGridSize(val) {
-      puzzleGridConfig = val;
-      safeStorageSet('ainhuy_puzzle_grid_v1', puzzleGridConfig);
-      applyPuzzleGridStyle();
-      shufflePuzzleTiles();
-    }
-
-    function getBestPuzzleScore() {
-      const raw = safeStorageGet(`ainhuy_puzzle_best_${puzzleGridConfig}`, '');
+    function getPuzzleBestRecord() {
+      const raw = safeStorageGet(getPuzzleBestKey(), '');
+      if (!raw) return null;
       return safeJsonParse(raw, null);
     }
 
-    function saveBestPuzzleScore(moves, seconds) {
-      const prev = getBestPuzzleScore();
-      if (!prev || moves < prev.moves || (moves === prev.moves && seconds < prev.seconds)) {
-        safeStorageSet(`ainhuy_puzzle_best_${puzzleGridConfig}`, JSON.stringify({ moves, seconds }));
-        return true;
-      }
-      return false;
-    }
-
-    function formatPuzzleTime(sec) {
-      const m = String(Math.floor(sec / 60)).padStart(2, '0');
-      const s = String(sec % 60).padStart(2, '0');
-      return `${m}:${s}`;
-    }
-
-    function updatePuzzleBestLabel() {
+    function updatePuzzleBestUI() {
       const bestEl = document.getElementById('puzzleBestText');
       if (!bestEl) return;
-      const best = getBestPuzzleScore();
-      bestEl.innerText = best ? `🏆 Kỷ lục: ${best.moves} bước (${formatPuzzleTime(best.seconds)})` : '🏆 Kỷ lục: --';
+      const rec = getPuzzleBestRecord();
+      if (!rec) {
+        bestEl.innerText = '🏆 Kỷ lục: --';
+        return;
+      }
+      const mins = String(Math.floor(rec.seconds / 60)).padStart(2, '0');
+      const secs = String(rec.seconds % 60).padStart(2, '0');
+      bestEl.innerText = `🏆 Kỷ lục: ${rec.moves}b • ${mins}:${secs}`;
     }
 
-    function startPuzzleTimerIfNeeded() {
-      if (puzzleTimerInterval || puzzleGameWon) return;
-      puzzleGameStarted = true;
+    function changePuzzleGridSize(val) {
+      const parts = String(val || '4x3').split('x').map(Number);
+      if (parts.length === 2 && parts[0] >= 2 && parts[1] >= 2) {
+        puzzleCols = parts[0];
+        puzzleRows = parts[1];
+        puzzleTotal = puzzleCols * puzzleRows;
+      }
+      const heading = document.getElementById('puzzleHeading');
+      if (heading) heading.innerText = `🧩 Ghép Hình ${puzzleTotal} Khung (Chạm 2 ô để đổi chỗ)`;
+      const grid = document.getElementById('puzzleGrid12');
+      if (grid) {
+        grid.style.gridTemplateColumns = `repeat(${puzzleCols}, 1fr)`;
+        grid.style.gridTemplateRows = `repeat(${puzzleRows}, 1fr)`;
+        grid.style.aspectRatio = `${puzzleCols} / ${puzzleRows}`;
+      }
+      updatePuzzleBestUI();
+      initPuzzleGame();
+    }
+
+    function initPuzzleGame() {
+      puzzleTotal = puzzleCols * puzzleRows;
+      const previewImg = document.getElementById('puzzlePreviewImg');
+      if (previewImg) previewImg.src = puzzleImageSrc;
+      const grid = document.getElementById('puzzleGrid12');
+      if (grid) {
+        grid.style.gridTemplateColumns = `repeat(${puzzleCols}, 1fr)`;
+        grid.style.gridTemplateRows = `repeat(${puzzleRows}, 1fr)`;
+        grid.style.aspectRatio = `${puzzleCols} / ${puzzleRows}`;
+      }
+      updatePuzzleBestUI();
+      shufflePuzzleTiles(true);
+    }
+
+    function startPuzzleTimer() {
+      stopPuzzleTimer();
       puzzleTimerInterval = setInterval(() => {
-        if (!document.hidden && !puzzleGameWon) {
+        if (!puzzleCompleted && !document.hidden) {
           puzzleSeconds++;
-          const tEl = document.getElementById('puzzleTimerText');
-          if (tEl) tEl.innerText = `⏱ ${formatPuzzleTime(puzzleSeconds)}`;
+          updatePuzzleTimerUI();
         }
       }, 1000);
     }
@@ -5249,40 +5430,106 @@
       }
     }
 
-    function initPuzzleTiles(shuffled = true) {
-      applyPuzzleGridStyle();
-      puzzleTiles = Array.from({ length: puzzleTotalTiles }, (_, idx) => idx);
-      if (shuffled) {
-        do {
-          for (let i = puzzleTiles.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [puzzleTiles[i], puzzleTiles[j]] = [puzzleTiles[j], puzzleTiles[i]];
-          }
-        } while (puzzleTiles.every((val, idx) => val === idx));
+    function updatePuzzleTimerUI() {
+      const timerEl = document.getElementById('puzzleTimerText');
+      if (!timerEl) return;
+      const mins = String(Math.floor(puzzleSeconds / 60)).padStart(2, '0');
+      const secs = String(puzzleSeconds % 60).padStart(2, '0');
+      timerEl.innerText = `⏱ ${mins}:${secs}`;
+    }
+
+    function shufflePuzzleTiles(silent = false) {
+      puzzleTotal = puzzleCols * puzzleRows;
+      puzzleTilesOrder = Array.from({ length: puzzleTotal }, (_, idx) => idx);
+      for (let i = puzzleTilesOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [puzzleTilesOrder[i], puzzleTilesOrder[j]] = [puzzleTilesOrder[j], puzzleTilesOrder[i]];
       }
-      puzzleSelectedIndex = null;
+      if (puzzleTilesOrder.every((val, idx) => val === idx) && puzzleTilesOrder.length >= 2) {
+        [puzzleTilesOrder[0], puzzleTilesOrder[1]] = [puzzleTilesOrder[1], puzzleTilesOrder[0]];
+      }
+      selectedPuzzleIndex = null;
       puzzleMoves = 0;
       puzzleSeconds = 0;
-      puzzleGameStarted = false;
-      puzzleGameWon = false;
-      stopPuzzleTimer();
-      const tEl = document.getElementById('puzzleTimerText');
-      if (tEl) tEl.innerText = '⏱ 00:00';
-      updatePuzzleBestLabel();
+      puzzleCompleted = false;
+      updatePuzzleTimerUI();
+      startPuzzleTimer();
       renderPuzzleBoard();
+      if (!silent) showToast(`Đã xáo trộn ${puzzleTotal} mảnh ghép!`);
     }
 
-    function shufflePuzzleTiles() {
-      initPuzzleTiles(true);
-      showToast(`Đã xáo trộn ${puzzleTotalTiles} ô ghép hình!`);
+    function renderPuzzleBoard() {
+      const grid = document.getElementById('puzzleGrid12');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      let correctCount = 0;
+      puzzleTilesOrder.forEach((pieceId, slotIndex) => {
+        if (pieceId === slotIndex) correctCount++;
+
+        const origCol = pieceId % puzzleCols;
+        const origRow = Math.floor(pieceId / puzzleCols);
+        const posX = puzzleCols > 1 ? (origCol / (puzzleCols - 1)) * 100 : 0;
+        const posY = puzzleRows > 1 ? (origRow / (puzzleRows - 1)) * 100 : 0;
+
+        const tile = document.createElement('div');
+        tile.className = 'puzzle-tile';
+        if (selectedPuzzleIndex === slotIndex) tile.classList.add('selected');
+        if (pieceId === slotIndex) tile.classList.add('correct-slot');
+
+        tile.style.backgroundImage = `url("${puzzleImageSrc}")`;
+        tile.style.backgroundSize = `${puzzleCols * 100}% ${puzzleRows * 100}%`;
+        tile.style.backgroundPosition = `${posX}% ${posY}%`;
+        tile.onclick = () => onPuzzleTileClick(slotIndex);
+
+        grid.appendChild(tile);
+      });
+
+      const progEl = document.getElementById('puzzleProgressText');
+      const movesEl = document.getElementById('puzzleMovesText');
+      if (progEl) progEl.innerText = `Đúng: ${correctCount}/${puzzleTotal} ô`;
+      if (movesEl) movesEl.innerText = `Bước: ${puzzleMoves}`;
+
+      if (correctCount === puzzleTotal && !puzzleCompleted) {
+        puzzleCompleted = true;
+        stopPuzzleTimer();
+
+        const prevBest = getPuzzleBestRecord();
+        const isNewBest = !prevBest ||
+          puzzleMoves < prevBest.moves ||
+          (puzzleMoves === prevBest.moves && puzzleSeconds < prevBest.seconds);
+
+        if (isNewBest) {
+          safeStorageSet(getPuzzleBestKey(), JSON.stringify({ moves: puzzleMoves, seconds: puzzleSeconds }));
+          updatePuzzleBestUI();
+          showToast(`🏆 Kỷ lục mới (${puzzleCols}×${puzzleRows}): ${puzzleMoves} bước!`);
+        } else {
+          showToast(`🎉 Hoàn thành ghép hình trong ${puzzleMoves} bước!`);
+        }
+      }
     }
 
-    function togglePuzzlePreview() {
-      const box = document.getElementById('puzzlePreviewBox');
-      const img = document.getElementById('puzzlePreviewImg');
-      if (!box || !img) return;
-      img.src = puzzleImageSrc;
-      box.style.display = (box.style.display === 'block') ? 'none' : 'block';
+    function onPuzzleTileClick(slotIndex) {
+      if (puzzleCompleted) {
+        shufflePuzzleTiles();
+        return;
+      }
+      if (selectedPuzzleIndex === null) {
+        selectedPuzzleIndex = slotIndex;
+        renderPuzzleBoard();
+        return;
+      }
+      if (selectedPuzzleIndex === slotIndex) {
+        selectedPuzzleIndex = null;
+        renderPuzzleBoard();
+        return;
+      }
+      const temp = puzzleTilesOrder[selectedPuzzleIndex];
+      puzzleTilesOrder[selectedPuzzleIndex] = puzzleTilesOrder[slotIndex];
+      puzzleTilesOrder[slotIndex] = temp;
+      selectedPuzzleIndex = null;
+      puzzleMoves++;
+      renderPuzzleBoard();
     }
 
     function triggerPuzzleImageUpload() {
@@ -5295,449 +5542,39 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function (e) {
-        const dataUrl = e.target.result;
-        if (typeof dataUrl === 'string' && dataUrl.startsWith('data:image/')) {
-          puzzleImageSrc = dataUrl;
-          safeStorageSet('ainhuy_puzzle_img_v1', dataUrl);
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement('canvas');
+          const maxW = 640;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          puzzleImageSrc = canvas.toDataURL('image/jpeg', 0.84);
+          safeStorageSet('ainhuy_puzzle_img_v1', puzzleImageSrc);
           const previewImg = document.getElementById('puzzlePreviewImg');
-          if (previewImg) previewImg.src = dataUrl;
-          initPuzzleTiles(true);
-          showToast('Đã nạp ảnh mới vào khung ghép hình! 💕');
-        }
+          if (previewImg) previewImg.src = puzzleImageSrc;
+          shufflePuzzleTiles(true);
+          showToast('Đã nạp ảnh mới vào khung ghép hình!');
+        };
+        img.src = e.target.result;
       };
       reader.readAsDataURL(file);
-      event.target.value = '';
     }
 
-    function renderPuzzleBoard() {
-      const grid = document.getElementById('puzzleGrid12');
-      if (!grid) return;
-      if (!puzzleTiles.length) {
-        initPuzzleTiles(true);
-        return;
-      }
-
-      const previewImg = document.getElementById('puzzlePreviewImg');
-      if (previewImg && previewImg.getAttribute('src') !== puzzleImageSrc) {
-        previewImg.src = puzzleImageSrc;
-      }
-
-      grid.innerHTML = '';
-      let correctCount = 0;
-
-      puzzleTiles.forEach((pieceId, slotIdx) => {
-        const isCorrect = (pieceId === slotIdx);
-        if (isCorrect) correctCount++;
-
-        const col = pieceId % puzzleCols;
-        const row = Math.floor(pieceId / puzzleCols);
-        const posX = puzzleCols > 1 ? (col / (puzzleCols - 1)) * 100 : 0;
-        const posY = puzzleRows > 1 ? (row / (puzzleRows - 1)) * 100 : 0;
-
-        const tile = document.createElement('div');
-        tile.className = `puzzle-tile ${puzzleSelectedIndex === slotIdx ? 'selected' : ''} ${isCorrect ? 'correct-slot' : ''}`;
-        tile.style.backgroundImage = `url("${puzzleImageSrc}")`;
-        tile.style.backgroundSize = `${puzzleCols * 100}% ${puzzleRows * 100}%`;
-        tile.style.backgroundPosition = `${posX}% ${posY}%`;
-        tile.onclick = () => onPuzzleTileClick(slotIdx);
-        grid.appendChild(tile);
-      });
-
-      const progEl = document.getElementById('puzzleProgressText');
-      const moveEl = document.getElementById('puzzleMovesText');
-      if (progEl) progEl.innerText = `Đúng: ${correctCount}/${puzzleTotalTiles} ô`;
-      if (moveEl) moveEl.innerText = `Bước: ${puzzleMoves}`;
-
-      if (correctCount === puzzleTotalTiles && !puzzleGameWon && puzzleMoves > 0) {
-        puzzleGameWon = true;
-        stopPuzzleTimer();
-        const isNewBest = saveBestPuzzleScore(puzzleMoves, puzzleSeconds);
-        updatePuzzleBestLabel();
-        showToast(
-          isNewBest
-            ? `🎉 KỶ LỤC MỚI! Ghép xong ${puzzleTotalTiles} ô trong ${puzzleMoves} bước (${formatPuzzleTime(puzzleSeconds)})!`
-            : `🎉 Tuyệt vời! Ái Nhuy ghép xong ${puzzleTotalTiles} ô trong ${puzzleMoves} bước!`
-        );
-      }
-    }
-
-    function onPuzzleTileClick(slotIdx) {
-      if (puzzleGameWon) return;
-      startPuzzleTimerIfNeeded();
-
-      if (puzzleSelectedIndex === null) {
-        puzzleSelectedIndex = slotIdx;
-        renderPuzzleBoard();
-        return;
-      }
-      if (puzzleSelectedIndex === slotIdx) {
-        puzzleSelectedIndex = null;
-        renderPuzzleBoard();
-        return;
-      }
-
-      const temp = puzzleTiles[puzzleSelectedIndex];
-      puzzleTiles[puzzleSelectedIndex] = puzzleTiles[slotIdx];
-      puzzleTiles[slotIdx] = temp;
-      puzzleSelectedIndex = null;
-      puzzleMoves++;
-      renderPuzzleBoard();
-    }
-
-    function updateDashboard() {
-      const doneJ = journals.filter(j => j.done).length;
-      document.getElementById('statJournals').innerText = journals.length;
-      document.getElementById('statJournalsSub').innerText = `${doneJ} xong`;
-
-      const openI = issues.filter(i => !i.done).length;
-      document.getElementById('statIssues').innerText = issues.length;
-      document.getElementById('statIssuesSub').innerText = `${openI} mở`;
-
-      updateMonthSummaryAndOffCountdown();
-    }
-
-    function parseHMToMinutes(hmStr) {
-      if (!hmStr || typeof hmStr !== 'string') return null;
-      const parts = hmStr.split(':');
-      if (parts.length < 2) return null;
-      const h = parseInt(parts[0], 10);
-      const m = parseInt(parts[1], 10);
-      if (isNaN(h) || isNaN(m)) return null;
-      return h * 60 + m;
-    }
-
-    function evaluateAlarms(isManualCheck = false) {
-      if (isAlarmPlaying) return;
-
-      const now = new Date();
-      const curMins = now.getHours() * 60 + now.getMinutes();
-      const dateKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
-      const dayOfWeek = now.getDay();
-      const dayKey = (dayOfWeek === 0) ? 8 : (dayOfWeek + 1);
-
-      let wIdx = currentWeekIndex;
-      const todayTime = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-      monthWeeksList.forEach((w, idx) => {
-        const wStart = new Date(w.monday.getFullYear(), w.monday.getMonth(), w.monday.getDate()).getTime();
-        const wEnd = new Date(w.sunday.getFullYear(), w.sunday.getMonth(), w.sunday.getDate()).getTime();
-        if (todayTime >= wStart && todayTime <= wEnd) wIdx = idx;
-      });
-
-      const shiftsData = getShiftsForWeekIndex(wIdx);
-      const todayShift = shiftsData[dayKey] || 'off';
-
-      let rawIn = null, rawOut = null, shiftName = '';
-      if (todayShift === 'ca1') {
-        rawIn = shiftTimes.c1_in || '05:30';
-        rawOut = shiftTimes.c1_out || '14:00';
-        shiftName = 'Ca 1 (Sáng)';
-      } else if (todayShift === 'ca2') {
-        rawIn = shiftTimes.c2_in || '16:30';
-        rawOut = shiftTimes.c2_out || '22:00';
-        shiftName = 'Ca 2 (Chiều)';
-      } else if (todayShift === 'hch') {
-        rawIn = shiftTimes.hch_in || '08:00';
-        rawOut = shiftTimes.hch_out || '17:00';
-        shiftName = 'H.Chính';
-      }
-
-      if (todayShift !== 'off') {
-        const inMins = parseHMToMinutes(rawIn);
-        const outMins = parseHMToMinutes(rawOut);
-
-        if (inMins !== null && curMins >= inMins && curMins <= inMins + 5) {
-          const triggerKey = `shift-in-${dateKey}-${todayShift}-${rawIn}`;
-          if (!triggeredAlarmKeys.has(triggerKey)) {
-            markAlarmTriggered(triggerKey);
-            triggerAlarm(`⏰ ĐẾN GIỜ VÀO ${shiftName.toUpperCase()} (${rawIn})!`, `Đừng quên vào ca trực đúng giờ nhé Ái Nhuy 💕`);
-            return;
-          }
-        }
-
-        if (outMins !== null && curMins >= outMins && curMins <= outMins + 5) {
-          const triggerKey = `shift-out-${dateKey}-${todayShift}-${rawOut}`;
-          if (!triggeredAlarmKeys.has(triggerKey)) {
-            markAlarmTriggered(triggerKey);
-            triggerAlarm(`🏁 ĐẾN GIỜ TAN ${shiftName.toUpperCase()} (${rawOut})!`, `Xong ca rồi, nghỉ ngơi và giữ gìn sức khỏe nhé em!`);
-            return;
-          }
-        }
-      }
-
-      for (const item of issues) {
-        if (item.done || !item.reminderDateTime) continue;
-        const dt = new Date(item.reminderDateTime);
-        if (isNaN(dt.getTime())) continue;
-        if (dt.getFullYear() === now.getFullYear() && dt.getMonth() === now.getMonth() && dt.getDate() === now.getDate()) {
-          const targetMins = dt.getHours() * 60 + dt.getMinutes();
-          if (curMins >= targetMins && curMins <= targetMins + 5) {
-            const triggerKey = `issue-${item.id}-${dateKey}-${targetMins}`;
-            if (!triggeredAlarmKeys.has(triggerKey)) {
-              markAlarmTriggered(triggerKey);
-              triggerAlarm(`⚡ NHẮC VIỆC: ${item.title}`, item.content || `Đến giờ xử lý công việc (${item.priority})`);
-              return;
-            }
-          }
-        }
-      }
-
-      const curHM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      for (const j of journals) {
-        if (j.done || !j.reminderTime) continue;
-        const jDate = j.journalDate || dateKey;
-        const jMins = parseHMToMinutes(j.reminderTime);
-        if (jDate === dateKey && jMins !== null && curMins >= jMins && curMins <= jMins + 5) {
-          const triggerKey = `journal-${j.id}-${dateKey}-${j.reminderTime}`;
-          if (!triggeredAlarmKeys.has(triggerKey)) {
-            markAlarmTriggered(triggerKey);
-            triggerAlarm(`💌 NHẮC NHẬT KÝ (${j.reminderTime}): ${j.title}`, j.content || 'Lời nhắn yêu thương / ghi chú bạn đã hẹn giờ');
-            return;
-          }
-        }
-      }
-
-      if (isManualCheck && !isAlarmPlaying) {
-        const testKey = `unlock-check-${dateKey}-${curHM}`;
-        if (!triggeredAlarmKeys.has(testKey)) {
-          markAlarmTriggered(testKey);
-        }
-      }
-    }
-
-    function unlockAudioContext() {
-      try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) {
-          if (!audioCtx) audioCtx = new AudioContextClass();
-          if (audioCtx.state === 'suspended') audioCtx.resume();
-        }
-        const aud = document.getElementById('alarmAudioElement');
-        if (aud) {
-          if (!alarmAudioBlobUrl) alarmAudioBlobUrl = generateGentleAlarmWav();
-          aud.src = alarmAudioBlobUrl;
-          aud.volume = 0.01;
-          aud.play().then(() => {
-            aud.pause();
-            aud.currentTime = 0;
-            aud.volume = 1.0;
-          }).catch(() => {});
-        }
-      } catch (_) {}
-    }
-
-    function startAudioAlert(isWarning = false) {
-      stopAudioAlert();
-      isAlarmPlaying = true;
-      unlockAudioContext();
-
-      try {
-        const audioEl = document.getElementById(isWarning ? 'warningAudioElement' : 'alarmAudioElement');
-        if (audioEl) {
-          if (isWarning) {
-            if (!warningAudioBlobUrl) warningAudioBlobUrl = generateWarningAlarmWav();
-            audioEl.src = warningAudioBlobUrl;
-          } else {
-            if (!alarmAudioBlobUrl) alarmAudioBlobUrl = generateGentleAlarmWav();
-            audioEl.src = alarmAudioBlobUrl;
-          }
-          audioEl.loop = true;
-          audioEl.volume = 1.0;
-          audioEl.currentTime = 0;
-          audioEl.play().catch(() => {});
-        }
-      } catch (_) {}
-
-      const playBeep = () => {
-        try {
-          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-          if (audioCtx) {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            if (isWarning) {
-              osc.type = 'sawtooth';
-              osc.frequency.setValueAtTime(920, audioCtx.currentTime);
-              osc.frequency.setValueAtTime(460, audioCtx.currentTime + 0.14);
-              gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
-              gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
-              osc.connect(gain);
-              gain.connect(audioCtx.destination);
-              osc.start();
-              osc.stop(audioCtx.currentTime + 0.36);
-            } else {
-              osc.type = 'triangle';
-              osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
-              osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.16);
-              osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.32);
-              gain.gain.setValueAtTime(0.28, audioCtx.currentTime);
-              gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.65);
-              osc.connect(gain);
-              gain.connect(audioCtx.destination);
-              osc.start();
-              osc.stop(audioCtx.currentTime + 0.66);
-            }
-          }
-        } catch (_) {}
-
-        try {
-          if ("vibrate" in navigator) {
-            navigator.vibrate(isWarning ? [350, 120, 350, 120, 450] : [500, 250, 500, 250, 600]);
-          }
-        } catch (_) {}
-      };
-
-      playBeep();
-      alarmInterval = setInterval(playBeep, isWarning ? 1400 : 2200);
-    }
-
-    function stopAudioAlert() {
-      isAlarmPlaying = false;
-      if (alarmInterval) {
-        clearInterval(alarmInterval);
-        alarmInterval = null;
-      }
-      ['alarmAudioElement', 'warningAudioElement'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.pause();
-          el.currentTime = 0;
-        }
-      });
-      try {
-        if ("vibrate" in navigator) navigator.vibrate(0);
-      } catch (_) {}
-    }
-
-    function triggerAlarm(title, subText) {
-      currentAlarmPayload = { title, subText };
-      const banner = document.getElementById('alarmBanner');
-      document.getElementById('alarmTitle').innerText = title;
-      document.getElementById('alarmSub').innerText = subText;
-      banner.style.display = 'block';
-      startAudioAlert(false);
-      sendSystemNotification(title, subText);
-    }
-
-    function startWarningAlarm(msg) {
-      currentAlarmPayload = { title: msg, subText: 'Phát hiện thao tác sai mã bảo mật nhiều lần' };
-      const banner = document.getElementById('alarmBanner');
-      document.getElementById('alarmTitle').innerText = msg;
-      document.getElementById('alarmSub').innerText = 'Chạm "Đã xử lý" để tắt cảnh báo';
-      banner.style.display = 'block';
-      startAudioAlert(true);
-      sendSystemNotification(msg, 'Cảnh báo bảo mật trên ứng dụng Ái Nhuy');
-    }
-
-    function stopAlarm() {
-      document.getElementById('alarmBanner').style.display = 'none';
-      stopAudioAlert();
-      resetPinInputImmediate();
-    }
-
-    function snoozeAlarm(mins = 5) {
-      const payload = { ...currentAlarmPayload };
-      stopAlarm();
-      const now = new Date();
-      const target = new Date(now.getTime() + mins * 60000);
-      const y = target.getFullYear();
-      const m = String(target.getMonth() + 1).padStart(2, '0');
-      const d = String(target.getDate()).padStart(2, '0');
-      const hh = String(target.getHours()).padStart(2, '0');
-      const mm = String(target.getMinutes()).padStart(2, '0');
-
-      issues.unshift({
-        id: Date.now(),
-        title: `💤 Nhắc lại (+${mins}p): ${payload.title.replace(/^[⏰🏁⚡💌🚨]+\s*/, '')}`,
-        content: payload.subText || 'Nhắc lại sau khi tạm hoãn',
-        priority: 'Gấp',
-        reminderDateTime: `${y}-${m}-${d}T${hh}:${mm}`,
-        done: false,
-        createdAt: now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' + now.toLocaleDateString('vi-VN')
-      });
-      safeStorageSet('ainhuy_issues_v1', JSON.stringify(issues));
-      renderIssues();
-      updateDashboard();
-      showToast(`Đã hẹn nhắc lại sau ${mins} phút (${hh}:${mm})!`);
-    }
-
-    function enableSoundTest() {
-      unlockAudioContext();
-      triggerAlarm('🔊 CHUÔNG BÁO THỬ NGHIỆM!', 'Đang kiểm tra âm thanh chuông và rung trên thiết bị');
-    }
-
-    function refreshNotiButtonState() {
-      const btn = document.getElementById('btnNotiStatus');
-      if (!btn) return;
-      btn.classList.remove('noti-granted', 'noti-denied');
-
-      if (!("Notification" in window)) {
-        btn.innerText = '🔕 Không hỗ trợ';
-        return;
-      }
-      if (Notification.permission === 'granted') {
-        btn.innerText = '🔔 Đã Bật Báo';
-        btn.classList.add('noti-granted');
-      } else if (Notification.permission === 'denied') {
-        btn.innerText = '🔕 Bị Chặn Báo';
-        btn.classList.add('noti-denied');
-      } else {
-        btn.innerText = '🔔 Bật Báo';
-      }
-    }
-
-    function toggleNotificationSetting() {
-      if (!("Notification" in window)) {
-        showToast('Trình duyệt này không hỗ trợ thông báo đẩy.');
-        return;
-      }
-      if (Notification.permission === 'granted') {
-        refreshNotiButtonState();
-        showToast('Thông báo đẩy đã được BẬT sẵn! 🔔');
-        return;
-      }
-      if (Notification.permission === 'denied') {
-        refreshNotiButtonState();
-        showToast('Thông báo đang bị chặn trong cài đặt trình duyệt.');
-        return;
-      }
-      Notification.requestPermission().then((perm) => {
-        refreshNotiButtonState();
-        if (perm === 'granted') {
-          showToast('Đã bật thông báo đẩy thành công! 🔔');
-          sendSystemNotification('🔔 Đã kích hoạt báo nhắc Ái Nhuy', 'Sẽ gửi thông báo khi tới giờ ca trực hoặc việc hẹn.');
-        } else {
-          showToast('Bạn chưa cấp quyền thông báo.');
-        }
-      }).catch(() => refreshNotiButtonState());
-    }
-
-    function sendSystemNotification(title, body) {
-      if ("Notification" in window && Notification.permission === "granted") {
-        try {
-          new Notification(title, {
-            body: body,
-            icon: 'n1.1.jpg',
-            requireInteraction: true
-          });
-        } catch (_) {}
-      }
-    }
-
-    async function requestWakeLock() {
-      try {
-        if ('wakeLock' in navigator && document.visibilityState === 'visible') {
-          wakeLock = await navigator.wakeLock.request('screen');
-        }
-      } catch (_) {}
+    function togglePuzzlePreview() {
+      const box = document.getElementById('puzzlePreviewBox');
+      if (!box) return;
+      box.style.display = (box.style.display === 'block') ? 'none' : 'block';
     }
 
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        requestWakeLock();
-        updateGreetingHeader();
-        initWeatherDetection();
-        evaluateAlarms(true);
-      } else {
+      if (document.hidden) {
         lockAppScreen();
+      } else {
+        requestWakeLock();
+        updateNotificationButtonUI();
       }
     });
 
@@ -5745,49 +5582,33 @@
       lockAppScreen();
     });
 
-    window.addEventListener('blur', () => {
-      if (document.getElementById('lockScreen').style.display !== 'flex') {
-        lockAppScreen();
-      }
+    window.addEventListener('beforeunload', () => {
+      clearAppTracesOnExit();
     });
 
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.innerText = msg;
-      t.style.display = 'block';
-      clearTimeout(window.toastTimeout);
-      window.toastTimeout = setTimeout(() => { t.style.display = 'none'; }, 2800);
-    }
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme(currentTheme);
+      updateNotificationButtonUI();
+      updateGreetingHeader();
+      initWeatherDetection();
+      startWeatherAutoRefresh();
+      loadMemoryPhotos();
+      setupMemoryHandGestures();
+      loadShiftTimeConfigUI();
+      initMonthWeeksDropdown();
+      renderWeekGrid();
+      filterJournals();
+      renderIssues();
+      updateDashboard();
+      initPuzzleGame();
+      renderSharedWishList();
+      checkHashMessageOnLoad();
+      requestWakeLock();
 
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
-
-    applyTheme(currentTheme);
-    updateGreetingHeader();
-    initWeatherDetection();
-    startWeatherAutoRefresh();
-    loadMemoryPhotos();
-    setupMemoryHandGestures();
-    loadShiftTimeConfigUI();
-    initMonthWeeksDropdown();
-    renderWeekGrid();
-    renderJournalList(journals);
-    renderIssues();
-    initPuzzleTiles(true);
-    renderSharedWishList();
-    checkHashMessageOnLoad();
-    updateDashboard();
-    refreshNotiButtonState();
-    requestWakeLock();
-
-    setInterval(() => {
-      if (!document.hidden) {
-        updateGreetingHeader();
-        evaluateAlarms(false);
-      }
-    }, 30000);
+      setInterval(() => evaluateAlarms(false), 1000);
+      setInterval(() => updateGreetingHeader(), 60000);
+      setInterval(() => updateMonthSummaryAndOffCountdown(), 60000);
+    });
   </script>
 </body>
 </html>

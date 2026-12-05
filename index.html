@@ -656,13 +656,26 @@
     .memory-frame:nth-child(2) { transform: translateY(-3px) rotate(1.4deg); z-index: 1; }
     .memory-frame:nth-child(3) { transform: rotate(2.8deg); }
     .memory-frame:active { transform: translateY(-2px) rotate(0); box-shadow: 0 8px 18px rgba(92,38,62,.2); }
+    .memory-photo-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      border-radius: 4px;
+      background: linear-gradient(145deg, #fff0f5, #f4eaff);
+      touch-action: none;
+    }
     .memory-photo {
       display: block;
       width: 100%;
-      aspect-ratio: 4 / 5;
+      height: 100%;
       object-fit: cover;
-      border-radius: 4px;
-      background: linear-gradient(145deg, #fff0f5, #f4eaff);
+      transform-origin: center center;
+      will-change: transform;
+      cursor: grab;
+    }
+    .memory-photo.dragging {
+      cursor: grabbing;
     }
     .memory-frame-caption {
       display: block;
@@ -681,12 +694,12 @@
       display: block;
       width: 100%;
       margin-top: 5px;
-      padding: 5px 2px;
+      padding: 6px 2px;
       border: 1px solid #f0c3d4;
       border-radius: 7px;
       background: #fff5f8;
       color: #a33e68;
-      font-size: clamp(.59rem, 2.4vw, .7rem);
+      font-size: clamp(.6rem, 2.4vw, .72rem);
       font-weight: 800;
       line-height: 1.2;
       cursor: pointer;
@@ -696,25 +709,11 @@
     @media (min-width: 600px) {
       .memory-gallery { max-width: 540px; margin-left: auto; margin-right: auto; gap: 18px; padding-top: 14px; }
       .memory-frame { padding: 9px 9px 12px; }
-      .memory-photo { aspect-ratio: 5 / 4; }
+      .memory-photo-viewport { aspect-ratio: 5 / 4; }
     }
     @media (prefers-reduced-motion: reduce) {
       .memory-frame { transition: none; }
     }
-
-    .memory-adjust-btn { width:100%; margin-top:5px; padding:7px 8px; border-radius:10px; border:1px solid #e8bfd0; background:#fffafd; color:#92516b; font-size:.72rem; font-weight:700; }
-    .memory-photo { transition:object-position .15s ease; }
-    .memory-adjust-modal { display:none; position:fixed; inset:0; z-index:100020; background:rgba(35,18,28,.68); align-items:center; justify-content:center; padding:16px; }
-    .memory-adjust-modal.open { display:flex; }
-    .memory-adjust-panel { width:min(100%,420px); max-height:92vh; overflow:auto; background:#fff9fc; border:1px solid #f0c8d8; border-radius:20px; padding:16px; box-shadow:0 18px 55px #35152855; }
-    .memory-adjust-heading { font-weight:800; color:#9e4568; text-align:center; margin-bottom:12px; }
-    .memory-adjust-preview { width:min(65vw,230px); aspect-ratio:4/5; overflow:hidden; margin:0 auto 14px; border:8px solid white; border-radius:8px; box-shadow:0 4px 16px #63384a30; background:#f5eaf0; }
-    .memory-adjust-preview img { width:100%; height:100%; object-fit:cover; display:block; }
-    .memory-adjust-panel label { display:block; color:#70465a; font-size:.82rem; font-weight:700; margin:12px 0; }
-    .memory-adjust-panel input[type=range] { display:block; width:100%; margin-top:8px; accent-color:#d64f83; }
-    .memory-adjust-actions { display:flex; gap:7px; margin-top:14px; }
-    .memory-adjust-actions button { flex:1; border:1px solid #e8bfd0; border-radius:10px; padding:9px 5px; background:#fff; color:#87445f; font-weight:700; font-size:.76rem; }
-    .memory-adjust-actions .memory-adjust-save { background:linear-gradient(135deg,#ef8eaf,#c74776); color:white; border:0; }
     .mood-strip {
       display: flex;
       align-items: center;
@@ -1965,42 +1964,30 @@
 
     <section class="memory-gallery" aria-label="Ba khung ảnh kỷ niệm">
       <div class="memory-frame">
-        <img class="memory-photo" id="memoryPhoto1" alt="Ảnh kỷ niệm thứ nhất">
+        <div class="memory-photo-viewport" id="memoryViewport1">
+          <img class="memory-photo" id="memoryPhoto1" alt="Ảnh kỷ niệm thứ nhất">
+        </div>
         <span class="memory-frame-caption">Khoảnh khắc đẹp</span>
         <button type="button" class="memory-add-btn" onclick="document.getElementById('memoryInput1').click()">＋ Thêm ảnh</button>
-        <button type="button" class="memory-adjust-btn" onclick="openMemoryAdjust(1)">↔ Căn ảnh</button>
         <input class="memory-file-input" type="file" id="memoryInput1" accept="image/*" onchange="handleMemoryPhoto(event,1)">
       </div>
       <div class="memory-frame">
-        <img class="memory-photo" id="memoryPhoto2" alt="Ảnh kỷ niệm thứ hai">
+        <div class="memory-photo-viewport" id="memoryViewport2">
+          <img class="memory-photo" id="memoryPhoto2" alt="Ảnh kỷ niệm thứ hai">
+        </div>
         <span class="memory-frame-caption">Yêu thương</span>
         <button type="button" class="memory-add-btn" onclick="document.getElementById('memoryInput2').click()">＋ Thêm ảnh</button>
-        <button type="button" class="memory-adjust-btn" onclick="openMemoryAdjust(2)">↔ Căn ảnh</button>
         <input class="memory-file-input" type="file" id="memoryInput2" accept="image/*" onchange="handleMemoryPhoto(event,2)">
       </div>
       <div class="memory-frame">
-        <img class="memory-photo" id="memoryPhoto3" alt="Ảnh kỷ niệm thứ ba">
+        <div class="memory-photo-viewport" id="memoryViewport3">
+          <img class="memory-photo" id="memoryPhoto3" alt="Ảnh kỷ niệm thứ ba">
+        </div>
         <span class="memory-frame-caption">Lưu giữ nhé</span>
         <button type="button" class="memory-add-btn" onclick="document.getElementById('memoryInput3').click()">＋ Thêm ảnh</button>
-        <button type="button" class="memory-adjust-btn" onclick="openMemoryAdjust(3)">↔ Căn ảnh</button>
         <input class="memory-file-input" type="file" id="memoryInput3" accept="image/*" onchange="handleMemoryPhoto(event,3)">
       </div>
     </section>
-
-    <div id="memoryAdjustModal" class="memory-adjust-modal" aria-hidden="true">
-      <div class="memory-adjust-panel">
-        <div class="memory-adjust-heading">🖼️ Căn chỉnh ảnh trong khung</div>
-        <div class="memory-adjust-preview"><img id="memoryAdjustPreview" alt="Xem trước ảnh đang căn chỉnh"></div>
-        <label>Phóng to / thu nhỏ <input id="memoryZoom" type="range" min="100" max="220" value="100" step="1" oninput="updateMemoryAdjustPreview()"></label>
-        <label>Dịch ngang <input id="memoryPosX" type="range" min="0" max="100" value="50" oninput="updateMemoryAdjustPreview()"></label>
-        <label>Dịch dọc <input id="memoryPosY" type="range" min="0" max="100" value="50" oninput="updateMemoryAdjustPreview()"></label>
-        <div class="memory-adjust-actions">
-          <button type="button" onclick="resetMemoryAdjust()">↺ Đặt lại</button>
-          <button type="button" onclick="closeMemoryAdjust()">Hủy</button>
-          <button type="button" class="memory-adjust-save" onclick="saveMemoryAdjust()">✓ Lưu căn ảnh</button>
-        </div>
-      </div>
-    </div>
 
     <div class="mood-strip">
       <div class="mood-pills" id="moodPills">
@@ -4792,19 +4779,179 @@
     }
 
 
-    // Ảnh khung kỷ niệm: nén ảnh trước khi lưu để nhẹ và dùng được offline.
+    // Ảnh khung kỷ niệm: nén ảnh trước khi lưu & hỗ trợ phóng to thu nhỏ, kéo dịch bằng tay.
     const MEMORY_PHOTO_KEYS = ['ainhuy_memory_photo_1', 'ainhuy_memory_photo_2', 'ainhuy_memory_photo_3'];
+    const memoryTransformState = {
+      1: { scale: 1, x: 0, y: 0 },
+      2: { scale: 1, x: 0, y: 0 },
+      3: { scale: 1, x: 0, y: 0 }
+    };
+
+    function memoryTransformKey(slot) {
+      return `ainhuy_memory_photo_transform_${slot}`;
+    }
+
+    function loadMemoryTransforms() {
+      [1, 2, 3].forEach(slot => {
+        const saved = safeJsonParse(safeStorageGet(memoryTransformKey(slot), 'null'), null);
+        if (saved && typeof saved === 'object') {
+          memoryTransformState[slot] = {
+            scale: Math.min(3.5, Math.max(0.6, Number(saved.scale) || 1)),
+            x: Number(saved.x) || 0,
+            y: Number(saved.y) || 0
+          };
+        }
+      });
+    }
+
+    function saveMemoryTransform(slot) {
+      safeStorageSet(memoryTransformKey(slot), JSON.stringify(memoryTransformState[slot]));
+    }
+
+    function applyMemoryPhotoTransform(slot) {
+      const img = document.getElementById(`memoryPhoto${slot}`);
+      if (!img) return;
+      const st = memoryTransformState[slot] || { scale: 1, x: 0, y: 0 };
+      img.style.transform = `translate3d(${st.x.toFixed(1)}px, ${st.y.toFixed(1)}px, 0) scale(${st.scale.toFixed(3)})`;
+    }
+
+    function setupMemoryHandGestures() {
+      [1, 2, 3].forEach(slot => {
+        const viewport = document.getElementById(`memoryViewport${slot}`);
+        const img = document.getElementById(`memoryPhoto${slot}`);
+        if (!viewport || !img) return;
+
+        let isDragging = false;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let baseX = 0;
+        let baseY = 0;
+        let pinchStartDist = 0;
+        let pinchStartScale = 1;
+
+        function getTouchDist(t1, t2) {
+          const dx = t1.clientX - t2.clientX;
+          const dy = t1.clientY - t2.clientY;
+          return Math.hypot(dx, dy);
+        }
+
+        function clampPan(slotNum, xVal, yVal, scaleVal) {
+          const rect = viewport.getBoundingClientRect();
+          const maxPanX = Math.max(40, (rect.width * Math.max(1, scaleVal)) * 0.45);
+          const maxPanY = Math.max(40, (rect.height * Math.max(1, scaleVal)) * 0.45);
+          return {
+            x: Math.min(maxPanX, Math.max(-maxPanX, xVal)),
+            y: Math.min(maxPanY, Math.max(-maxPanY, yVal))
+          };
+        }
+
+        viewport.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 2) {
+            isDragging = false;
+            img.classList.remove('dragging');
+            pinchStartDist = getTouchDist(e.touches[0], e.touches[1]);
+            pinchStartScale = memoryTransformState[slot].scale || 1;
+          } else if (e.touches.length === 1) {
+            isDragging = true;
+            img.classList.add('dragging');
+            dragStartX = e.touches[0].clientX;
+            dragStartY = e.touches[0].clientY;
+            baseX = memoryTransformState[slot].x || 0;
+            baseY = memoryTransformState[slot].y || 0;
+          }
+        }, { passive: true });
+
+        viewport.addEventListener('touchmove', (e) => {
+          if (e.touches.length === 2 && pinchStartDist > 0) {
+            e.preventDefault();
+            const curDist = getTouchDist(e.touches[0], e.touches[1]);
+            const nextScale = Math.min(3.5, Math.max(0.6, pinchStartScale * (curDist / pinchStartDist)));
+            memoryTransformState[slot].scale = nextScale;
+            const clamped = clampPan(slot, memoryTransformState[slot].x, memoryTransformState[slot].y, nextScale);
+            memoryTransformState[slot].x = clamped.x;
+            memoryTransformState[slot].y = clamped.y;
+            applyMemoryPhotoTransform(slot);
+          } else if (e.touches.length === 1 && isDragging) {
+            e.preventDefault();
+            const dx = e.touches[0].clientX - dragStartX;
+            const dy = e.touches[0].clientY - dragStartY;
+            const clamped = clampPan(slot, baseX + dx, baseY + dy, memoryTransformState[slot].scale);
+            memoryTransformState[slot].x = clamped.x;
+            memoryTransformState[slot].y = clamped.y;
+            applyMemoryPhotoTransform(slot);
+          }
+        }, { passive: false });
+
+        viewport.addEventListener('touchend', (e) => {
+          if (e.touches.length < 2) {
+            pinchStartDist = 0;
+          }
+          if (e.touches.length === 0) {
+            isDragging = false;
+            img.classList.remove('dragging');
+            saveMemoryTransform(slot);
+          }
+        }, { passive: true });
+
+        viewport.addEventListener('mousedown', (e) => {
+          if (e.button !== 0) return;
+          isDragging = true;
+          img.classList.add('dragging');
+          dragStartX = e.clientX;
+          dragStartY = e.clientY;
+          baseX = memoryTransformState[slot].x || 0;
+          baseY = memoryTransformState[slot].y || 0;
+
+          const onMouseMove = (moveEv) => {
+            if (!isDragging) return;
+            const dx = moveEv.clientX - dragStartX;
+            const dy = moveEv.clientY - dragStartY;
+            const clamped = clampPan(slot, baseX + dx, baseY + dy, memoryTransformState[slot].scale);
+            memoryTransformState[slot].x = clamped.x;
+            memoryTransformState[slot].y = clamped.y;
+            applyMemoryPhotoTransform(slot);
+          };
+
+          const onMouseUp = () => {
+            if (!isDragging) return;
+            isDragging = false;
+            img.classList.remove('dragging');
+            saveMemoryTransform(slot);
+            window.removeEventListener('mousemove', onMouseMove);
+            window.removeEventListener('mouseup', onMouseUp);
+          };
+
+          window.addEventListener('mousemove', onMouseMove);
+          window.addEventListener('mouseup', onMouseUp);
+        });
+
+        viewport.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const delta = e.deltaY < 0 ? 0.12 : -0.12;
+          const nextScale = Math.min(3.5, Math.max(0.6, (memoryTransformState[slot].scale || 1) + delta));
+          memoryTransformState[slot].scale = nextScale;
+          const clamped = clampPan(slot, memoryTransformState[slot].x, memoryTransformState[slot].y, nextScale);
+          memoryTransformState[slot].x = clamped.x;
+          memoryTransformState[slot].y = clamped.y;
+          applyMemoryPhotoTransform(slot);
+          saveMemoryTransform(slot);
+        }, { passive: false });
+      });
+    }
+
     function loadMemoryPhotos() {
+      loadMemoryTransforms();
       MEMORY_PHOTO_KEYS.forEach((key, index) => {
+        const slot = index + 1;
         const data = safeStorageGet(key, '');
-        const img = document.getElementById(`memoryPhoto${index + 1}`);
+        const img = document.getElementById(`memoryPhoto${slot}`);
         if (img && data && data.startsWith('data:image/')) {
           img.src = data;
           img.dataset.hasPhoto = '1';
-          applyMemoryAdjust(index + 1);
         } else if (img) {
-          img.src = createMemoryPlaceholder(index + 1);
+          img.src = createMemoryPlaceholder(slot);
         }
+        applyMemoryPhotoTransform(slot);
       });
     }
 
@@ -4852,56 +4999,21 @@
         const dataUrl = await compressMemoryImage(file);
         const key = MEMORY_PHOTO_KEYS[slot - 1];
         safeStorageSet(key, dataUrl);
+        memoryTransformState[slot] = { scale: 1, x: 0, y: 0 };
+        saveMemoryTransform(slot);
         const img = document.getElementById(`memoryPhoto${slot}`);
         if (img) {
           img.src = dataUrl;
           img.dataset.hasPhoto = '1';
-          applyMemoryAdjust(slot);
+          applyMemoryPhotoTransform(slot);
         }
-        showToast(`Đã cập nhật ảnh khung ${slot}.`);
+        showToast(`Đã thêm ảnh khung ${slot} — kéo hoặc chụm 2 ngón để chỉnh!`);
       } catch (error) {
         console.error('Memory photo error:', error);
         showToast('Ảnh chưa lưu được. Hãy thử ảnh có dung lượng nhỏ hơn.');
       } finally {
         event.target.value = '';
       }
-    }
-
-    let activeMemoryAdjustSlot = 0;
-    function memoryAdjustKey(slot) { return `ainhuy_memory_photo_adjust_${slot}`; }
-    function getMemoryAdjust(slot) { return safeJsonParse(safeStorageGet(memoryAdjustKey(slot), '{"zoom":100,"x":50,"y":50}'), {zoom:100,x:50,y:50}); }
-    function applyMemoryAdjust(slot) {
-      const img = document.getElementById(`memoryPhoto${slot}`);
-      if (!img) return;
-      const a = getMemoryAdjust(slot);
-      img.style.objectPosition = `${a.x}% ${a.y}%`;
-      img.style.transform = `scale(${Math.max(1, Number(a.zoom || 100) / 100)})`;
-      img.style.transformOrigin = `${a.x}% ${a.y}%`;
-    }
-    function openMemoryAdjust(slot) {
-      const img = document.getElementById(`memoryPhoto${slot}`);
-      if (!img || !img.dataset.hasPhoto) { showToast('Bạn hãy thêm ảnh vào khung trước nhé.'); return; }
-      activeMemoryAdjustSlot = slot;
-      const a = getMemoryAdjust(slot);
-      document.getElementById('memoryAdjustPreview').src = img.src;
-      document.getElementById('memoryZoom').value = a.zoom || 100;
-      document.getElementById('memoryPosX').value = a.x ?? 50;
-      document.getElementById('memoryPosY').value = a.y ?? 50;
-      updateMemoryAdjustPreview();
-      const modal = document.getElementById('memoryAdjustModal');
-      modal.classList.add('open'); modal.setAttribute('aria-hidden','false');
-    }
-    function updateMemoryAdjustPreview() {
-      const z=Number(document.getElementById('memoryZoom').value), x=Number(document.getElementById('memoryPosX').value), y=Number(document.getElementById('memoryPosY').value);
-      const preview=document.getElementById('memoryAdjustPreview');
-      if(preview){preview.style.objectPosition=`${x}% ${y}%`;preview.style.transform=`scale(${z/100})`;preview.style.transformOrigin=`${x}% ${y}%`;}
-    }
-    function resetMemoryAdjust() { document.getElementById('memoryZoom').value=100; document.getElementById('memoryPosX').value=50; document.getElementById('memoryPosY').value=50; updateMemoryAdjustPreview(); }
-    function closeMemoryAdjust() { const modal=document.getElementById('memoryAdjustModal'); if(modal){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');} }
-    function saveMemoryAdjust() {
-      if(!activeMemoryAdjustSlot)return;
-      const value={zoom:Number(document.getElementById('memoryZoom').value),x:Number(document.getElementById('memoryPosX').value),y:Number(document.getElementById('memoryPosY').value)};
-      safeStorageSet(memoryAdjustKey(activeMemoryAdjustSlot),JSON.stringify(value)); applyMemoryAdjust(activeMemoryAdjustSlot); closeMemoryAdjust(); showToast('Đã lưu cách căn ảnh cho khung này.');
     }
 
     function setIssueFormMode(isEditing) {
@@ -5044,33 +5156,89 @@
       }
     }
 
+    let puzzleGridConfig = safeStorageGet('ainhuy_puzzle_grid_v1', '4x3');
     let puzzleCols = 4;
     let puzzleRows = 3;
-    let puzzleTotal = puzzleCols * puzzleRows;
-    let puzzleModeKey = '4x3';
+    let puzzleTotalTiles = 12;
 
-    let puzzleImageSrc = "n1.1.jpg";
-    let puzzleBoard = Array.from({ length: puzzleTotal }, (_, i) => i);
+    function parsePuzzleGridSize(val) {
+      if (val === '3x3') return { cols: 3, rows: 3, total: 9, key: '3x3' };
+      if (val === '4x4') return { cols: 4, rows: 4, total: 16, key: '4x4' };
+      return { cols: 4, rows: 3, total: 12, key: '4x3' };
+    }
+
+    let puzzleImageSrc = safeStorageGet('ainhuy_puzzle_img_v1', '') || 'n1.1.jpg';
+    let puzzleTiles = [];
     let puzzleSelectedIndex = null;
     let puzzleMoves = 0;
     let puzzleSeconds = 0;
     let puzzleTimerInterval = null;
-    let puzzleStarted = false;
-    let puzzleBestMap = safeJsonParse(safeStorageGet('ainhuy_puzzle_best_v1', '{}'), {});
+    let puzzleGameStarted = false;
+    let puzzleGameWon = false;
 
-    function formatElapsedMMSS(sec) {
+    function applyPuzzleGridStyle() {
+      const cfg = parsePuzzleGridSize(puzzleGridConfig);
+      puzzleCols = cfg.cols;
+      puzzleRows = cfg.rows;
+      puzzleTotalTiles = cfg.total;
+      puzzleGridConfig = cfg.key;
+
+      const gridEl = document.getElementById('puzzleGrid12');
+      const headingEl = document.getElementById('puzzleHeading');
+      const selEl = document.getElementById('puzzleSizeSelect');
+      if (selEl) selEl.value = puzzleGridConfig;
+      if (headingEl) {
+        headingEl.innerText = `🧩 Ghép Hình ${puzzleCols}×${puzzleRows} (${puzzleTotalTiles} Khung - Chạm 2 ô để đổi chỗ)`;
+      }
+      if (gridEl) {
+        gridEl.style.gridTemplateColumns = `repeat(${puzzleCols}, 1fr)`;
+        gridEl.style.gridTemplateRows = `repeat(${puzzleRows}, 1fr)`;
+      }
+    }
+
+    function changePuzzleGridSize(val) {
+      puzzleGridConfig = val;
+      safeStorageSet('ainhuy_puzzle_grid_v1', puzzleGridConfig);
+      applyPuzzleGridStyle();
+      shufflePuzzleTiles();
+    }
+
+    function getBestPuzzleScore() {
+      const raw = safeStorageGet(`ainhuy_puzzle_best_${puzzleGridConfig}`, '');
+      return safeJsonParse(raw, null);
+    }
+
+    function saveBestPuzzleScore(moves, seconds) {
+      const prev = getBestPuzzleScore();
+      if (!prev || moves < prev.moves || (moves === prev.moves && seconds < prev.seconds)) {
+        safeStorageSet(`ainhuy_puzzle_best_${puzzleGridConfig}`, JSON.stringify({ moves, seconds }));
+        return true;
+      }
+      return false;
+    }
+
+    function formatPuzzleTime(sec) {
       const m = String(Math.floor(sec / 60)).padStart(2, '0');
       const s = String(sec % 60).padStart(2, '0');
       return `${m}:${s}`;
     }
 
-    function startPuzzleTimer() {
-      if (puzzleTimerInterval) return;
+    function updatePuzzleBestLabel() {
+      const bestEl = document.getElementById('puzzleBestText');
+      if (!bestEl) return;
+      const best = getBestPuzzleScore();
+      bestEl.innerText = best ? `🏆 Kỷ lục: ${best.moves} bước (${formatPuzzleTime(best.seconds)})` : '🏆 Kỷ lục: --';
+    }
+
+    function startPuzzleTimerIfNeeded() {
+      if (puzzleTimerInterval || puzzleGameWon) return;
+      puzzleGameStarted = true;
       puzzleTimerInterval = setInterval(() => {
-        if (document.hidden) return;
-        puzzleSeconds++;
-        const tEl = document.getElementById('puzzleTimerText');
-        if (tEl) tEl.textContent = `⏱ ${formatElapsedMMSS(puzzleSeconds)}`;
+        if (!document.hidden && !puzzleGameWon) {
+          puzzleSeconds++;
+          const tEl = document.getElementById('puzzleTimerText');
+          if (tEl) tEl.innerText = `⏱ ${formatPuzzleTime(puzzleSeconds)}`;
+        }
       }, 1000);
     }
 
@@ -5081,44 +5249,40 @@
       }
     }
 
-    function updatePuzzleBestLabel() {
-      const bestEl = document.getElementById('puzzleBestText');
-      if (!bestEl) return;
-      const rec = puzzleBestMap[puzzleModeKey];
-      if (rec && typeof rec.moves === 'number') {
-        bestEl.textContent = `🏆 Kỷ lục: ${rec.moves} bước`;
-      } else {
-        bestEl.textContent = `🏆 Kỷ lục: --`;
+    function initPuzzleTiles(shuffled = true) {
+      applyPuzzleGridStyle();
+      puzzleTiles = Array.from({ length: puzzleTotalTiles }, (_, idx) => idx);
+      if (shuffled) {
+        do {
+          for (let i = puzzleTiles.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [puzzleTiles[i], puzzleTiles[j]] = [puzzleTiles[j], puzzleTiles[i]];
+          }
+        } while (puzzleTiles.every((val, idx) => val === idx));
       }
+      puzzleSelectedIndex = null;
+      puzzleMoves = 0;
+      puzzleSeconds = 0;
+      puzzleGameStarted = false;
+      puzzleGameWon = false;
+      stopPuzzleTimer();
+      const tEl = document.getElementById('puzzleTimerText');
+      if (tEl) tEl.innerText = '⏱ 00:00';
+      updatePuzzleBestLabel();
+      renderPuzzleBoard();
     }
 
-    function changePuzzleGridSize(mode) {
-      const map = {
-        '3x3': { c: 3, r: 3, aspect: '1 / 1' },
-        '4x3': { c: 4, r: 3, aspect: '4 / 3' },
-        '4x4': { c: 4, r: 4, aspect: '1 / 1' }
-      };
-      const cfg = map[mode] || map['4x3'];
-      puzzleModeKey = mode in map ? mode : '4x3';
-      puzzleCols = cfg.c;
-      puzzleRows = cfg.r;
-      puzzleTotal = puzzleCols * puzzleRows;
+    function shufflePuzzleTiles() {
+      initPuzzleTiles(true);
+      showToast(`Đã xáo trộn ${puzzleTotalTiles} ô ghép hình!`);
+    }
 
-      const sizeSel = document.getElementById('puzzleSizeSelect');
-      if (sizeSel && sizeSel.value !== puzzleModeKey) sizeSel.value = puzzleModeKey;
-
-      const grid = document.getElementById('puzzleGrid12');
-      if (grid) {
-        grid.style.aspectRatio = cfg.aspect;
-        grid.style.gridTemplateColumns = `repeat(${puzzleCols}, 1fr)`;
-        grid.style.gridTemplateRows = `repeat(${puzzleRows}, 1fr)`;
-      }
-
-      const heading = document.getElementById('puzzleHeading');
-      if (heading) heading.innerText = `🧩 Ghép Hình ${puzzleTotal} Khung (Chạm 2 ô để đổi chỗ)`;
-
-      updatePuzzleBestLabel();
-      shufflePuzzleTiles();
+    function togglePuzzlePreview() {
+      const box = document.getElementById('puzzlePreviewBox');
+      const img = document.getElementById('puzzlePreviewImg');
+      if (!box || !img) return;
+      img.src = puzzleImageSrc;
+      box.style.display = (box.style.display === 'block') ? 'none' : 'block';
     }
 
     function triggerPuzzleImageUpload() {
@@ -5126,62 +5290,47 @@
       if (inp) inp.click();
     }
 
-    function handlePuzzleImageUpload(e) {
-      const file = e.target.files && e.target.files[0];
+    function handlePuzzleImageUpload(event) {
+      const file = event.target.files && event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function () {
-        puzzleImageSrc = String(reader.result || 'n1.1.jpg');
-        const previewImg = document.getElementById('puzzlePreviewImg');
-        if (previewImg) previewImg.src = puzzleImageSrc;
-        shufflePuzzleTiles();
+      reader.onload = function (e) {
+        const dataUrl = e.target.result;
+        if (typeof dataUrl === 'string' && dataUrl.startsWith('data:image/')) {
+          puzzleImageSrc = dataUrl;
+          safeStorageSet('ainhuy_puzzle_img_v1', dataUrl);
+          const previewImg = document.getElementById('puzzlePreviewImg');
+          if (previewImg) previewImg.src = dataUrl;
+          initPuzzleTiles(true);
+          showToast('Đã nạp ảnh mới vào khung ghép hình! 💕');
+        }
       };
       reader.readAsDataURL(file);
-      e.target.value = '';
-    }
-
-    function shufflePuzzleTiles() {
-      stopPuzzleTimer();
-      puzzleSeconds = 0;
-      puzzleStarted = false;
-      const tEl = document.getElementById('puzzleTimerText');
-      if (tEl) tEl.textContent = `⏱ 00:00`;
-
-      const arr = Array.from({ length: puzzleTotal }, (_, i) => i);
-      for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-      }
-      if (arr.every((val, idx) => val === idx)) {
-        [arr[0], arr[1]] = [arr[1], arr[0]];
-      }
-      puzzleBoard = arr;
-      puzzleSelectedIndex = null;
-      puzzleMoves = 0;
-      renderPuzzleBoard();
-    }
-
-    function togglePuzzlePreview() {
-      const box = document.getElementById('puzzlePreviewBox');
-      if (!box) return;
-      box.style.display = (box.style.display === 'block') ? 'none' : 'block';
+      event.target.value = '';
     }
 
     function renderPuzzleBoard() {
       const grid = document.getElementById('puzzleGrid12');
       if (!grid) return;
+      if (!puzzleTiles.length) {
+        initPuzzleTiles(true);
+        return;
+      }
 
-      let correctCount = 0;
-      puzzleBoard.forEach((pieceId, slotIdx) => {
-        if (pieceId === slotIdx) correctCount++;
-      });
+      const previewImg = document.getElementById('puzzlePreviewImg');
+      if (previewImg && previewImg.getAttribute('src') !== puzzleImageSrc) {
+        previewImg.src = puzzleImageSrc;
+      }
 
       grid.innerHTML = '';
-      puzzleBoard.forEach((pieceId, slotIdx) => {
-        const row = Math.floor(pieceId / puzzleCols);
-        const col = pieceId % puzzleCols;
-        const isCorrect = (pieceId === slotIdx);
+      let correctCount = 0;
 
+      puzzleTiles.forEach((pieceId, slotIdx) => {
+        const isCorrect = (pieceId === slotIdx);
+        if (isCorrect) correctCount++;
+
+        const col = pieceId % puzzleCols;
+        const row = Math.floor(pieceId / puzzleCols);
         const posX = puzzleCols > 1 ? (col / (puzzleCols - 1)) * 100 : 0;
         const posY = puzzleRows > 1 ? (row / (puzzleRows - 1)) * 100 : 0;
 
@@ -5196,26 +5345,26 @@
 
       const progEl = document.getElementById('puzzleProgressText');
       const moveEl = document.getElementById('puzzleMovesText');
-      if (progEl) progEl.textContent = `Đúng: ${correctCount}/${puzzleTotal} ô`;
-      if (moveEl) moveEl.textContent = `Bước: ${puzzleMoves}`;
+      if (progEl) progEl.innerText = `Đúng: ${correctCount}/${puzzleTotalTiles} ô`;
+      if (moveEl) moveEl.innerText = `Bước: ${puzzleMoves}`;
 
-      if (correctCount === puzzleTotal && puzzleMoves > 0) {
+      if (correctCount === puzzleTotalTiles && !puzzleGameWon && puzzleMoves > 0) {
+        puzzleGameWon = true;
         stopPuzzleTimer();
-        const prevBest = puzzleBestMap[puzzleModeKey];
-        if (!prevBest || puzzleMoves < prevBest.moves) {
-          puzzleBestMap[puzzleModeKey] = { moves: puzzleMoves, sec: puzzleSeconds };
-          safeStorageSet('ainhuy_puzzle_best_v1', JSON.stringify(puzzleBestMap));
-          updatePuzzleBestLabel();
-        }
-        showToast(`🎉 Xuất sắc! Ghép xong ${puzzleTotal} ô sau ${puzzleMoves} bước (${formatElapsedMMSS(puzzleSeconds)})!`);
+        const isNewBest = saveBestPuzzleScore(puzzleMoves, puzzleSeconds);
+        updatePuzzleBestLabel();
+        showToast(
+          isNewBest
+            ? `🎉 KỶ LỤC MỚI! Ghép xong ${puzzleTotalTiles} ô trong ${puzzleMoves} bước (${formatPuzzleTime(puzzleSeconds)})!`
+            : `🎉 Tuyệt vời! Ái Nhuy ghép xong ${puzzleTotalTiles} ô trong ${puzzleMoves} bước!`
+        );
       }
     }
 
     function onPuzzleTileClick(slotIdx) {
-      if (!puzzleStarted) {
-        puzzleStarted = true;
-        startPuzzleTimer();
-      }
+      if (puzzleGameWon) return;
+      startPuzzleTimerIfNeeded();
+
       if (puzzleSelectedIndex === null) {
         puzzleSelectedIndex = slotIdx;
         renderPuzzleBoard();
@@ -5226,22 +5375,351 @@
         renderPuzzleBoard();
         return;
       }
-      const temp = puzzleBoard[puzzleSelectedIndex];
-      puzzleBoard[puzzleSelectedIndex] = puzzleBoard[slotIdx];
-      puzzleBoard[slotIdx] = temp;
+
+      const temp = puzzleTiles[puzzleSelectedIndex];
+      puzzleTiles[puzzleSelectedIndex] = puzzleTiles[slotIdx];
+      puzzleTiles[slotIdx] = temp;
       puzzleSelectedIndex = null;
       puzzleMoves++;
       renderPuzzleBoard();
     }
 
     function updateDashboard() {
-      const jDone = journals.filter(x => x.done).length;
-      const iDone = issues.filter(x => x.done).length;
-      document.getElementById('statJournals').textContent = journals.length;
-      document.getElementById('statJournalsSub').textContent = `${jDone} xong`;
-      document.getElementById('statIssues').textContent = issues.length;
-      document.getElementById('statIssuesSub').textContent = `${issues.length - iDone} mở`;
+      const doneJ = journals.filter(j => j.done).length;
+      document.getElementById('statJournals').innerText = journals.length;
+      document.getElementById('statJournalsSub').innerText = `${doneJ} xong`;
+
+      const openI = issues.filter(i => !i.done).length;
+      document.getElementById('statIssues').innerText = issues.length;
+      document.getElementById('statIssuesSub').innerText = `${openI} mở`;
+
       updateMonthSummaryAndOffCountdown();
+    }
+
+    function parseHMToMinutes(hmStr) {
+      if (!hmStr || typeof hmStr !== 'string') return null;
+      const parts = hmStr.split(':');
+      if (parts.length < 2) return null;
+      const h = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10);
+      if (isNaN(h) || isNaN(m)) return null;
+      return h * 60 + m;
+    }
+
+    function evaluateAlarms(isManualCheck = false) {
+      if (isAlarmPlaying) return;
+
+      const now = new Date();
+      const curMins = now.getHours() * 60 + now.getMinutes();
+      const dateKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+      const dayOfWeek = now.getDay();
+      const dayKey = (dayOfWeek === 0) ? 8 : (dayOfWeek + 1);
+
+      let wIdx = currentWeekIndex;
+      const todayTime = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      monthWeeksList.forEach((w, idx) => {
+        const wStart = new Date(w.monday.getFullYear(), w.monday.getMonth(), w.monday.getDate()).getTime();
+        const wEnd = new Date(w.sunday.getFullYear(), w.sunday.getMonth(), w.sunday.getDate()).getTime();
+        if (todayTime >= wStart && todayTime <= wEnd) wIdx = idx;
+      });
+
+      const shiftsData = getShiftsForWeekIndex(wIdx);
+      const todayShift = shiftsData[dayKey] || 'off';
+
+      let rawIn = null, rawOut = null, shiftName = '';
+      if (todayShift === 'ca1') {
+        rawIn = shiftTimes.c1_in || '05:30';
+        rawOut = shiftTimes.c1_out || '14:00';
+        shiftName = 'Ca 1 (Sáng)';
+      } else if (todayShift === 'ca2') {
+        rawIn = shiftTimes.c2_in || '16:30';
+        rawOut = shiftTimes.c2_out || '22:00';
+        shiftName = 'Ca 2 (Chiều)';
+      } else if (todayShift === 'hch') {
+        rawIn = shiftTimes.hch_in || '08:00';
+        rawOut = shiftTimes.hch_out || '17:00';
+        shiftName = 'H.Chính';
+      }
+
+      if (todayShift !== 'off') {
+        const inMins = parseHMToMinutes(rawIn);
+        const outMins = parseHMToMinutes(rawOut);
+
+        if (inMins !== null && curMins >= inMins && curMins <= inMins + 5) {
+          const triggerKey = `shift-in-${dateKey}-${todayShift}-${rawIn}`;
+          if (!triggeredAlarmKeys.has(triggerKey)) {
+            markAlarmTriggered(triggerKey);
+            triggerAlarm(`⏰ ĐẾN GIỜ VÀO ${shiftName.toUpperCase()} (${rawIn})!`, `Đừng quên vào ca trực đúng giờ nhé Ái Nhuy 💕`);
+            return;
+          }
+        }
+
+        if (outMins !== null && curMins >= outMins && curMins <= outMins + 5) {
+          const triggerKey = `shift-out-${dateKey}-${todayShift}-${rawOut}`;
+          if (!triggeredAlarmKeys.has(triggerKey)) {
+            markAlarmTriggered(triggerKey);
+            triggerAlarm(`🏁 ĐẾN GIỜ TAN ${shiftName.toUpperCase()} (${rawOut})!`, `Xong ca rồi, nghỉ ngơi và giữ gìn sức khỏe nhé em!`);
+            return;
+          }
+        }
+      }
+
+      for (const item of issues) {
+        if (item.done || !item.reminderDateTime) continue;
+        const dt = new Date(item.reminderDateTime);
+        if (isNaN(dt.getTime())) continue;
+        if (dt.getFullYear() === now.getFullYear() && dt.getMonth() === now.getMonth() && dt.getDate() === now.getDate()) {
+          const targetMins = dt.getHours() * 60 + dt.getMinutes();
+          if (curMins >= targetMins && curMins <= targetMins + 5) {
+            const triggerKey = `issue-${item.id}-${dateKey}-${targetMins}`;
+            if (!triggeredAlarmKeys.has(triggerKey)) {
+              markAlarmTriggered(triggerKey);
+              triggerAlarm(`⚡ NHẮC VIỆC: ${item.title}`, item.content || `Đến giờ xử lý công việc (${item.priority})`);
+              return;
+            }
+          }
+        }
+      }
+
+      const curHM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      for (const j of journals) {
+        if (j.done || !j.reminderTime) continue;
+        const jDate = j.journalDate || dateKey;
+        const jMins = parseHMToMinutes(j.reminderTime);
+        if (jDate === dateKey && jMins !== null && curMins >= jMins && curMins <= jMins + 5) {
+          const triggerKey = `journal-${j.id}-${dateKey}-${j.reminderTime}`;
+          if (!triggeredAlarmKeys.has(triggerKey)) {
+            markAlarmTriggered(triggerKey);
+            triggerAlarm(`💌 NHẮC NHẬT KÝ (${j.reminderTime}): ${j.title}`, j.content || 'Lời nhắn yêu thương / ghi chú bạn đã hẹn giờ');
+            return;
+          }
+        }
+      }
+
+      if (isManualCheck && !isAlarmPlaying) {
+        const testKey = `unlock-check-${dateKey}-${curHM}`;
+        if (!triggeredAlarmKeys.has(testKey)) {
+          markAlarmTriggered(testKey);
+        }
+      }
+    }
+
+    function unlockAudioContext() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+        const aud = document.getElementById('alarmAudioElement');
+        if (aud) {
+          if (!alarmAudioBlobUrl) alarmAudioBlobUrl = generateGentleAlarmWav();
+          aud.src = alarmAudioBlobUrl;
+          aud.volume = 0.01;
+          aud.play().then(() => {
+            aud.pause();
+            aud.currentTime = 0;
+            aud.volume = 1.0;
+          }).catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    function startAudioAlert(isWarning = false) {
+      stopAudioAlert();
+      isAlarmPlaying = true;
+      unlockAudioContext();
+
+      try {
+        const audioEl = document.getElementById(isWarning ? 'warningAudioElement' : 'alarmAudioElement');
+        if (audioEl) {
+          if (isWarning) {
+            if (!warningAudioBlobUrl) warningAudioBlobUrl = generateWarningAlarmWav();
+            audioEl.src = warningAudioBlobUrl;
+          } else {
+            if (!alarmAudioBlobUrl) alarmAudioBlobUrl = generateGentleAlarmWav();
+            audioEl.src = alarmAudioBlobUrl;
+          }
+          audioEl.loop = true;
+          audioEl.volume = 1.0;
+          audioEl.currentTime = 0;
+          audioEl.play().catch(() => {});
+        }
+      } catch (_) {}
+
+      const playBeep = () => {
+        try {
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+          if (audioCtx) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            if (isWarning) {
+              osc.type = 'sawtooth';
+              osc.frequency.setValueAtTime(920, audioCtx.currentTime);
+              osc.frequency.setValueAtTime(460, audioCtx.currentTime + 0.14);
+              gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+              gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start();
+              osc.stop(audioCtx.currentTime + 0.36);
+            } else {
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+              osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.16);
+              osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.32);
+              gain.gain.setValueAtTime(0.28, audioCtx.currentTime);
+              gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.65);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start();
+              osc.stop(audioCtx.currentTime + 0.66);
+            }
+          }
+        } catch (_) {}
+
+        try {
+          if ("vibrate" in navigator) {
+            navigator.vibrate(isWarning ? [350, 120, 350, 120, 450] : [500, 250, 500, 250, 600]);
+          }
+        } catch (_) {}
+      };
+
+      playBeep();
+      alarmInterval = setInterval(playBeep, isWarning ? 1400 : 2200);
+    }
+
+    function stopAudioAlert() {
+      isAlarmPlaying = false;
+      if (alarmInterval) {
+        clearInterval(alarmInterval);
+        alarmInterval = null;
+      }
+      ['alarmAudioElement', 'warningAudioElement'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.pause();
+          el.currentTime = 0;
+        }
+      });
+      try {
+        if ("vibrate" in navigator) navigator.vibrate(0);
+      } catch (_) {}
+    }
+
+    function triggerAlarm(title, subText) {
+      currentAlarmPayload = { title, subText };
+      const banner = document.getElementById('alarmBanner');
+      document.getElementById('alarmTitle').innerText = title;
+      document.getElementById('alarmSub').innerText = subText;
+      banner.style.display = 'block';
+      startAudioAlert(false);
+      sendSystemNotification(title, subText);
+    }
+
+    function startWarningAlarm(msg) {
+      currentAlarmPayload = { title: msg, subText: 'Phát hiện thao tác sai mã bảo mật nhiều lần' };
+      const banner = document.getElementById('alarmBanner');
+      document.getElementById('alarmTitle').innerText = msg;
+      document.getElementById('alarmSub').innerText = 'Chạm "Đã xử lý" để tắt cảnh báo';
+      banner.style.display = 'block';
+      startAudioAlert(true);
+      sendSystemNotification(msg, 'Cảnh báo bảo mật trên ứng dụng Ái Nhuy');
+    }
+
+    function stopAlarm() {
+      document.getElementById('alarmBanner').style.display = 'none';
+      stopAudioAlert();
+      resetPinInputImmediate();
+    }
+
+    function snoozeAlarm(mins = 5) {
+      const payload = { ...currentAlarmPayload };
+      stopAlarm();
+      const now = new Date();
+      const target = new Date(now.getTime() + mins * 60000);
+      const y = target.getFullYear();
+      const m = String(target.getMonth() + 1).padStart(2, '0');
+      const d = String(target.getDate()).padStart(2, '0');
+      const hh = String(target.getHours()).padStart(2, '0');
+      const mm = String(target.getMinutes()).padStart(2, '0');
+
+      issues.unshift({
+        id: Date.now(),
+        title: `💤 Nhắc lại (+${mins}p): ${payload.title.replace(/^[⏰🏁⚡💌🚨]+\s*/, '')}`,
+        content: payload.subText || 'Nhắc lại sau khi tạm hoãn',
+        priority: 'Gấp',
+        reminderDateTime: `${y}-${m}-${d}T${hh}:${mm}`,
+        done: false,
+        createdAt: now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' + now.toLocaleDateString('vi-VN')
+      });
+      safeStorageSet('ainhuy_issues_v1', JSON.stringify(issues));
+      renderIssues();
+      updateDashboard();
+      showToast(`Đã hẹn nhắc lại sau ${mins} phút (${hh}:${mm})!`);
+    }
+
+    function enableSoundTest() {
+      unlockAudioContext();
+      triggerAlarm('🔊 CHUÔNG BÁO THỬ NGHIỆM!', 'Đang kiểm tra âm thanh chuông và rung trên thiết bị');
+    }
+
+    function refreshNotiButtonState() {
+      const btn = document.getElementById('btnNotiStatus');
+      if (!btn) return;
+      btn.classList.remove('noti-granted', 'noti-denied');
+
+      if (!("Notification" in window)) {
+        btn.innerText = '🔕 Không hỗ trợ';
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        btn.innerText = '🔔 Đã Bật Báo';
+        btn.classList.add('noti-granted');
+      } else if (Notification.permission === 'denied') {
+        btn.innerText = '🔕 Bị Chặn Báo';
+        btn.classList.add('noti-denied');
+      } else {
+        btn.innerText = '🔔 Bật Báo';
+      }
+    }
+
+    function toggleNotificationSetting() {
+      if (!("Notification" in window)) {
+        showToast('Trình duyệt này không hỗ trợ thông báo đẩy.');
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        refreshNotiButtonState();
+        showToast('Thông báo đẩy đã được BẬT sẵn! 🔔');
+        return;
+      }
+      if (Notification.permission === 'denied') {
+        refreshNotiButtonState();
+        showToast('Thông báo đang bị chặn trong cài đặt trình duyệt.');
+        return;
+      }
+      Notification.requestPermission().then((perm) => {
+        refreshNotiButtonState();
+        if (perm === 'granted') {
+          showToast('Đã bật thông báo đẩy thành công! 🔔');
+          sendSystemNotification('🔔 Đã kích hoạt báo nhắc Ái Nhuy', 'Sẽ gửi thông báo khi tới giờ ca trực hoặc việc hẹn.');
+        } else {
+          showToast('Bạn chưa cấp quyền thông báo.');
+        }
+      }).catch(() => refreshNotiButtonState());
+    }
+
+    function sendSystemNotification(title, body) {
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          new Notification(title, {
+            body: body,
+            icon: 'n1.1.jpg',
+            requireInteraction: true
+          });
+        } catch (_) {}
+      }
     }
 
     async function requestWakeLock() {
@@ -5252,530 +5730,64 @@
       } catch (_) {}
     }
 
-    function unlockAudioContext() {
-      if (!alarmAudioBlobUrl) alarmAudioBlobUrl = generateGentleAlarmWav();
-      if (!warningAudioBlobUrl) warningAudioBlobUrl = generateWarningAlarmWav();
-
-      const audioEl = document.getElementById('alarmAudioElement');
-      if (audioEl && !audioEl.src) audioEl.src = alarmAudioBlobUrl;
-
-      const warnEl = document.getElementById('warningAudioElement');
-      if (warnEl && !warnEl.src) warnEl.src = warningAudioBlobUrl;
-
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!audioCtx && Ctx) audioCtx = new Ctx();
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
-      requestWakeLock();
-    }
-
-    function playOscillatorAlarmTone() {
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!audioCtx && Ctx) audioCtx = new Ctx();
-        if (audioCtx) {
-          if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(587.33, audioCtx.currentTime);
-          osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.15);
-          gain.gain.setValueAtTime(0.7, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.6);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + 0.6);
-        }
-      } catch (_) {}
-    }
-
-    function playGentleChime() {
-      unlockAudioContext();
-      playOscillatorAlarmTone();
-      try {
-        const audioEl = document.getElementById('alarmAudioElement');
-        if (audioEl) {
-          audioEl.currentTime = 0;
-          audioEl.play().catch(() => {});
-        }
-      } catch (_) {}
-    }
-
-    function playWarningChime() {
-      unlockAudioContext();
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!audioCtx && Ctx) audioCtx = new Ctx();
-        if (audioCtx) {
-          if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(1200, audioCtx.currentTime);
-          osc.frequency.setValueAtTime(600, audioCtx.currentTime + 0.12);
-          osc.frequency.setValueAtTime(1200, audioCtx.currentTime + 0.24);
-          gain.gain.setValueAtTime(0.9, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.45);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + 0.45);
-        }
-      } catch (_) {}
-
-      try {
-        const warnEl = document.getElementById('warningAudioElement');
-        if (warnEl) {
-          warnEl.currentTime = 0;
-          warnEl.play().catch(() => {});
-        }
-      } catch (_) {}
-    }
-
-    function triggerDeviceVibration() {
-      if ("vibrate" in navigator) {
-        try { navigator.vibrate([1000, 300, 1000, 300, 1500, 300, 2000]); } catch (_) {}
-      }
-    }
-
-    function triggerWarningVibration() {
-      if ("vibrate" in navigator) {
-        try { navigator.vibrate([400, 100, 400, 100, 800, 200, 800]); } catch (_) {}
-      }
-    }
-
-    async function triggerSystemNotification(title, body) {
-      if (!("Notification" in window) || Notification.permission !== "granted") return;
-      const notiOptions = {
-        body: body || 'Nhấn để mở ứng dụng Ái Nhuy',
-        icon: "n1.1.jpg",
-        vibrate: [1000, 300, 1000, 300, 1500],
-        requireInteraction: true,
-        tag: 'shift-alarm'
-      };
-      try {
-        if ('serviceWorker' in navigator) {
-          const reg = await navigator.serviceWorker.getRegistration();
-          if (reg && reg.showNotification) {
-            reg.showNotification(title, notiOptions);
-            return;
-          }
-        }
-        new Notification(title, notiOptions);
-      } catch (_) {}
-    }
-
-    function startContinuousAlarm(title, subText = 'Đã đến giờ nhắc trong ứng dụng Ái Nhuy!') {
-      unlockAudioContext();
-      requestWakeLock();
-      currentAlarmPayload = { title, subText };
-      document.getElementById('alarmTitle').innerText = title;
-      const subEl = document.getElementById('alarmSub');
-      if (subEl) subEl.innerText = subText;
-      document.getElementById('alarmBanner').style.display = 'block';
-
-      triggerSystemNotification(title, subText);
-
-      if (isAlarmPlaying) return;
-      isAlarmPlaying = true;
-      playGentleChime();
-      triggerDeviceVibration();
-
-      alarmInterval = setInterval(() => {
-        playGentleChime();
-        triggerDeviceVibration();
-      }, 1500);
-    }
-
-    function startWarningAlarm(title) {
-      unlockAudioContext();
-      requestWakeLock();
-      currentAlarmPayload = { title, subText: 'Cảnh báo bảo mật • Nhấn "Đã xử lý" để tắt chuông' };
-      document.getElementById('alarmTitle').innerText = title;
-      const subEl = document.getElementById('alarmSub');
-      if (subEl) subEl.innerText = 'Cảnh báo bảo mật • Nhấn "Đã xử lý" để tắt chuông';
-      document.getElementById('alarmBanner').style.display = 'block';
-
-      if (isAlarmPlaying) return;
-      isAlarmPlaying = true;
-      playWarningChime();
-      triggerWarningVibration();
-
-      alarmInterval = setInterval(() => {
-        playWarningChime();
-        triggerWarningVibration();
-      }, 800);
-    }
-
-    function stopAlarm(silentToast = false) {
-      if (alarmInterval) clearInterval(alarmInterval);
-      alarmInterval = null;
-      isAlarmPlaying = false;
-      document.getElementById('alarmBanner').style.display = 'none';
-      if ("vibrate" in navigator) {
-        try { navigator.vibrate(0); } catch (_) {}
-      }
-      try {
-        const audioEl = document.getElementById('alarmAudioElement');
-        if (audioEl) audioEl.pause();
-        const warnEl = document.getElementById('warningAudioElement');
-        if (warnEl) warnEl.pause();
-      } catch (_) {}
-      if (!silentToast) showToast('Đã tắt chuông thông báo!');
-    }
-
-    function snoozeAlarm(minutes = 5) {
-      const savedTitle = currentAlarmPayload.title || '⏰ NHẮC LẠI';
-      stopAlarm(true);
-      showToast(`Đã tạm hoãn, sẽ báo lại sau ${minutes} phút!`);
-      setTimeout(() => {
-        startContinuousAlarm(`⏰ (NHẮC LẠI) ${savedTitle}`, `Đã qua ${minutes} phút báo lại`);
-      }, minutes * 60 * 1000);
-    }
-
-    function enableSoundTest() {
-      unlockAudioContext();
-      startContinuousAlarm('🔔 THỬ CHUÔNG BÁO CA', 'Kiểm tra âm thanh & rung báo thức');
-    }
-
-    let toastTimer = null;
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      if (!t) return;
-      t.innerText = msg;
-      t.style.display = 'block';
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2400);
-    }
-
-    function escapeHtml(t) {
-      if (!t) return '';
-      return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
-
-    let localNotiMockState = safeStorageGet('ainhuy_noti_mock_state', 'default');
-
-    function updateNotiButtonStatus() {
-      const btn = document.getElementById('btnNotiStatus');
-      if (!btn) return;
-
-      if (!('Notification' in window)) {
-        if (localNotiMockState === 'granted') {
-          btn.innerText = '🟢 Đã Bật Báo';
-          btn.className = 'noti-granted';
-        } else {
-          btn.innerText = '🔔 Bật Báo';
-          btn.className = '';
-        }
-        return;
-      }
-
-      if (Notification.permission === 'granted') {
-        btn.innerText = '🟢 Đã Bật Báo';
-        btn.className = 'noti-granted';
-      } else if (Notification.permission === 'denied') {
-        btn.innerText = '🔴 Bị Chặn';
-        btn.className = 'noti-denied';
-      } else {
-        btn.innerText = '🔔 Bật Báo';
-        btn.className = '';
-      }
-    }
-
-    async function toggleNotificationSetting() {
-      unlockAudioContext();
-
-      if (!('Notification' in window)) {
-        if (localNotiMockState === 'granted') {
-          localNotiMockState = 'default';
-          safeStorageSet('ainhuy_noti_mock_state', 'default');
-          showToast('Đã tắt báo!');
-        } else {
-          localNotiMockState = 'granted';
-          safeStorageSet('ainhuy_noti_mock_state', 'granted');
-          showToast('Đã bật báo!');
-        }
-        updateNotiButtonStatus();
-        return;
-      }
-
-      if (Notification.permission === 'granted') {
-        showToast('Báo thức đang HOẠT ĐỘNG!');
-        return;
-      }
-
-      if (Notification.permission === 'denied') {
-        showToast('Thông báo bị chặn — hãy bật quyền trong Cài đặt trình duyệt.');
-        return;
-      }
-
-      try {
-        const requestPromise = Notification.requestPermission();
-        if (requestPromise && typeof requestPromise.then === 'function') {
-          requestPromise.then(handlePermissionResult).catch(() => updateNotiButtonStatus());
-        } else {
-          Notification.requestPermission(handlePermissionResult);
-        }
-      } catch (_) {}
-    }
-
-    function handlePermissionResult(perm) {
-      updateNotiButtonStatus();
-      if (perm === 'granted') {
-        triggerSystemNotification('Ái Nhuy', 'Báo ca trực đã sẵn sàng!');
-        showToast('Đã kích hoạt thông báo!');
-      }
-    }
-
-    function parseHMToMinutes(hmStr) {
-      if (!hmStr || !hmStr.includes(':')) return null;
-      const [h, m] = hmStr.split(':').map(Number);
-      if (Number.isNaN(h) || Number.isNaN(m)) return null;
-      return h * 60 + m;
-    }
-
-    function getShiftForCalendarDate(dateObj) {
-      const dayOfWeek = dateObj.getDay();
-      const dayKey = (dayOfWeek === 0) ? 8 : (dayOfWeek + 1);
-      const targetStart = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()).getTime();
-      let foundShift = 'off';
-
-      monthWeeksList.forEach((w, idx) => {
-        const wStart = new Date(w.monday.getFullYear(), w.monday.getMonth(), w.monday.getDate()).getTime();
-        const wEnd = new Date(w.sunday.getFullYear(), w.sunday.getMonth(), w.sunday.getDate(), 23, 59, 59, 999).getTime();
-        if (targetStart >= wStart && targetStart <= wEnd) {
-          const shiftsData = getShiftsForWeekIndex(idx);
-          foundShift = shiftsData[dayKey] || 'off';
-        }
-      });
-      return foundShift;
-    }
-
-    function getShiftTimesPair(shiftCode) {
-      if (shiftCode === 'ca1') return { inStr: shiftTimes.c1_in || '05:30', outStr: shiftTimes.c1_out || '14:00', name: 'CA 1', icon: '🔵' };
-      if (shiftCode === 'ca2') return { inStr: shiftTimes.c2_in || '16:30', outStr: shiftTimes.c2_out || '22:00', name: 'CA 2', icon: '🟡' };
-      if (shiftCode === 'hch') return { inStr: shiftTimes.hch_in || '08:00', outStr: shiftTimes.hch_out || '17:00', name: 'HÀNH CHÍNH', icon: '🟣' };
-      return null;
-    }
-
-    function getTodayShiftAndSchedules(now) {
-      const dateStr = now.toDateString();
-      const schedules = [];
-
-      const todayShift = getShiftForCalendarDate(now);
-      const todayPair = getShiftTimesPair(todayShift);
-      if (todayPair) {
-        const inMins = parseHMToMinutes(todayPair.inStr);
-        const outMins = parseHMToMinutes(todayPair.outStr);
-        schedules.push({
-          key: `${dateStr}_${todayShift}_in_${todayPair.inStr}`,
-          mins: inMins,
-          title: `${todayPair.icon} ĐẾN GIỜ VÀO ${todayPair.name} (${todayPair.inStr})`
-        });
-        if (inMins !== null && outMins !== null && outMins >= inMins) {
-          schedules.push({
-            key: `${dateStr}_${todayShift}_out_${todayPair.outStr}`,
-            mins: outMins,
-            title: `🏁 HẾT GIỜ ${todayPair.name} (${todayPair.outStr})`
-          });
-        }
-      }
-
-      const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-      const yShift = getShiftForCalendarDate(yesterday);
-      const yPair = getShiftTimesPair(yShift);
-      if (yPair) {
-        const yIn = parseHMToMinutes(yPair.inStr);
-        const yOut = parseHMToMinutes(yPair.outStr);
-        if (yIn !== null && yOut !== null && yOut < yIn) {
-          schedules.push({
-            key: `${dateStr}_${yShift}_prev_out_${yPair.outStr}`,
-            mins: yOut,
-            title: `🏁 HẾT GIỜ ${yPair.name} (${yPair.outStr})`
-          });
-        }
-      }
-
-      const isoToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-      journals.forEach(j => {
-        if (!j.done && j.reminderTime && (!j.journalDate || j.journalDate === isoToday)) {
-          schedules.push({
-            key: `${dateStr}_journal_${j.id}_${j.reminderTime}`,
-            mins: parseHMToMinutes(j.reminderTime),
-            title: `⏰ NHẬT KÝ: ${String(j.title || '').toUpperCase()}`
-          });
-        }
-      });
-
-      issues.forEach(item => {
-        if (item.done || !item.reminderDateTime) return;
-        const dt = new Date(item.reminderDateTime);
-        if (isNaN(dt.getTime())) return;
-        if (dt.getFullYear() === now.getFullYear() && dt.getMonth() === now.getMonth() && dt.getDate() === now.getDate()) {
-          schedules.push({
-            key: `${dateStr}_issue_${item.id}_${item.reminderDateTime}`,
-            mins: dt.getHours() * 60 + dt.getMinutes(),
-            title: `⚡ VIỆC CẦN LÀM: ${String(item.title || '').toUpperCase()}`
-          });
-        }
-      });
-
-      return schedules;
-    }
-
-    let lastCheckTimestamp = Date.now();
-    let isInitialBoot = true;
-    let wasBackgrounded = false;
-
-    function markPastSchedulesAsHandledOnBoot(now) {
-      const nowMins = now.getHours() * 60 + now.getMinutes();
-      const schedules = getTodayShiftAndSchedules(now);
-      schedules.forEach(item => {
-        if (item.mins !== null && item.mins < nowMins) {
-          markAlarmTriggered(item.key);
-        }
-      });
-    }
-
-    function evaluateAlarms(allowCatchUp = false) {
-      const now = new Date();
-      const nowMins = now.getHours() * 60 + now.getMinutes();
-      const schedules = getTodayShiftAndSchedules(now);
-
-      for (const item of schedules) {
-        if (item.mins === null) continue;
-        if (triggeredAlarmKeys.has(item.key)) continue;
-
-        const diffMins = nowMins - item.mins;
-        if (nowMins === item.mins || (allowCatchUp && diffMins > 0 && diffMins <= 30)) {
-          markAlarmTriggered(item.key);
-          startContinuousAlarm(item.title);
-          break;
-        }
-      }
-      lastCheckTimestamp = Date.now();
-    }
-
-    function checkScheduler() {
-      const now = new Date();
-      const currentSlot = getTimeSlotKeyByHour(now.getHours());
-      const currentDateKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
-      if ((activeTimeSlotKey !== null && currentSlot !== activeTimeSlotKey) ||
-          (activeDateKey !== null && currentDateKey !== activeDateKey)) {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        requestWakeLock();
         updateGreetingHeader();
         initWeatherDetection();
-      }
-
-      if (isInitialBoot) {
-        lastCheckTimestamp = Date.now();
-        return;
-      }
-      const elapsed = Date.now() - lastCheckTimestamp;
-      evaluateAlarms(elapsed > 2500);
-    }
-
-    function startBackgroundHeartbeatWorker() {
-      if (!window.Worker || !window.Blob) {
-        setInterval(checkScheduler, 1000);
-        return;
-      }
-      try {
-        const workerCode = `setInterval(() => postMessage('tick'), 1000);`;
-        const blob = new Blob([workerCode], { type: 'application/javascript' });
-        const workerUrl = URL.createObjectURL(blob);
-        const worker = new Worker(workerUrl);
-        worker.onmessage = () => checkScheduler();
-      } catch (_) {
-        setInterval(checkScheduler, 1000);
-      }
-    }
-    startBackgroundHeartbeatWorker();
-
-    function handleAppBackgroundOrExit() {
-      wasBackgrounded = true;
-      lockAppScreen();
-      lastCheckTimestamp = Date.now();
-    }
-
-    function handleAppReturnRefresh() {
-      if (!wasBackgrounded) return;
-      wasBackgrounded = false;
-      updateGreetingHeader();
-      advanceGreetingOnAppReturn();
-    }
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        handleAppBackgroundOrExit();
+        evaluateAlarms(true);
       } else {
-        unlockAudioContext();
-        updateNotiButtonStatus();
-        handleAppReturnRefresh();
-        initWeatherDetection();
-        if (!isInitialBoot) evaluateAlarms(true);
-        lastCheckTimestamp = Date.now();
-      }
-    });
-
-    window.addEventListener('pagehide', handleAppBackgroundOrExit);
-    window.addEventListener('freeze', handleAppBackgroundOrExit);
-    window.addEventListener('blur', () => {
-      wasBackgrounded = true;
-      lastCheckTimestamp = Date.now();
-    });
-
-    window.addEventListener('focus', () => {
-      unlockAudioContext();
-      updateNotiButtonStatus();
-      handleAppReturnRefresh();
-      initWeatherDetection();
-      if (!isInitialBoot) evaluateAlarms(true);
-      lastCheckTimestamp = Date.now();
-    });
-
-    window.addEventListener('pageshow', (e) => {
-      if (e.persisted) {
-        wasBackgrounded = true;
         lockAppScreen();
-        handleAppReturnRefresh();
-        initWeatherDetection();
-        if (!isInitialBoot) evaluateAlarms(true);
       }
-      unlockAudioContext();
-      lastCheckTimestamp = Date.now();
     });
 
-    document.addEventListener('DOMContentLoaded', () => {
-      applyTheme(currentTheme);
-      loadMemoryPhotos();
+    window.addEventListener('pagehide', () => {
       lockAppScreen();
-      updateGreetingHeader();
-      initWeatherDetection();
-      startWeatherAutoRefresh();
-      initMonthWeeksDropdown();
-      renderWeekGrid();
-      loadShiftTimeConfigUI();
-      filterJournals();
-      renderIssues();
-      updatePuzzleBestLabel();
-      shufflePuzzleTiles();
-      renderSharedWishList();
-      checkHashMessageOnLoad();
-      updateDashboard();
-      updateNotiButtonStatus();
-
-      markPastSchedulesAsHandledOnBoot(new Date());
-      lastCheckTimestamp = Date.now();
-      setTimeout(() => {
-        isInitialBoot = false;
-        lastCheckTimestamp = Date.now();
-      }, 2000);
     });
 
-    document.body.addEventListener('touchstart', () => { unlockAudioContext(); }, { once: true });
-    document.body.addEventListener('click', () => { unlockAudioContext(); }, { once: true });
+    window.addEventListener('blur', () => {
+      if (document.getElementById('lockScreen').style.display !== 'flex') {
+        lockAppScreen();
+      }
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg;
+      t.style.display = 'block';
+      clearTimeout(window.toastTimeout);
+      window.toastTimeout = setTimeout(() => { t.style.display = 'none'; }, 2800);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    applyTheme(currentTheme);
+    updateGreetingHeader();
+    initWeatherDetection();
+    startWeatherAutoRefresh();
+    loadMemoryPhotos();
+    setupMemoryHandGestures();
+    loadShiftTimeConfigUI();
+    initMonthWeeksDropdown();
+    renderWeekGrid();
+    renderJournalList(journals);
+    renderIssues();
+    initPuzzleTiles(true);
+    renderSharedWishList();
+    checkHashMessageOnLoad();
+    updateDashboard();
+    refreshNotiButtonState();
+    requestWakeLock();
+
+    setInterval(() => {
+      if (!document.hidden) {
+        updateGreetingHeader();
+        evaluateAlarms(false);
+      }
+    }, 30000);
   </script>
 </body>
 </html>

@@ -4323,6 +4323,11 @@
       ].join('\r\n');
     }
 
+    // iPhone/Apple Calendar limitation:
+    // ACTION:AUDIO is included as a best-effort ICS alarm layer, but iOS may ignore
+    // AUDIO VALARMs or the ATTACH sound token during import. Actual sound is governed
+    // by iOS Calendar alert/sound settings, Focus/Silent settings and device state.
+    // A web page cannot force a persistent native iPhone alarm through an .ics file.
     function buildFourLayerAlarms(labelText, uidPrefix) {
       const safeText = escapeICS(labelText);
 

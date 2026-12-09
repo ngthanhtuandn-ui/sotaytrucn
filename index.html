@@ -4323,57 +4323,57 @@
       ].join('\r\n');
     }
 
-    // iPhone/Apple Calendar limitation:
-    // ACTION:AUDIO is included as a best-effort ICS alarm layer, but iOS may ignore
-    // AUDIO VALARMs or the ATTACH sound token during import. Actual sound is governed
-    // by iOS Calendar alert/sound settings, Focus/Silent settings and device state.
-    // A web page cannot force a persistent native iPhone alarm through an .ics file.
+    // Tạo 4 VALARM theo chuẩn iCalendar:
+    // L1 DISPLAY ngay tại thời điểm sự kiện; L2 AUDIO ngay tại thời điểm sự kiện;
+    // L3 AUDIO sau 2 phút; L4 DISPLAY sau 5 phút.
+    // ACTION:AUDIO là lớp âm thanh theo RFC 5545 (không nhúng file âm thanh).
+    // Lưu ý: iOS có thể bỏ qua AUDIO VALARM khi nhập .ics; file .ics không thể
+    // ép iPhone phát chuông báo thức liên tục như ứng dụng Clock/native alarm.
     function buildFourLayerAlarms(labelText, uidPrefix) {
       const safeText = escapeICS(labelText);
 
       const layer1Display0 = [
         'BEGIN:VALARM',
-        `UID:${uidPrefix}-L1-DISP-0M`,
         'TRIGGER:PT0M',
         'ACTION:DISPLAY',
         `DESCRIPTION:${safeText}`,
         'END:VALARM'
       ].join('\r\n');
 
-      const layer2Audio1 = [
+      // AUDIO không có ATTACH: theo RFC 5545, trình lịch dùng âm thanh mặc định.
+      // Không dùng "Basso"/"Alarm" dạng URI giả vì không phải URL/tệp âm thanh hợp lệ.
+      const layer2Audio0 = [
         'BEGIN:VALARM',
-        `UID:${uidPrefix}-L2-AUD-1M`,
-        'TRIGGER:PT1M',
+        'TRIGGER:PT0M',
         'ACTION:AUDIO',
-        'ATTACH;VALUE=URI:Basso',
         'REPEAT:2',
-        'DURATION:PT30S',
-        `DESCRIPTION:${escapeICS('BÁO ÂM THANH (+1 PHÚT): ' + labelText)}`,
+        'DURATION:PT15S',
         'END:VALARM'
       ].join('\r\n');
 
-      const layer3Audio3 = [
+      const layer3Audio2 = [
         'BEGIN:VALARM',
-        `UID:${uidPrefix}-L3-AUD-3M`,
-        'TRIGGER:PT3M',
+        'TRIGGER:PT2M',
         'ACTION:AUDIO',
-        'ATTACH;VALUE=URI:Alarm',
         'REPEAT:2',
-        'DURATION:PT30S',
-        `DESCRIPTION:${escapeICS('NHẮC ÂM THANH (+3 PHÚT): ' + labelText)}`,
+        'DURATION:PT15S',
         'END:VALARM'
       ].join('\r\n');
 
       const layer4Display5 = [
         'BEGIN:VALARM',
-        `UID:${uidPrefix}-L4-DISP-5M`,
         'TRIGGER:PT5M',
         'ACTION:DISPLAY',
         `DESCRIPTION:${escapeICS('NHẮC LẦN CUỐI (+5 PHÚT): ' + labelText)}`,
         'END:VALARM'
       ].join('\r\n');
 
-      return [layer1Display0, layer2Audio1, layer3Audio3, layer4Display5].join('\r\n');
+      return [
+        layer1Display0,
+        layer2Audio0,
+        layer3Audio2,
+        layer4Display5
+      ].join('\r\n');
     }
 
     function exportToICSCalendarList(weekIndices) {

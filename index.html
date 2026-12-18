@@ -478,7 +478,7 @@
       pointer-events: none;
       line-height: 1;
       will-change: transform, opacity;
-      animation: giftBurstGiantBounce 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: giftBurstGiantBounce 3.05s cubic-bezier(0.18, 0.72, 0.22, 1) forwards;
     }
 
     @keyframes giftBurstGiantBounce {
@@ -490,9 +490,9 @@
         opacity: 1;
         transform: translate3d(
           calc(var(--sx) + (var(--tx) - var(--sx)) * 0.16),
-          calc(var(--sy) + (var(--ty) - var(--sy)) * 0.16 - 24px),
+          calc(var(--sy) + (var(--ty) - var(--sy)) * 0.16 - 42px),
           0
-        ) scale(1.42) rotate(14deg);
+        ) scale(1.55) rotate(18deg);
       }
       38% {
         opacity: 1;
@@ -764,7 +764,7 @@
     .mood-strip {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       gap: 6px;
       margin-bottom: 12px;
       flex-wrap: wrap;
@@ -1871,6 +1871,38 @@
       border: 2px solid var(--border);
     }
 
+
+    /* Dải chào mừng lễ hội: tự đổi giữa Giáng Sinh và năm mới */
+    .holiday-welcome {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 10px;
+      padding: 12px 15px;
+      border: 1px solid rgba(255,255,255,.72);
+      border-radius: 18px;
+      color: #fff;
+      background: linear-gradient(115deg, #0d684f 0%, #167e68 45%, #b52b5b 100%);
+      box-shadow: 0 7px 20px rgba(36, 93, 77, .16);
+    }
+    .holiday-welcome.new-year {
+      background: linear-gradient(115deg, #24265f 0%, #7545a8 52%, #d34c82 100%);
+    }
+    .holiday-copy { position: relative; z-index: 2; min-width: 0; }
+    .holiday-kicker { font-size: .68rem; font-weight: 900; letter-spacing: 1.5px; opacity: .9; }
+    .holiday-title { margin: 2px 0; font-family: Georgia, serif; font-size: clamp(1rem, 4vw, 1.28rem); font-weight: 800; line-height: 1.2; }
+    .holiday-subtitle { font-size: .76rem; line-height: 1.35; opacity: .96; }
+    .holiday-symbol { position: relative; z-index: 2; flex: 0 0 auto; font-size: 2.45rem; filter: drop-shadow(0 3px 5px rgba(0,0,0,.2)); animation: holidayFloat 2.8s ease-in-out infinite; }
+    .holiday-lights { position: absolute; inset: 0 0 auto; height: 5px; opacity: .9; background: repeating-linear-gradient(90deg,#ffe28a 0 7px,transparent 7px 19px,#ff9eb8 19px 26px,transparent 26px 38px); }
+    .holiday-snow { position: fixed; top: -30px; z-index: 98; pointer-events: none; color: #fff; text-shadow: 0 1px 5px rgba(102,150,190,.5); animation: holidaySnowFall linear forwards; }
+    @keyframes holidaySnowFall { to { transform: translate3d(var(--drift), 110vh, 0) rotate(300deg); opacity: .15; } }
+    @keyframes holidayFloat { 0%,100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-5px) rotate(5deg); } }
+    @media (prefers-reduced-motion: reduce) { .holiday-symbol, .holiday-snow, .gift-burst-item { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
+
     #toast {
       position: fixed;
       bottom: 24px;
@@ -2002,6 +2034,15 @@
   </header>
 
   <div class="container">
+    <section class="holiday-welcome" id="holidayWelcome" aria-live="polite">
+      <div class="holiday-lights" aria-hidden="true"></div>
+      <div class="holiday-copy">
+        <div class="holiday-kicker" id="holidayKicker">SEASON OF LOVE</div>
+        <div class="holiday-title" id="holidayTitle">Merry Christmas, Ái Nhuy! 🎄</div>
+        <div class="holiday-subtitle" id="holidaySubtitle">Chúc em một mùa lễ an lành, ấm áp và ngập tràn yêu thương.</div>
+      </div>
+      <div class="holiday-symbol" id="holidaySymbol" aria-hidden="true">🎄</div>
+    </section>
     <div class="greeting-banner">
       <div class="greeting-info" onclick="cycleGreetingText()" title="Chạm để đổi câu chúc yêu thương">
         <div class="greeting-title" id="greetingUser">Đang tải lời chúc...</div>
@@ -2040,12 +2081,6 @@
     </section>
 
     <div class="mood-strip">
-      <div class="mood-pills" id="moodPills">
-        <button class="mood-btn active" data-mood="sweet" onclick="setMood('sweet')">💕 Ngọt ngào</button>
-        <button class="mood-btn" data-mood="tired" onclick="setMood('tired')">🥱 Hơi mệt</button>
-        <button class="mood-btn" data-mood="boost" onclick="setMood('boost')">⚡ Cần động lực</button>
-        <button class="mood-btn" data-mood="cuddle" onclick="setMood('cuddle')">🤗 Cần dỗ</button>
-      </div>
       <button class="fun-action-btn" onclick="openLoveQuest()">🎲 Gieo quẻ</button>
     </div>
 
@@ -2606,35 +2641,29 @@
 
     let giftBurstTimers = [];
 
-    function spawnBurstHeartsAndStickers(originX, originY, count = 56) {
+    function spawnBurstHeartsAndStickers(originX, originY, count = 82) {
       const layer = document.getElementById('giftBurstLayer');
       if (!layer) return;
 
-      // Xóa hẹn giờ cũ nếu bấm liên tiếp để không dồn quá tải DOM
-      while (giftBurstTimers.length) {
-        clearTimeout(giftBurstTimers.pop());
-      }
+      // Dọn các đợt chờ cũ và giới hạn số phần tử để tránh nặng máy khi bấm liên tục.
+      while (giftBurstTimers.length) clearTimeout(giftBurstTimers.pop());
+      if (layer.children.length > 620) layer.replaceChildren();
 
-      const stickers = [
-        '💖', '💘', '💕', '❤️', '💗', '💓', '🩷', '💝',
-        '🌸', '🌷', '🌹', '🌺', '🌻', '🌼', '💐', '✨'
-      ];
-
+      const stickers = ['💖','💘','💕','❤️','💗','💓','🩷','💝','🌸','🌷','🌹','🌺','🌻','🌼','💐','✨','⭐'];
       const vw = Math.max(320, window.innerWidth || document.documentElement.clientWidth);
       const vh = Math.max(480, window.innerHeight || document.documentElement.clientHeight);
       const cx = typeof originX === 'number' ? originX : vw / 2;
       const cy = typeof originY === 'number' ? originY : vh * 0.56;
 
-      // 4 đợt bung mạnh liên tiếp, phủ kín toàn bộ 100% diện tích màn hình kể cả 4 góc
-      const waves = [
-        Math.max(42, count),
-        Math.max(56, Math.round(count * 1.25)),
-        Math.max(68, Math.round(count * 1.45)),
-        Math.max(64, Math.round(count * 1.35))
-      ];
+      // Sáu đợt liên tiếp tạo cảm giác thác tim/hoa tuôn trào từ hộp quà ra mọi phía.
+      const base = Math.max(64, Math.min(92, count));
+      const waves = [base, Math.round(base * 1.12), Math.round(base * 1.24),
+                     Math.round(base * 1.24), Math.round(base * 1.12), base];
 
       waves.forEach((waveCount, waveIndex) => {
         const timerId = window.setTimeout(() => {
+          // Nếu người dùng mở quà liên tục, vẫn giữ DOM ở mức an toàn.
+          while (layer.children.length > 560) layer.firstElementChild?.remove();
           const frag = document.createDocumentFragment();
           const cols = Math.ceil(Math.sqrt(waveCount * (vw / vh)));
           const rows = Math.ceil(waveCount / cols);
@@ -2643,36 +2672,28 @@
             const el = document.createElement('div');
             el.className = 'gift-burst-item';
             el.textContent = stickers[Math.floor(Math.random() * stickers.length)];
-
-            // Chia lưới đều toàn màn hình kết hợp độ lệch ngẫu nhiên để nảy tràn full màn hình
             const gridCol = i % cols;
             const gridRow = Math.floor(i / cols) % rows;
             const cellW = vw / cols;
             const cellH = vh / rows;
-
-            const startX = cx + (Math.random() - 0.5) * 90;
-            const startY = cy + (Math.random() - 0.5) * 45;
-
+            const startX = cx + (Math.random() - 0.5) * 110;
+            const startY = cy + (Math.random() - 0.5) * 60;
             const targetX = (gridCol + Math.random()) * cellW - 14;
             const targetY = (gridRow + Math.random()) * cellH - 14;
-            const rot = (Math.random() - 0.5) * 520;
-
+            const rot = (Math.random() - 0.5) * 720;
             el.style.setProperty('--sx', `${startX.toFixed(1)}px`);
             el.style.setProperty('--sy', `${startY.toFixed(1)}px`);
             el.style.setProperty('--tx', `${targetX.toFixed(1)}px`);
             el.style.setProperty('--ty', `${targetY.toFixed(1)}px`);
             el.style.setProperty('--rot', `${rot.toFixed(0)}deg`);
-            el.style.fontSize = `${(Math.random() * 1.15 + 1.35).toFixed(2)}rem`;
-            el.style.animationDuration = `${(1.85 + Math.random() * 0.95).toFixed(2)}s`;
-            el.style.animationDelay = `${(Math.random() * 0.24).toFixed(2)}s`;
-
+            el.style.fontSize = `${(Math.random() * 1.35 + 1.25).toFixed(2)}rem`;
+            el.style.animationDuration = `${(2.65 + Math.random() * 1.05).toFixed(2)}s`;
+            el.style.animationDelay = `${(Math.random() * 0.18).toFixed(2)}s`;
             el.addEventListener('animationend', () => el.remove(), { once: true });
             frag.appendChild(el);
           }
-
           layer.appendChild(frag);
-        }, waveIndex * 320);
-
+        }, waveIndex * 230);
         giftBurstTimers.push(timerId);
       });
     }
@@ -3926,6 +3947,59 @@
           }
         }
       } catch (_) {}
+    }
+
+
+    let holidaySnowTimer = null;
+    function initHolidayWelcome() {
+      const now = new Date();
+      const month = now.getMonth();
+      const day = now.getDate();
+      const banner = document.getElementById('holidayWelcome');
+      if (!banner) return;
+      const isChristmas = month === 11 && day >= 18 && day <= 26;
+      const isNewYear = (month === 11 && day >= 27) || (month === 0 && day <= 7);
+      if (!isChristmas && !isNewYear) {
+        banner.style.display = 'none';
+        if (holidaySnowTimer) clearInterval(holidaySnowTimer);
+        document.querySelectorAll('.holiday-snow').forEach(node => node.remove());
+        return;
+      }
+
+      banner.style.display = 'flex';
+      banner.classList.toggle('new-year', isNewYear);
+      const kicker = document.getElementById('holidayKicker');
+      const title = document.getElementById('holidayTitle');
+      const subtitle = document.getElementById('holidaySubtitle');
+      const symbol = document.getElementById('holidaySymbol');
+      if (isChristmas) {
+        if (kicker) kicker.textContent = 'MERRY CHRISTMAS · SEASON OF LOVE';
+        if (title) title.textContent = 'Giáng Sinh an lành, Ái Nhuy! 🎄';
+        if (subtitle) subtitle.textContent = 'Mong em luôn bình yên, ấm áp và nhận thật nhiều điều dịu dàng.';
+        if (symbol) symbol.textContent = '🎅🏻';
+      } else {
+        if (kicker) kicker.textContent = 'HAPPY NEW YEAR · NEW BEGINNINGS';
+        if (title) title.textContent = 'Chào năm mới rực rỡ, Ái Nhuy! ✨';
+        if (subtitle) subtitle.textContent = 'Chúc em một năm mới nhiều sức khỏe, niềm vui và mọi điều như ý.';
+        if (symbol) symbol.textContent = '🎆';
+      }
+
+      if (!holidaySnowTimer) {
+        holidaySnowTimer = setInterval(() => {
+          if (document.hidden || document.querySelectorAll('.holiday-snow').length >= 24) return;
+          const flake = document.createElement('span');
+          flake.className = 'holiday-snow';
+          flake.textContent = Math.random() > 0.25 ? '❄' : '✦';
+          flake.style.left = `${Math.random() * 100}vw`;
+          flake.style.fontSize = `${10 + Math.random() * 13}px`;
+          flake.style.opacity = `${0.45 + Math.random() * 0.5}`;
+          flake.style.setProperty('--drift', `${(Math.random() - 0.5) * 150}px`);
+          const duration = 7 + Math.random() * 7;
+          flake.style.animationDuration = `${duration}s`;
+          flake.addEventListener('animationend', () => flake.remove(), { once: true });
+          document.body.appendChild(flake);
+        }, 420);
+      }
     }
 
     function updateGreetingHeader() {
@@ -5307,7 +5381,6 @@
       }
       if (Notification.permission === "denied") {
         updateNotificationButtonUI();
-        showToast("Thông báo đang bị chặn trong cài đặt trình duyệt!");
         return;
       }
       try {
@@ -5595,6 +5668,7 @@
       applyTheme(currentTheme);
       updateNotificationButtonUI();
       updateGreetingHeader();
+      initHolidayWelcome();
       initWeatherDetection();
       startWeatherAutoRefresh();
       loadMemoryPhotos();
@@ -5611,7 +5685,7 @@
       requestWakeLock();
 
       setInterval(() => evaluateAlarms(false), 1000);
-      setInterval(() => updateGreetingHeader(), 60000);
+      setInterval(() => { updateGreetingHeader(); initHolidayWelcome(); }, 60000);
       setInterval(() => updateMonthSummaryAndOffCountdown(), 60000);
     });
   </script>

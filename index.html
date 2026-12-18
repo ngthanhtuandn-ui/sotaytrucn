@@ -142,8 +142,8 @@
     @keyframes flowerSpin { 0% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(180deg) scale(1.12); } 100% { transform: rotate(360deg) scale(1); } }
     @keyframes heartbeatText { 0%, 100% { transform: scale(1); } 25% { transform: scale(1.15); } 50% { transform: scale(0.96); } 75% { transform: scale(1.18); } }
     @keyframes modalPop { 0% { transform: scale(0.92); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-    @keyframes holidayFloat { 0%,100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-6px) rotate(6deg); } }
-    @keyframes lightsBlink { 0%,100% { opacity: 0.95; filter: brightness(1.15); } 50% { opacity: 0.55; filter: brightness(0.9); } }
+    @keyframes holidayFloat { 0%,100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-5px) rotate(5deg); } }
+    @keyframes lightsBlink { 0%,100% { opacity: 1; filter: drop-shadow(0 0 6px rgba(255,226,138,0.85)); } 50% { opacity: 0.52; filter: drop-shadow(0 0 2px rgba(255,158,184,0.45)); } }
     @keyframes holidaySnowFall { to { transform: translate3d(var(--drift), 112vh, 0) rotate(320deg); opacity: 0.1; } }
 
     .flower-icon-spin { display: inline-block; animation: flowerSpin 7s linear infinite; font-size: 1.08rem; }
@@ -167,13 +167,14 @@
     .quest-badge { display: inline-block; background: #ffe0ec; color: var(--primary-dark); border: 1px solid #f5b4cc; font-size: 0.72rem; font-weight: 800; padding: 4px 12px; border-radius: 999px; margin-bottom: 10px; }
     .sticker-close-btn, .romantic-modal-btn { background: linear-gradient(135deg, #ff6b9d, #c93368); color: #fff; border: none; padding: 10px 18px; border-radius: 14px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
 
-    /* Lớp phủ tim/hoa rơi & bật mượt, không giật */
+    /* Hoa rơi nền nhẹ */
     .falling-leaf { position: fixed; top: -10vh; z-index: 95; pointer-events: none; will-change: transform, opacity; animation: fallLeaf linear forwards; }
     @keyframes fallLeaf {
-      0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0.85; }
-      100% { transform: translate3d(4vw, 112vh, 0) rotate(320deg); opacity: 0.08; }
+      0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0.82; }
+      100% { transform: translate3d(4vw, 112vh, 0) rotate(320deg); opacity: 0.06; }
     }
 
+    /* Hiệu ứng hoa & trái tim nảy lên mượt mà, không giật (chỉ bật khi mở quà / tung tim) */
     #giftBurstLayer {
       position: fixed; inset: 0; width: 100vw; height: 100vh;
       overflow: hidden; pointer-events: none; z-index: 100005;
@@ -182,13 +183,25 @@
     .gift-burst-item {
       position: absolute; left: 0; top: 0; pointer-events: none; line-height: 1;
       will-change: transform, opacity;
-      animation: giftBurstSmooth var(--dur, 2.7s) cubic-bezier(0.22, 0.78, 0.28, 1) forwards;
+      animation: giftPopSmooth var(--dur, 1.85s) cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-    @keyframes giftBurstSmooth {
-      0% { opacity: 0; transform: translate3d(var(--sx), var(--sy), 0) scale(0.3) rotate(-18deg); }
-      18% { opacity: 1; transform: translate3d(calc(var(--sx) + (var(--tx) - var(--sx)) * 0.22), calc(var(--sy) + (var(--ty) - var(--sy)) * 0.22 - 36px), 0) scale(1.42) rotate(14deg); }
-      55% { opacity: 0.96; transform: translate3d(calc(var(--sx) + (var(--tx) - var(--sx)) * 0.62), calc(var(--sy) + (var(--ty) - var(--sy)) * 0.62 - 14px), 0) scale(1.22) rotate(-12deg); }
-      100% { opacity: 0; transform: translate3d(var(--tx), var(--ty), 0) scale(0.7) rotate(var(--rot)); }
+    @keyframes giftPopSmooth {
+      0% {
+        opacity: 0;
+        transform: translate3d(var(--sx), var(--sy), 0) scale(0.25) rotate(-14deg);
+      }
+      22% {
+        opacity: 1;
+        transform: translate3d(calc(var(--sx) + (var(--tx) - var(--sx)) * 0.32), calc(var(--sy) + (var(--ty) - var(--sy)) * 0.32 - 44px), 0) scale(1.28) rotate(10deg);
+      }
+      65% {
+        opacity: 0.92;
+        transform: translate3d(calc(var(--sx) + (var(--tx) - var(--sx)) * 0.78), calc(var(--sy) + (var(--ty) - var(--sy)) * 0.78 - 16px), 0) scale(1.06) rotate(-8deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(var(--tx), var(--ty), 0) scale(0.65) rotate(var(--rot));
+      }
     }
 
     .giant-heart-pulse { display: inline-block; font-size: 2.1rem; animation: heartbeatText 1.1s ease-in-out infinite; }
@@ -204,21 +217,27 @@
 
     .container { max-width: 760px; margin: auto; padding: 12px; }
 
-    /* ===== BANNER GỘP DUY NHẤT: LỄ HỘI + LỜI CHÀO + THỜI TIẾT + PHÁO HOA ===== */
+    /* ===== BANNER LỄ HỘI (ĐÃ BỎ 3 TAB THÔNG BÁO TRÊN BANNER, TRANG TRÍ GIÁNG SINH & NĂM MỚI ĐẸP HƠN) ===== */
     .unified-festive-banner {
       position: relative;
       overflow: hidden;
       isolation: isolate;
       border-radius: 22px;
-      padding: 13px 15px 14px;
+      padding: 18px 16px 16px;
       margin-bottom: 12px;
-      border: 1.5px solid rgba(255,255,255,0.78);
+      border: 1.5px solid rgba(255, 232, 163, 0.85);
       color: #fff;
-      background: linear-gradient(125deg, #0b5d47 0%, #147a63 38%, #b52b5b 78%, #d9467e 100%);
-      box-shadow: 0 10px 26px rgba(130, 32, 70, 0.24);
+      background:
+        radial-gradient(circle at 14% 18%, rgba(255, 226, 138, 0.24), transparent 42%),
+        radial-gradient(circle at 88% 22%, rgba(255, 148, 194, 0.28), transparent 46%),
+        linear-gradient(125deg, #094d3b 0%, #126b55 36%, #9e2250 76%, #cf3e75 100%);
+      box-shadow: 0 12px 28px rgba(118, 26, 62, 0.24);
     }
     .unified-festive-banner.new-year {
-      background: linear-gradient(125deg, #1d1f54 0%, #5b2d91 42%, #be185d 80%, #f59e0b 100%);
+      background:
+        radial-gradient(circle at 18% 20%, rgba(255, 220, 125, 0.3), transparent 45%),
+        radial-gradient(circle at 84% 25%, rgba(167, 139, 250, 0.32), transparent 48%),
+        linear-gradient(125deg, #171946 0%, #4c2382 42%, #b5175a 80%, #e58e26 100%);
     }
     .unified-festive-banner.classic-mode {
       background: linear-gradient(135deg, #ffffff 0%, var(--bg) 100%);
@@ -228,57 +247,37 @@
     }
     #holidayFireworksCanvas {
       position: absolute; inset: 0; width: 100%; height: 100%;
-      pointer-events: none; z-index: 0; opacity: 0.9;
+      pointer-events: none; z-index: 0; opacity: 0.92;
     }
     .holiday-lights {
-      position: absolute; inset: 0 0 auto; height: 6px; z-index: 2;
-      background: repeating-linear-gradient(90deg, #ffe28a 0 8px, transparent 8px 18px, #ff9eb8 18px 26px, transparent 26px 36px, #7cf2d4 36px 44px, transparent 44px 54px);
-      animation: lightsBlink 1.3s ease-in-out infinite;
+      position: absolute; inset: 0 0 auto; height: 10px; z-index: 2;
+      background:
+        radial-gradient(circle at 9px 5px, #ffe28a 4px, transparent 5px),
+        radial-gradient(circle at 27px 5px, #ff85ad 4px, transparent 5px),
+        radial-gradient(circle at 45px 5px, #7cf2d4 4px, transparent 5px),
+        radial-gradient(circle at 63px 5px, #ffffff 3.5px, transparent 4.5px);
+      background-size: 72px 10px;
+      background-repeat: repeat-x;
+      animation: lightsBlink 1.5s ease-in-out infinite;
     }
-    .festive-top-row {
-      position: relative; z-index: 3;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      margin-bottom: 8px; flex-wrap: wrap;
-    }
-    .festive-badge-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .festive-kicker {
-      font-size: 0.66rem; font-weight: 900; letter-spacing: 1px;
-      padding: 3px 9px; border-radius: 999px;
-      background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.45);
-    }
-    .unified-festive-banner.classic-mode .festive-kicker {
-      background: #ffe0ec; border-color: #f4b6cd; color: var(--primary-dark);
-    }
-    .festive-countdown-pill {
-      font-size: 0.66rem; font-weight: 800;
-      padding: 3px 9px; border-radius: 999px;
-      background: rgba(255, 226, 138, 0.25); border: 1px solid rgba(255, 226, 138, 0.7);
-      color: #fff8d6;
-    }
-    .unified-festive-banner.classic-mode .festive-countdown-pill {
-      background: #fff5f8; border-color: var(--border); color: var(--primary-dark);
-    }
-    .festive-mode-btn {
-      font-size: 0.66rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.65); background: rgba(255,255,255,0.22);
-      color: #fff; cursor: pointer; backdrop-filter: blur(4px);
-    }
-    .unified-festive-banner.classic-mode .festive-mode-btn {
-      background: var(--bg); color: var(--primary-dark); border-color: var(--border);
+    .festive-corner-ornament {
+      position: absolute; right: 10px; bottom: 8px; z-index: 2;
+      font-size: 0.72rem; letter-spacing: 3px; opacity: 0.85;
+      pointer-events: none;
     }
     .festive-main-row {
       position: relative; z-index: 3;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
     .festive-symbol {
-      font-size: 2.35rem; flex: 0 0 auto;
-      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.25));
-      animation: holidayFloat 2.6s ease-in-out infinite;
+      font-size: 2.55rem; flex: 0 0 auto;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.28));
+      animation: holidayFloat 2.8s ease-in-out infinite;
     }
     .greeting-info { display: flex; flex-direction: column; gap: 3px; flex: 1; cursor: pointer; min-width: 0; }
-    .festive-headline { font-family: Georgia, serif; font-size: clamp(0.95rem, 3.8vw, 1.18rem); font-weight: 800; line-height: 1.22; }
-    .greeting-title { font-size: 0.88rem; font-weight: 700; opacity: 0.98; }
-    .greeting-quote { font-size: 0.8rem; font-weight: 600; line-height: 1.35; opacity: 0.95; }
+    .festive-headline { font-family: Georgia, serif; font-size: clamp(1rem, 4vw, 1.24rem); font-weight: 800; line-height: 1.24; text-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+    .greeting-title { font-size: 0.9rem; font-weight: 700; opacity: 0.98; }
+    .greeting-quote { font-size: 0.81rem; font-weight: 600; line-height: 1.38; opacity: 0.95; }
     .greeting-text-sub, .weather-status-text { font-size: 0.72rem; font-weight: 700; opacity: 0.9; }
     .unified-festive-banner.classic-mode .greeting-title { color: var(--primary-dark); }
     .unified-festive-banner.classic-mode .greeting-quote { color: var(--journal-text); }
@@ -359,10 +358,9 @@
     .gift-box-emoji { font-size: 2.5rem; display: inline-block; margin-bottom: 6px; animation: holidayFloat 2.2s ease-in-out infinite; }
     .gift-hero-title { font-size: 1.04rem; font-weight: 800; color: #b52b5b; margin-bottom: 4px; }
     .gift-hero-sub { font-size: 0.8rem; color: var(--muted); margin-bottom: 14px; }
-    .gift-btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn-open-gift-grad { flex: 1.4; min-width: 150px; border: none; border-radius: 14px; padding: 13px 16px; background: linear-gradient(90deg, #f37da6 0%, #c43668 100%); color: #fff; font-size: 0.9rem; font-weight: 800; cursor: pointer; }
-    .btn-heart-rain-toggle { flex: 1; min-width: 130px; border: 1.5px solid #f2a8c4; border-radius: 14px; padding: 11px 12px; background: #fff; color: #b52b5b; font-size: 0.82rem; font-weight: 800; cursor: pointer; }
-    .btn-heart-rain-toggle.active { background: linear-gradient(90deg, #ff5e93, #8b5cf6); color: #fff; border-color: #6d28d9; }
+    .gift-btn-row { display: flex; gap: 8px; justify-content: center; }
+    .btn-open-gift-grad { width: 100%; max-width: 320px; border: none; border-radius: 14px; padding: 13px 16px; background: linear-gradient(90deg, #f37da6 0%, #c43668 100%); color: #fff; font-size: 0.92rem; font-weight: 800; cursor: pointer; box-shadow: 0 6px 16px rgba(196, 54, 104, 0.25); }
+    .btn-open-gift-grad:active { transform: scale(0.97); }
     .gift-hint-pill { margin-top: 12px; background: #fff; border: 1px solid #f5c6d8; border-radius: 12px; padding: 9px 12px; font-size: 0.78rem; font-weight: 600; color: #7c3552; text-align: left; }
     .gift-reveal-card { margin-top: 14px; background: #fff; border: 1.5px solid #f2a8c4; border-radius: 16px; padding: 14px; text-align: center; animation: modalPop 0.24s ease; }
     .gift-sticker-row { display: flex; justify-content: center; gap: 10px; font-size: 1.85rem; margin-bottom: 10px; }
@@ -408,7 +406,6 @@
     .card-title { font-size: 0.92rem; font-weight: 700; margin-bottom: 4px; color: var(--text); }
     .card-time { font-size: 0.72rem; color: var(--muted); }
     .card-desc { font-size: 0.84rem; line-height: 1.5; color: var(--muted); white-space: pre-line; margin-bottom: 8px; }
-    .card-alarm-tag { font-size: 0.75rem; color: var(--danger); font-weight: 700; margin-bottom: 6px; display: inline-block; }
     .card-actions { display: flex; gap: 5px; margin-top: 8px; border-top: 1px solid var(--border); padding-top: 8px; flex-wrap: wrap; }
     .btn-action { flex: 1; min-width: 60px; padding: 7px 4px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); font-size: 0.72rem; font-weight: 600; cursor: pointer; text-align: center; color: var(--text); }
     .btn-edit { background: #fff4e6; color: #9c4215; border-color: #f3c89b; }
@@ -532,7 +529,7 @@
     </div>
     <div class="romantic-stage-bottom">
       <button type="button" class="sticker-close-btn" onclick="cycleRomanticFloatingPhrase()">✨ Đổi câu bay</button>
-      <button type="button" class="sticker-close-btn" style="background:linear-gradient(135deg,#a78bfa,#6d28d9);" onclick="spawnBurstHeartsAndStickers(window.innerWidth/2, window.innerHeight/2, 52)">💖 Tung tim</button>
+      <button type="button" class="sticker-close-btn" style="background:linear-gradient(135deg,#a78bfa,#6d28d9);" onclick="spawnBurstHeartsAndFlowers(window.innerWidth/2, window.innerHeight/2, 34)">💖 Tung tim &amp; hoa</button>
       <button type="button" class="romantic-stage-close-btn" onclick="closeRomanticLetterEffect()">Đóng</button>
     </div>
   </div>
@@ -572,23 +569,16 @@
   </header>
 
   <div class="container">
-    <!-- Banner gộp: Lễ hội + Lời chào + Thời tiết + Pháo hoa -->
+    <!-- Banner lễ hội sạch sẽ, không còn 3 tab thông báo trên banner -->
     <section class="unified-festive-banner" id="holidayGreetingBanner" aria-live="polite">
       <canvas id="holidayFireworksCanvas" aria-hidden="true"></canvas>
       <div class="holiday-lights" id="holidayLights" aria-hidden="true"></div>
-
-      <div class="festive-top-row">
-        <div class="festive-badge-group">
-          <span class="festive-kicker" id="holidayKicker">MERRY CHRISTMAS · NEW YEAR</span>
-          <span class="festive-countdown-pill" id="holidayCountdownPill">🎄 Đang tính...</span>
-        </div>
-        <button type="button" class="festive-mode-btn" id="festiveModeBtn" onclick="cycleHolidayMode()" title="Chuyển chế độ trang trí lễ hội">🎆 Tự động</button>
-      </div>
+      <div class="festive-corner-ornament" id="holidayOrnament" aria-hidden="true">✦ ❄️ 🎄 ✨ ❄️ ✦</div>
 
       <div class="festive-main-row">
         <div class="festive-symbol" id="holidaySymbol" aria-hidden="true">🎄</div>
         <div class="greeting-info" onclick="cycleGreetingText()" title="Chạm để đổi câu chúc yêu thương">
-          <div class="festive-headline" id="holidayTitle">Giáng Sinh &amp; Năm Mới rực rỡ, Ái Nhuy! 🎆</div>
+          <div class="festive-headline" id="holidayTitle">Giáng Sinh rực rỡ &amp; an lành, Ái Nhuy! 🎄</div>
           <div class="greeting-title" id="greetingUser">Đang tải lời chúc...</div>
           <div class="greeting-quote" id="greetingMessage">Đang tải thông điệp...</div>
           <div class="greeting-text-sub" id="greetingDateLabel">Đang tải ngày...</div>
@@ -781,14 +771,13 @@
           <div class="gift-hero-box" id="giftHeroBox">
             <div class="gift-box-emoji">🎁</div>
             <div class="gift-hero-title">Hộp quà bất ngờ cho Ái Nhuy</div>
-            <div class="gift-hero-sub">Mỗi lần mở là một câu hỏi nhỏ hoặc lời nhắn thương thương</div>
+            <div class="gift-hero-sub">Mỗi lần mở là hoa và trái tim nảy lên mượt mà cùng lời nhắn thương thương</div>
             <div class="gift-btn-row">
               <button type="button" class="btn-open-gift-grad" onclick="openSurpriseGift(event)">🎀 Mở quà ngay</button>
-              <button type="button" class="btn-heart-rain-toggle" id="btnHeartRainToggle" onclick="toggleContinuousGiftHearts()">💞 Mưa tim: Tắt</button>
             </div>
             <div class="gift-hint-pill" id="giftSmallHint">🍵 Gợi ý nhỏ: Pha một ly nước ấm hoặc ăn món yêu thích để nạp lại năng lượng nhé!</div>
             <div class="gift-reveal-card" id="giftRevealCard" style="display:none;">
-              <div class="gift-sticker-row" id="giftStickerRow">💖 🥰 🧸 🌸 😘</div>
+              <div class="gift-sticker-row" id="giftStickerRow">💖 🌸 🥰 🌷 😘</div>
               <div id="giftRevealTitle" style="font-size:0.95rem; font-weight:800; color:#b52b5b; margin-bottom:6px;"></div>
               <div id="giftRevealCheer" style="font-size:0.84rem; font-weight:700; color:#7c2747; line-height:1.45; margin-bottom:6px;"></div>
               <div id="giftRevealQuestion" style="font-size:0.8rem; color:#5a263a; background:#fff5f8; border:1px dashed #f4b7ce; border-radius:12px; padding:8px 10px;"></div>
@@ -901,7 +890,6 @@
         const el = document.getElementById(id); if (el) el.style.display = 'none';
       });
       stopRomanticPhraseLoop();
-      stopContinuousGiftHearts();
       const burstLayer = document.getElementById('giftBurstLayer');
       if (burstLayer) burstLayer.replaceChildren();
     }
@@ -945,92 +933,64 @@
       }
     }
 
-    // --- Hoa rơi nền ---
+    // --- Hoa rơi nền nhẹ ---
     function createFallingLeaves() {
-      const leafChars = ['🌸', '💕', '💖', '✨', '🌷'];
+      const leafChars = ['🌸', '🌷', '🌺'];
       setInterval(() => {
-        if (document.hidden || document.querySelectorAll('.falling-leaf').length >= 12) return;
+        if (document.hidden || document.querySelectorAll('.falling-leaf').length >= 8) return;
         const leaf = document.createElement('div');
         leaf.className = 'falling-leaf';
         leaf.textContent = leafChars[Math.floor(Math.random() * leafChars.length)];
         leaf.style.left = (Math.random() * 96) + 'vw';
-        leaf.style.fontSize = (Math.random() * 10 + 13) + 'px';
-        const duration = Math.random() * 4 + 7;
+        leaf.style.fontSize = (Math.random() * 8 + 13) + 'px';
+        const duration = Math.random() * 4 + 8;
         leaf.style.animationDuration = duration + 's';
         leaf.addEventListener('animationend', () => leaf.remove(), { once: true });
         document.body.appendChild(leaf);
-      }, 1200);
+      }, 1700);
     }
     createFallingLeaves();
 
-    // --- Hiệu ứng tim & hoa bật ra nảy nở liên tục, mượt ---
+    // --- Chỉ nảy lên hoa và trái tim, mượt mà, không giật (không mưa tim) ---
     let giftBurstTimers = [];
-    let continuousHeartTimer = null;
-    let isContinuousHeartActive = false;
 
-    function spawnBurstHeartsAndStickers(originX, originY, count = 48) {
+    function spawnBurstHeartsAndFlowers(originX, originY, count = 26) {
       const layer = document.getElementById('giftBurstLayer');
       if (!layer || document.hidden) return;
       while (giftBurstTimers.length) clearTimeout(giftBurstTimers.pop());
 
-      const stickers = ['💖','💘','💕','❤️','💗','💓','🩷','💝','🌸','🌷','🌹','🌺','✨','⭐','🎄','🎆'];
+      const flowerAndHeartPool = ['💖', '💘', '💕', '❤️', '💗', '💓', '🩷', '💝', '🌸', '🌷', '🌹', '🌺', '🌻'];
       const vw = Math.max(320, window.innerWidth || document.documentElement.clientWidth);
       const vh = Math.max(480, window.innerHeight || document.documentElement.clientHeight);
       const cx = typeof originX === 'number' ? originX : vw / 2;
       const cy = typeof originY === 'number' ? originY : vh * 0.56;
 
-      const waves = [count, Math.round(count * 0.85), Math.round(count * 0.7)];
-      waves.forEach((waveCount, waveIndex) => {
-        const timerId = window.setTimeout(() => {
-          if (document.hidden) return;
-          while (layer.children.length > 240) layer.firstElementChild?.remove();
-          const frag = document.createDocumentFragment();
-          const total = Math.min(80, Math.max(18, waveCount));
-          for (let i = 0; i < total; i++) {
-            const el = document.createElement('div');
-            el.className = 'gift-burst-item';
-            el.textContent = stickers[(i + waveIndex * 5 + Math.floor(Math.random() * stickers.length)) % stickers.length];
-            el.style.setProperty('--sx', `${(cx + (Math.random() - 0.5) * 90).toFixed(0)}px`);
-            el.style.setProperty('--sy', `${(cy + (Math.random() - 0.5) * 44).toFixed(0)}px`);
-            el.style.setProperty('--tx', `${(Math.random() * (vw - 28)).toFixed(0)}px`);
-            el.style.setProperty('--ty', `${(Math.random() * (vh - 28)).toFixed(0)}px`);
-            el.style.setProperty('--rot', `${((Math.random() - 0.5) * 520).toFixed(0)}deg`);
-            el.style.setProperty('--dur', `${(2.35 + Math.random() * 0.85).toFixed(2)}s`);
-            el.style.fontSize = `${(Math.random() * 1.15 + 1.2).toFixed(2)}rem`;
-            el.addEventListener('animationend', () => el.remove(), { once: true });
-            frag.appendChild(el);
-          }
-          layer.appendChild(frag);
-        }, waveIndex * 260);
-        giftBurstTimers.push(timerId);
+      requestAnimationFrame(() => {
+        if (document.hidden) return;
+        while (layer.children.length > 90) layer.firstElementChild?.remove();
+        const frag = document.createDocumentFragment();
+        const total = Math.min(36, Math.max(12, count));
+        for (let i = 0; i < total; i++) {
+          const el = document.createElement('div');
+          el.className = 'gift-burst-item';
+          el.textContent = flowerAndHeartPool[i % flowerAndHeartPool.length];
+          const angle = (Math.PI * 2 * i) / total + (Math.random() - 0.5) * 0.35;
+          const radiusX = vw * (0.18 + Math.random() * 0.34);
+          const radiusY = vh * (0.18 + Math.random() * 0.32);
+          const tx = Math.min(vw - 32, Math.max(8, cx + Math.cos(angle) * radiusX));
+          const ty = Math.min(vh - 32, Math.max(8, cy + Math.sin(angle) * radiusY - 36));
+          el.style.setProperty('--sx', `${(cx + (Math.random() - 0.5) * 32).toFixed(0)}px`);
+          el.style.setProperty('--sy', `${(cy + (Math.random() - 0.5) * 20).toFixed(0)}px`);
+          el.style.setProperty('--tx', `${tx.toFixed(0)}px`);
+          el.style.setProperty('--ty', `${ty.toFixed(0)}px`);
+          el.style.setProperty('--rot', `${((Math.random() - 0.5) * 180).toFixed(0)}deg`);
+          el.style.setProperty('--dur', `${(1.55 + Math.random() * 0.45).toFixed(2)}s`);
+          el.style.fontSize = `${(Math.random() * 0.65 + 1.25).toFixed(2)}rem`;
+          el.addEventListener('animationend', () => el.remove(), { once: true });
+          frag.appendChild(el);
+        }
+        layer.appendChild(frag);
       });
-    }
-
-    function toggleContinuousGiftHearts() {
-      if (isContinuousHeartActive) {
-        stopContinuousGiftHearts();
-        showToast('Đã tắt mưa tim liên tục');
-      } else {
-        isContinuousHeartActive = true;
-        const btn = document.getElementById('btnHeartRainToggle');
-        if (btn) { btn.classList.add('active'); btn.textContent = '💞 Mưa tim: Bật'; }
-        const hero = document.getElementById('giftHeroBox');
-        const rect = hero ? hero.getBoundingClientRect() : null;
-        const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
-        const y = rect ? rect.top + rect.height / 2 : window.innerHeight * 0.55;
-        spawnBurstHeartsAndStickers(x, y, 36);
-        continuousHeartTimer = setInterval(() => {
-          if (!document.hidden) spawnBurstHeartsAndStickers(x, y, 28);
-        }, 1250);
-        showToast('Đang bật mưa tim & hoa nảy nở liên tục 💖');
-      }
-    }
-
-    function stopContinuousGiftHearts() {
-      isContinuousHeartActive = false;
-      if (continuousHeartTimer) { clearInterval(continuousHeartTimer); continuousHeartTimer = null; }
-      const btn = document.getElementById('btnHeartRainToggle');
-      if (btn) { btn.classList.remove('active'); btn.textContent = '💞 Mưa tim: Tắt'; }
     }
 
     // --- Dữ liệu chính ---
@@ -1152,31 +1112,10 @@
       renderWeatherIcon(weatherStates[currentWeatherIndex].type, weatherStates[currentWeatherIndex].label);
     }
 
-    // --- Lễ hội Giáng Sinh / Năm Mới + Pháo hoa Canvas + Tuyết rơi dày ---
+    // --- Trang trí Giáng Sinh & Năm Mới đẹp hơn (Pháo hoa 2 lớp + Tuyết rơi + Dây đèn) ---
     let holidaySnowTimer = null;
     let fireworksRafId = null;
     let holidayMode = safeStorageGet('ainhuy_holiday_mode', 'auto');
-
-    function cycleHolidayMode() {
-      const order = ['auto', 'xmas', 'newyear', 'off'];
-      holidayMode = order[(order.indexOf(holidayMode) + 1) % order.length];
-      safeStorageSet('ainhuy_holiday_mode', holidayMode);
-      initHolidayWelcome();
-    }
-
-    function updateHolidayCountdown() {
-      const pill = document.getElementById('holidayCountdownPill');
-      if (!pill) return;
-      const now = new Date();
-      const y = now.getFullYear();
-      const xmas = new Date(y, 11, 25, 0, 0, 0);
-      const newYear = new Date(y + 1, 0, 1, 0, 0, 0);
-      const target = now <= xmas ? xmas : newYear;
-      const diffMs = Math.max(0, target - now);
-      const days = Math.floor(diffMs / 86400000);
-      const hours = Math.floor((diffMs % 86400000) / 3600000);
-      pill.textContent = target === xmas ? `🎄 Còn ${days}n ${hours}g tới Noel` : `🎆 Còn ${days}n ${hours}g tới Năm Mới`;
-    }
 
     function startFestiveFireworks(isNewYear) {
       stopFestiveFireworks();
@@ -1189,8 +1128,8 @@
       let w = 0, h = 0;
       const particles = [];
       const palette = isNewYear
-        ? ['#ffe28a', '#ff6b9d', '#7cf2d4', '#c084fc', '#ff9e64']
-        : ['#ffe28a', '#ff5e8e', '#5ef2c8', '#ffffff', '#ff9ec2'];
+        ? ['#ffe28a', '#ff6b9d', '#7cf2d4', '#c084fc', '#ff9e64', '#ffffff']
+        : ['#ffe28a', '#ff5e8e', '#5ef2c8', '#ffffff', '#ff9ec2', '#ffd166'];
 
       function resize() {
         const rect = banner.getBoundingClientRect();
@@ -1206,13 +1145,19 @@
 
       function burst(bx, by) {
         const color = palette[Math.floor(Math.random() * palette.length)];
-        const count = 22;
+        const count = 26;
         for (let i = 0; i < count; i++) {
-          const angle = (Math.PI * 2 * i) / count + Math.random() * 0.25;
-          const speed = 1.2 + Math.random() * 2.6;
+          const angle = (Math.PI * 2 * i) / count + Math.random() * 0.22;
+          const speed = 1.0 + Math.random() * 2.5;
           particles.push({
-            x: bx, y: by, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-            life: 1, decay: 0.018 + Math.random() * 0.015, color, size: 1.8 + Math.random() * 1.8
+            x: bx, y: by,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 1,
+            decay: 0.015 + Math.random() * 0.014,
+            color,
+            size: 1.5 + Math.random() * 2.1,
+            sparkle: i % 3 === 0
           });
         }
       }
@@ -1221,18 +1166,26 @@
       function tick() {
         if (!document.hidden) {
           ctx.clearRect(0, 0, w, h);
-          if (frame % 32 === 0 && particles.length < 180) {
-            burst(w * (0.16 + Math.random() * 0.68), h * (0.18 + Math.random() * 0.45));
+          if (frame % 36 === 0 && particles.length < 190) {
+            burst(w * (0.16 + Math.random() * 0.68), h * (0.2 + Math.random() * 0.42));
           }
           for (let i = particles.length - 1; i >= 0; i--) {
             const p = particles[i];
-            p.x += p.vx; p.y += p.vy; p.vy += 0.032; p.life -= p.decay;
+            p.x += p.vx; p.y += p.vy; p.vy += 0.028; p.life -= p.decay;
             if (p.life <= 0) { particles.splice(i, 1); continue; }
             ctx.globalAlpha = Math.max(0, p.life);
             ctx.fillStyle = p.color;
             ctx.beginPath();
             ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
             ctx.fill();
+            if (p.sparkle && p.life > 0.45) {
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 0.8;
+              ctx.beginPath();
+              ctx.moveTo(p.x - p.size * 2, p.y);
+              ctx.lineTo(p.x + p.size * 2, p.y);
+              ctx.stroke();
+            }
           }
           ctx.globalAlpha = 1;
           frame++;
@@ -1252,8 +1205,8 @@
       const now = new Date();
       const month = now.getMonth(), day = now.getDate();
       const banner = document.getElementById('holidayGreetingBanner');
-      const modeBtn = document.getElementById('festiveModeBtn');
       const lights = document.getElementById('holidayLights');
+      const ornament = document.getElementById('holidayOrnament');
       if (!banner) return;
 
       let activeMode = holidayMode;
@@ -1264,9 +1217,6 @@
         else activeMode = 'off';
       }
 
-      const modeLabels = { auto: '🎆 Tự động', xmas: '🎄 Noel', newyear: '🥂 Năm Mới', off: '🌸 Thường' };
-      if (modeBtn) modeBtn.textContent = modeLabels[holidayMode] || '🎆 Tự động';
-
       const isFestive = activeMode !== 'off';
       const isNewYear = activeMode === 'newyear';
 
@@ -1274,14 +1224,13 @@
       banner.classList.toggle('new-year', isNewYear);
       if (lights) lights.style.display = isFestive ? 'block' : 'none';
 
-      const kicker = document.getElementById('holidayKicker');
       const title = document.getElementById('holidayTitle');
       const symbol = document.getElementById('holidaySymbol');
 
       if (!isFestive) {
-        if (kicker) kicker.textContent = 'DAILY LOVE BANNER';
         if (title) title.textContent = 'Chúc Ái Nhuy một ngày thật đẹp 💕';
         if (symbol) symbol.textContent = '🌸';
+        if (ornament) ornament.textContent = '✦ 🌸 ✨ 💕 🌸 ✦';
         stopFestiveFireworks();
         if (holidaySnowTimer) { clearInterval(holidaySnowTimer); holidaySnowTimer = null; }
         document.querySelectorAll('.holiday-snow').forEach(n => n.remove());
@@ -1289,35 +1238,34 @@
       }
 
       if (isNewYear) {
-        if (kicker) kicker.textContent = 'HAPPY NEW YEAR · FIREWORKS';
         if (title) title.textContent = 'Chào năm mới rực rỡ, Ái Nhuy! 🎆';
         if (symbol) symbol.textContent = '🥂';
+        if (ornament) ornament.textContent = '✦ 🎆 ✨ 🥂 ✨ 🎆 ✦';
       } else {
-        if (kicker) kicker.textContent = 'MERRY CHRISTMAS · SEASON OF LOVE';
         if (title) title.textContent = 'Giáng Sinh rực rỡ & an lành, Ái Nhuy! 🎄';
         if (symbol) symbol.textContent = '🎅🏻';
+        if (ornament) ornament.textContent = '✦ ❄️ 🎄 🎁 ❄️ ✦';
       }
 
-      updateHolidayCountdown();
       startFestiveFireworks(isNewYear);
 
       if (!holidaySnowTimer) {
-        const flakes = ['❄', '❅', '✦', '✨', '❄️'];
+        const flakes = ['❄', '❅', '✦', '✨'];
         holidaySnowTimer = setInterval(() => {
-          if (document.hidden || document.querySelectorAll('.holiday-snow').length >= 42) return;
+          if (document.hidden || document.querySelectorAll('.holiday-snow').length >= 34) return;
           const flake = document.createElement('span');
           flake.className = 'holiday-snow';
           flake.textContent = flakes[Math.floor(Math.random() * flakes.length)];
           flake.style.left = `${Math.random() * 98}vw`;
-          flake.style.fontSize = `${10 + Math.random() * 14}px`;
+          flake.style.fontSize = `${10 + Math.random() * 13}px`;
           flake.style.color = Math.random() > 0.35 ? '#ffffff' : '#ffe28a';
-          flake.style.opacity = `${0.55 + Math.random() * 0.45}`;
-          flake.style.setProperty('--drift', `${(Math.random() - 0.5) * 180}px`);
-          const duration = 5.5 + Math.random() * 5.5;
+          flake.style.opacity = `${0.55 + Math.random() * 0.42}`;
+          flake.style.setProperty('--drift', `${(Math.random() - 0.5) * 160}px`);
+          const duration = 5.8 + Math.random() * 5.2;
           flake.style.animationDuration = `${duration}s`;
           flake.addEventListener('animationend', () => flake.remove(), { once: true });
           document.body.appendChild(flake);
-        }, 210);
+        }, 240);
       }
     }
 
@@ -1330,7 +1278,6 @@
       buildGreetingList(now, 'keep');
       const jDate = document.getElementById('journalDate');
       if (jDate && !jDate.value) jDate.value = `${y}-${m}-${d}`;
-      updateHolidayCountdown();
     }
 
     // --- Tab & Quà QR ---
@@ -1349,8 +1296,8 @@
     }
 
     const surpriseGiftPool = [
-      { stickers: "💖 🥰 🧸 🌸 😘", cheer: "Chúc Ái Nhuy hôm nay cười thật tươi, mọi việc đều suôn sẻ và luôn được cưng chiều hết mực! 💕", question: "Câu hỏi nhỏ: Nếu hôm nay được nhận 1 món quà bất ngờ từ anh, em thích trà sữa, đồ ăn vặt hay 1 cái ôm thật chặt?" },
-      { stickers: "✨ 💘 🍓 🥳 💞", cheer: "Hôm nay cô bé của anh đỉnh lắm luôn! Làm gì cũng gọn gàng, năng lượng ngập tràn nha! ⚡💖", question: "Câu hỏi nhỏ: Điều đáng yêu nhất khiến em mỉm cười trong tuần này là gì vậy nhỉ?" }
+      { stickers: "💖 🌸 🥰 🌷 😘", cheer: "Chúc Ái Nhuy hôm nay cười thật tươi, mọi việc đều suôn sẻ và luôn được cưng chiều hết mực! 💕", question: "Câu hỏi nhỏ: Nếu hôm nay được nhận 1 món quà bất ngờ từ anh, em thích trà sữa, đồ ăn vặt hay 1 cái ôm thật chặt?" },
+      { stickers: "🌺 💘 🌹 🥳 💞", cheer: "Hôm nay cô bé của anh đỉnh lắm luôn! Làm gì cũng gọn gàng, năng lượng ngập tràn nha! ⚡💖", question: "Câu hỏi nhỏ: Điều đáng yêu nhất khiến em mỉm cười trong tuần này là gì vậy nhỉ?" }
     ];
     let giftOpenCounter = 0;
     let sharedWishes = safeJsonParse(safeStorageGet('ainhuy_shared_wishes_v1', 'null'), null);
@@ -1379,7 +1326,7 @@
       document.getElementById('giftRevealQuestion').textContent = item.question;
       document.getElementById('giftRevealCard').style.display = 'block';
       const rect = ev?.currentTarget?.getBoundingClientRect();
-      spawnBurstHeartsAndStickers(rect ? rect.left + rect.width / 2 : window.innerWidth / 2, rect ? rect.top + rect.height / 2 : window.innerHeight / 2, 52);
+      spawnBurstHeartsAndFlowers(rect ? rect.left + rect.width / 2 : window.innerWidth / 2, rect ? rect.top + rect.height / 2 : window.innerHeight * 0.55, 28);
     }
 
     function renderSharedWishList() {
@@ -1752,7 +1699,6 @@
       renderSharedWishList();
       checkHashMessageOnLoad();
       requestWakeLock();
-      setInterval(updateHolidayCountdown, 60000);
     });
   </script>
 </body>

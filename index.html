@@ -33,9 +33,10 @@
           ]
         };
         const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
         const linkEl = document.createElement('link');
         linkEl.rel = 'manifest';
-        linkEl.href = URL.createObjectURL(manifestBlob);
+        linkEl.href = manifestUrl;
         document.head.appendChild(linkEl);
       } catch (_) {}
     })();
@@ -61,9 +62,8 @@
   <script>
     (function setupAntiCopyAndInspect() {
       const blockEvent = e => {
-        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') && (e.type === 'selectstart' || e.type === 'copy')) {
-          return;
-        }
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') && e.type === 'selectstart') return;
+        if (e.type === 'copy' && e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
         e.preventDefault();
         return false;
       };
@@ -85,6 +85,10 @@
           return false;
         }
       }, { capture: true });
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', window.location.href);
+        window.onpopstate = function () { window.history.go(1); };
+      }
     })();
   </script>
 
@@ -107,227 +111,142 @@
       --journal-text: #a62c58;
       --header-grad: linear-gradient(120deg, #c93368 0%, #eb5c8d 55%, #ff85ad 100%);
     }
-
     body[data-theme="lavender"] {
-      --primary: #8b5cf6; --primary-dark: #6d28d9; --accent: #a78bfa; --bg: #f6f3ff;
-      --bg-grad: linear-gradient(165deg, #ede7ff 0%, #faf8ff 50%, #ffeef6 100%);
+      --primary: #8b5cf6; --primary-dark: #6d28d9; --accent: #a78bfa;
+      --bg: #f6f3ff; --bg-grad: linear-gradient(165deg, #ede7ff 0%, #faf8ff 50%, #ffeef6 100%);
       --text: #2c1d4a; --muted: #674ea7; --border: #dcd2fa;
       --journal-bg: #f5f0ff; --journal-border: #d6c9fa; --journal-text: #5b21b6;
       --header-grad: linear-gradient(120deg, #6d28d9 0%, #8b5cf6 55%, #a78bfa 100%);
     }
-
     body[data-theme="peach"] {
-      --primary: #e87a5d; --primary-dark: #b84a27; --accent: #ffa07a; --bg: #fff7f2;
-      --bg-grad: linear-gradient(165deg, #ffeadf 0%, #fffaf7 50%, #fff0f5 100%);
+      --primary: #e87a5d; --primary-dark: #b84a27; --accent: #ffa07a;
+      --bg: #fff7f2; --bg-grad: linear-gradient(165deg, #ffeadf 0%, #fffaf7 50%, #fff0f5 100%);
       --text: #3e2219; --muted: #855242; --border: #fad3c2;
       --journal-bg: #fff4ee; --journal-border: #f7cbb8; --journal-text: #9e3d1e;
       --header-grad: linear-gradient(120deg, #c85232 0%, #e87a5d 55%, #ffa07a 100%);
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: var(--bg-grad); color: var(--text); padding-bottom: 90px; min-height: 100vh; overflow-x: hidden; }
 
-    #lockScreen { position: fixed; inset: 0; z-index: 99999; background: linear-gradient(135deg, #ff8fb3 0%, #e85d8a 52%, #b86adf 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; color: white; text-align: center; }
-    .lock-box { background: rgba(255, 250, 252, 0.97); padding: 22px 18px; border-radius: 26px; width: 100%; max-width: 340px; box-shadow: 0 14px 36px rgba(145, 36, 78, 0.28); color: var(--text); border: 1.5px solid #f7c7d9; }
-    .lock-brand-title { font-size: 1.45rem; font-weight: 800; font-family: "Times New Roman", Times, serif; font-style: italic; background: linear-gradient(45deg, #c22b60, #ff5e93, #8b5cf6, #e8437a); background-size: 300% 300%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: gradientShift 5s ease infinite; margin-bottom: 6px; }
-    .romantic-display-box { font-size: 1.15rem; font-weight: 800; font-family: "Times New Roman", Times, serif; font-style: italic; min-height: 36px; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 6px; color: #c22b60; }
+    #lockScreen { position: fixed; inset: 0; z-index: 99999; background: linear-gradient(135deg, #ff8fb3 0%, #e85d8a 52%, #b86adf 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; color: white; text-align: center; will-change: opacity, transform; }
+    .lock-box { background: rgba(255, 250, 252, 0.97); padding: 22px 18px; border-radius: 26px; width: 100%; max-width: 340px; box-shadow: 0 14px 36px rgba(145, 36, 78, 0.28); color: var(--text); border: 1.5px solid #f7c7d9; transform: translateZ(0); }
+    .lock-brand-title { font-size: 1.45rem; font-weight: 800; font-family: "Times New Roman", Times, serif; font-style: italic; background: linear-gradient(45deg, #c22b60, #ff5e93, #8b5cf6, #e8437a); background-size: 300% 300%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: gradientShift 5s ease infinite; margin-bottom: 6px; letter-spacing: 0.6px; }
+    .romantic-display-box { font-size: 1.15rem; font-weight: 800; font-family: "Times New Roman", Times, serif; font-style: italic; min-height: 36px; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 6px; color: #c22b60; letter-spacing: 0.4px; text-align: center; padding: 0 4px; line-height: 1.3; }
+    @keyframes heartbeatText { 0%, 100% { transform: scale(1); } 25% { transform: scale(1.18); } 50% { transform: scale(0.95); } 75% { transform: scale(1.22); } }
+
+    #romanticPhotoModal, #stickerShowcaseModal, #funModal { display: none; position: fixed; inset: 0; z-index: 100001; background: rgba(68, 22, 40, 0.72); backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 18px; }
+    .romantic-modal-card, .sticker-showcase-card { background: linear-gradient(160deg, #fffafd 0%, #ffe8f1 100%); border: 2px solid #f39ab9; border-radius: 28px; padding: 22px 18px; max-width: 360px; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; box-shadow: 0 20px 50px rgba(120, 24, 62, 0.35); animation: modalPop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .quest-badge { display: inline-block; background: #ffe0ec; color: var(--primary-dark); border: 1px solid #f5b4cc; font-size: 0.72rem; font-weight: 800; padding: 4px 12px; border-radius: 999px; margin-bottom: 10px; }
+    .sticker-enlarged-img { width: 215px; height: 215px; max-width: 78vw; max-height: 78vw; object-fit: contain; border-radius: 22px; background: #ffffff; padding: 10px; border: 2px solid #f7c6d8; margin-bottom: 16px; animation: heartbeatText 1.6s ease-in-out infinite; }
+    .sticker-caption-below { font-size: 1.02rem; font-weight: 700; color: #7a1c42; line-height: 1.52; background: rgba(255, 255, 255, 0.95); border: 1.5px solid #f7c8da; border-radius: 16px; padding: 14px 15px; width: 100%; margin-bottom: 16px; }
+    .sticker-close-btn { background: linear-gradient(135deg, #ff6b9d, #c93368); color: #ffffff; border: none; padding: 10px 18px; border-radius: 14px; font-weight: 700; font-size: 0.85rem; cursor: pointer; touch-action: manipulation; }
+    @keyframes modalPop { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    .romantic-modal-img { width: 100%; max-height: 360px; object-fit: contain; border-radius: 20px; border: 2px solid #f29ab9; margin: 0 auto 12px auto; display: block; background: #fff5f8; }
+    .romantic-modal-title { font-size: 1.3rem; font-weight: 800; color: var(--primary-dark); margin-bottom: 10px; font-family: "Times New Roman", Times, serif; font-style: italic; }
+    .romantic-modal-btn { background: linear-gradient(135deg, #ff6b9d, #c93368); color: white; border: none; padding: 10px 24px; border-radius: 14px; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
+
     .passcode-dots { display: flex; justify-content: center; gap: 11px; margin-bottom: 16px; }
     .dot { width: 13px; height: 13px; border-radius: 50%; border: 2px solid #e85d8a; background: #fffafd; transition: transform 0.1s ease, background-color 0.1s ease; }
     .dot.filled { background: #e85d8a; transform: scale(1.12); }
     .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .key-btn { background: #fff0f5; border: 1px solid #f6c4d6; font-size: 1.08rem; font-weight: 700; color: #b52b5b; padding: 10px 0; border-radius: 12px; cursor: pointer; touch-action: manipulation; }
     .key-btn:active { background: #e85d8a; color: #fff; transform: scale(0.95); }
-
-    @keyframes gradientShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
     @keyframes flowerSpin { 0% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(180deg) scale(1.12); } 100% { transform: rotate(360deg) scale(1); } }
-    @keyframes heartbeatText { 0%, 100% { transform: scale(1); } 25% { transform: scale(1.15); } 50% { transform: scale(0.96); } 75% { transform: scale(1.18); } }
-    @keyframes modalPop { 0% { transform: scale(0.92); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-    @keyframes holidayFloat { 0%,100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-5px) rotate(5deg); } }
-    @keyframes lightsBlink { 0%,100% { opacity: 1; filter: drop-shadow(0 0 6px rgba(255,226,138,0.85)); } 50% { opacity: 0.52; filter: drop-shadow(0 0 2px rgba(255,158,184,0.45)); } }
-    @keyframes holidaySnowFall { to { transform: translate3d(var(--drift), 112vh, 0) rotate(320deg); opacity: 0.1; } }
-
     .flower-icon-spin { display: inline-block; animation: flowerSpin 7s linear infinite; font-size: 1.08rem; }
 
-    #romanticPhotoModal, #stickerShowcaseModal, #funModal {
-      display: none; position: fixed; inset: 0; z-index: 100000;
-      background: rgba(68, 22, 40, 0.76); backdrop-filter: blur(8px);
-      align-items: center; justify-content: center; padding: 16px;
-    }
-    .romantic-modal-card, .sticker-showcase-card {
-      background: linear-gradient(160deg, #fffafd 0%, #ffe8f1 100%);
-      border: 2px solid #f39ab9; border-radius: 26px; padding: 22px 18px;
-      max-width: 360px; width: 100%; display: flex; flex-direction: column;
-      align-items: center; text-align: center; box-shadow: 0 18px 46px rgba(120, 24, 62, 0.35);
-      animation: modalPop 0.22s ease;
-    }
-    .romantic-modal-img { width: 100%; max-height: 360px; object-fit: contain; border-radius: 20px; border: 2px solid #f29ab9; margin-bottom: 12px; background: #fff5f8; }
-    .romantic-modal-title { font-size: 1.28rem; font-weight: 800; color: var(--primary-dark); margin-bottom: 10px; font-family: "Times New Roman", Times, serif; font-style: italic; }
-    .sticker-enlarged-img { width: 215px; height: 215px; max-width: 78vw; object-fit: contain; border-radius: 22px; background: #fff; padding: 10px; border: 2px solid #f7c6d8; margin-bottom: 14px; animation: heartbeatText 1.6s ease-in-out infinite; }
-    .sticker-caption-below { font-size: 0.98rem; font-weight: 700; color: #7a1c42; line-height: 1.5; background: rgba(255,255,255,0.95); border: 1.5px solid #f7c8da; border-radius: 16px; padding: 13px 14px; width: 100%; margin-bottom: 14px; }
-    .quest-badge { display: inline-block; background: #ffe0ec; color: var(--primary-dark); border: 1px solid #f5b4cc; font-size: 0.72rem; font-weight: 800; padding: 4px 12px; border-radius: 999px; margin-bottom: 10px; }
-    .sticker-close-btn, .romantic-modal-btn { background: linear-gradient(135deg, #ff6b9d, #c93368); color: #fff; border: none; padding: 10px 18px; border-radius: 14px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
-
-    /* Hoa rơi nền nhẹ */
-    .falling-leaf { position: fixed; top: -10vh; z-index: 95; pointer-events: none; will-change: transform, opacity; animation: fallLeaf linear forwards; }
+    .falling-leaf { position: fixed; top: -10vh; z-index: 999; pointer-events: none; animation: fallLeaf linear infinite; opacity: 0.78; }
     @keyframes fallLeaf {
-      0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0.82; }
-      100% { transform: translate3d(4vw, 112vh, 0) rotate(320deg); opacity: 0.06; }
+      0% { transform: translateY(0vh) translateX(0vw) rotate(0deg); opacity: 0.8; }
+      50% { transform: translateY(55vh) translateX(10vw) rotate(180deg); opacity: 0.6; }
+      100% { transform: translateY(110vh) translateX(-8vw) rotate(360deg); opacity: 0.08; }
     }
 
-    /* Hiệu ứng hoa & trái tim nảy lên mượt mà, không giật (chỉ bật khi mở quà / tung tim) */
+    /* Lớp phủ thác tim & hoa 400 hạt */
     #giftBurstLayer {
       position: fixed; inset: 0; width: 100vw; height: 100vh;
       overflow: hidden; pointer-events: none; z-index: 100005;
-      contain: strict; transform: translateZ(0);
+      contain: layout style size;
     }
     .gift-burst-item {
       position: absolute; left: 0; top: 0; pointer-events: none; line-height: 1;
       will-change: transform, opacity;
-      animation: giftPopSmooth var(--dur, 1.85s) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: giftWaterfallBounce var(--dur, 2.4s) cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    @keyframes giftPopSmooth {
-      0% {
-        opacity: 0;
-        transform: translate3d(var(--sx), var(--sy), 0) scale(0.25) rotate(-14deg);
-      }
-      22% {
-        opacity: 1;
-        transform: translate3d(calc(var(--sx) + (var(--tx) - var(--sx)) * 0.32), calc(var(--sy) + (var(--ty) - var(--sy)) * 0.32 - 44px), 0) scale(1.28) rotate(10deg);
-      }
-      65% {
-        opacity: 0.92;
-        transform: translate3d(calc(var(--sx) + (var(--tx) - var(--sx)) * 0.78), calc(var(--sy) + (var(--ty) - var(--sy)) * 0.78 - 16px), 0) scale(1.06) rotate(-8deg);
-      }
-      100% {
-        opacity: 0;
-        transform: translate3d(var(--tx), var(--ty), 0) scale(0.65) rotate(var(--rot));
-      }
+    @keyframes giftWaterfallBounce {
+      0% { opacity: 0; transform: translate3d(var(--sx), var(--sy), 0) scale(0.35) rotate(-20deg); }
+      16% { opacity: 1; transform: translate3d(calc(var(--sx) + (var(--tx) - var(--sx)) * 0.2), calc(var(--sy) + (var(--ty) - var(--sy)) * 0.18 - 22px), 0) scale(1.25) rotate(12deg); }
+      48% { opacity: 0.98; transform: translate3d(calc(var(--sx) + (var(--tx) - var(--sx)) * 0.6), calc(var(--sy) + (var(--ty) - var(--sy)) * 0.54 + 10px), 0) scale(1.08) rotate(-12deg); }
+      82% { opacity: 0.82; transform: translate3d(calc(var(--sx) + (var(--tx) - var(--sx)) * 0.9), calc(var(--sy) + (var(--ty) - var(--sy)) * 0.88 - 8px), 0) scale(0.95) rotate(14deg); }
+      100% { opacity: 0; transform: translate3d(var(--tx), var(--ty), 0) scale(0.7) rotate(var(--rot)); }
     }
 
-    .giant-heart-pulse { display: inline-block; font-size: 2.1rem; animation: heartbeatText 1.1s ease-in-out infinite; }
+    .giant-heart-pulse { display: inline-block; font-size: 2.2rem; animation: giantHeartBeat 0.95s ease-in-out infinite; }
+    @keyframes giantHeartBeat { 0%, 100% { transform: scale(1); } 25% { transform: scale(1.48); } 50% { transform: scale(0.92); } 75% { transform: scale(1.56); } }
 
     header { background: var(--header-grad); color: white; padding: 12px 16px; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 18px rgba(201, 51, 104, 0.24); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .header-brand { display: flex; align-items: center; gap: 8px; }
-    .header-avatar-img { width: 30px; height: 30px; border-radius: 9px; object-fit: cover; border: 1.5px solid rgba(255,255,255,0.85); }
-    .header-title-name { font-size: 1.45rem; font-weight: 800; font-family: "Times New Roman", Times, serif; font-style: italic; background: linear-gradient(45deg, #fff, #fff0b8, #ffe0ec, #fff); background-size: 300% 300%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: gradientShift 5s ease infinite; }
+    .header-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .header-avatar-img { width: 30px; height: 30px; border-radius: 9px; object-fit: cover; border: 1.5px solid rgba(255, 255, 255, 0.85); background: #ffffff; flex-shrink: 0; }
+    .header-title-name { font-size: 1.45rem; font-weight: 800; font-family: "Times New Roman", Times, serif; font-style: italic; background: linear-gradient(45deg, #ffffff, #fff0b8, #ffe0ec, #ffffff); background-size: 300% 300%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: gradientShift 5s ease infinite; letter-spacing: 0.6px; }
+    @keyframes gradientShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
     .header-btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-    .header-btns button { background: rgba(255,255,255,0.24); border: 1px solid rgba(255,255,255,0.45); color: white; padding: 6px 10px; border-radius: 8px; font-size: 0.72rem; cursor: pointer; font-weight: 600; }
-    #btnNotiStatus.noti-granted { background: #22a377 !important; border-color: #68d4ae !important; }
-    #btnNotiStatus.noti-denied { background: #e0485e !important; border-color: #f59aa8 !important; }
+    .header-btns button { background: rgba(255, 255, 255, 0.24); border: 1px solid rgba(255, 255, 255, 0.45); color: white; padding: 6px 10px; border-radius: 8px; font-size: 0.72rem; cursor: pointer; font-weight: 600; backdrop-filter: blur(6px); }
+    #btnNotiStatus.noti-granted { background: #22a377 !important; border-color: #68d4ae !important; color: #ffffff !important; }
+    #btnNotiStatus.noti-denied { background: #e0485e !important; border-color: #f59aa8 !important; color: #ffffff !important; }
 
     .container { max-width: 760px; margin: auto; padding: 12px; }
+    .greeting-banner { background: linear-gradient(135deg, #ffffff 0%, var(--bg) 100%); border: 1.5px solid var(--border); border-radius: 20px; padding: 14px 16px; margin-bottom: 10px; box-shadow: 0 6px 20px rgba(214, 58, 114, 0.08); display: flex; align-items: center; justify-content: space-between; gap: 12px; transition: all 0.25s ease; }
+    .greeting-banner.banner-normal { background: var(--card); border-color: var(--border); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04); }
+    .greeting-info { display: flex; flex-direction: column; gap: 4px; flex: 1; cursor: pointer; min-width: 0; }
+    .greeting-title { font-size: 1rem; font-weight: 700; color: var(--primary-dark); line-height: 1.25; }
+    .greeting-quote { font-size: 0.84rem; font-weight: 600; color: var(--journal-text); line-height: 1.38; }
+    .greeting-text-sub { font-size: 0.75rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
+    .weather-status-text { font-size: 0.73rem; color: var(--muted); font-weight: 700; }
 
-    /* ===== BANNER LỄ HỘI (ĐÃ BỎ 3 TAB THÔNG BÁO TRÊN BANNER, TRANG TRÍ GIÁNG SINH & NĂM MỚI ĐẸP HƠN) ===== */
-    .unified-festive-banner {
-      position: relative;
-      overflow: hidden;
-      isolation: isolate;
-      border-radius: 22px;
-      padding: 18px 16px 16px;
-      margin-bottom: 12px;
-      border: 1.5px solid rgba(255, 232, 163, 0.85);
-      color: #fff;
-      background:
-        radial-gradient(circle at 14% 18%, rgba(255, 226, 138, 0.24), transparent 42%),
-        radial-gradient(circle at 88% 22%, rgba(255, 148, 194, 0.28), transparent 46%),
-        linear-gradient(125deg, #094d3b 0%, #126b55 36%, #9e2250 76%, #cf3e75 100%);
-      box-shadow: 0 12px 28px rgba(118, 26, 62, 0.24);
-    }
-    .unified-festive-banner.new-year {
-      background:
-        radial-gradient(circle at 18% 20%, rgba(255, 220, 125, 0.3), transparent 45%),
-        radial-gradient(circle at 84% 25%, rgba(167, 139, 250, 0.32), transparent 48%),
-        linear-gradient(125deg, #171946 0%, #4c2382 42%, #b5175a 80%, #e58e26 100%);
-    }
-    .unified-festive-banner.classic-mode {
-      background: linear-gradient(135deg, #ffffff 0%, var(--bg) 100%);
-      color: var(--text);
-      border-color: var(--border);
-      box-shadow: 0 6px 20px rgba(214, 58, 114, 0.1);
-    }
-    #holidayFireworksCanvas {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      pointer-events: none; z-index: 0; opacity: 0.92;
-    }
-    .holiday-lights {
-      position: absolute; inset: 0 0 auto; height: 10px; z-index: 2;
-      background:
-        radial-gradient(circle at 9px 5px, #ffe28a 4px, transparent 5px),
-        radial-gradient(circle at 27px 5px, #ff85ad 4px, transparent 5px),
-        radial-gradient(circle at 45px 5px, #7cf2d4 4px, transparent 5px),
-        radial-gradient(circle at 63px 5px, #ffffff 3.5px, transparent 4.5px);
-      background-size: 72px 10px;
-      background-repeat: repeat-x;
-      animation: lightsBlink 1.5s ease-in-out infinite;
-    }
-    .festive-corner-ornament {
-      position: absolute; right: 10px; bottom: 8px; z-index: 2;
-      font-size: 0.72rem; letter-spacing: 3px; opacity: 0.85;
-      pointer-events: none;
-    }
-    .festive-main-row {
-      position: relative; z-index: 3;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    }
-    .festive-symbol {
-      font-size: 2.55rem; flex: 0 0 auto;
-      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.28));
-      animation: holidayFloat 2.8s ease-in-out infinite;
-    }
-    .greeting-info { display: flex; flex-direction: column; gap: 3px; flex: 1; cursor: pointer; min-width: 0; }
-    .festive-headline { font-family: Georgia, serif; font-size: clamp(1rem, 4vw, 1.24rem); font-weight: 800; line-height: 1.24; text-shadow: 0 2px 10px rgba(0,0,0,0.2); }
-    .greeting-title { font-size: 0.9rem; font-weight: 700; opacity: 0.98; }
-    .greeting-quote { font-size: 0.81rem; font-weight: 600; line-height: 1.38; opacity: 0.95; }
-    .greeting-text-sub, .weather-status-text { font-size: 0.72rem; font-weight: 700; opacity: 0.9; }
-    .unified-festive-banner.classic-mode .greeting-title { color: var(--primary-dark); }
-    .unified-festive-banner.classic-mode .greeting-quote { color: var(--journal-text); }
-    .unified-festive-banner.classic-mode .greeting-text-sub,
-    .unified-festive-banner.classic-mode .weather-status-text { color: var(--muted); }
-
-    .holiday-snow {
-      position: fixed; top: -30px; z-index: 98; pointer-events: none;
-      color: #fff; text-shadow: 0 1px 6px rgba(120, 170, 220, 0.55);
-      will-change: transform, opacity;
-      animation: holidaySnowFall linear forwards;
-    }
-
-    /* Thời tiết */
-    .weather-widget { position: relative; width: 78px; height: 64px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
-    .sunny-animated-box { position: relative; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; }
-    .sun-core { width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fffef5 0%, #ffe066 40%, #ffa928 85%, #eb8218 100%); box-shadow: 0 0 16px rgba(255, 169, 40, 0.55); z-index: 2; }
-    .sun-rays-wrap { position: absolute; width: 100%; height: 100%; animation: sunSpin 16s linear infinite; z-index: 1; }
-    .sun-beam { position: absolute; top: 50%; left: 50%; width: 3px; height: 56px; margin-left: -1.5px; margin-top: -28px; background: linear-gradient(to bottom, #ffa928 0%, rgba(255,169,40,0) 25%, rgba(255,169,40,0) 75%, #ffa928 100%); border-radius: 4px; }
-    .sun-beam:nth-child(2) { transform: rotate(45deg); } .sun-beam:nth-child(3) { transform: rotate(90deg); } .sun-beam:nth-child(4) { transform: rotate(135deg); }
-    @keyframes sunSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    .fair-animated-box { position: relative; width: 64px; height: 64px; }
-    .fair-sun { position: absolute; top: 6px; right: 10px; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle, #ffe680 25%, #ffa928 100%); }
-    .floating-cloud-1 { position: absolute; bottom: 14px; left: 4px; width: 36px; height: 15px; background: #6ab7e6; border-radius: 12px; }
-    .floating-cloud-1::before { content: ''; position: absolute; top: -8px; left: 7px; width: 17px; height: 17px; background: #6ab7e6; border-radius: 50%; }
-    .floating-cloud-2 { position: absolute; bottom: 8px; right: 2px; width: 28px; height: 12px; background: #4c9fd4; border-radius: 10px; }
-    .night-animated-box { position: relative; width: 78px; height: 64px; }
-    .night-moon { position: absolute; top: -2px; right: 4px; width: 34px; height: 34px; border-radius: 50%; box-shadow: 7px 5px 0 0 #ffd447; transform: rotate(-18deg); }
-    .night-sparkle { position: absolute; line-height: 1; color: #ffe066; }
-    .st-far-left { top: 6px; left: 2px; font-size: 12px; } .st-mid-left-high { top: 22px; left: 22px; font-size: 11px; color: #ff85ad; } .st-mid-left-low { bottom: 8px; left: 10px; font-size: 13px; }
-    .rainy-animated-box { position: relative; width: 64px; height: 64px; }
-    .rain-main-cloud { position: absolute; top: 10px; left: 10px; width: 42px; height: 18px; background: #7b93b0; border-radius: 14px; }
-    .rain-main-cloud::before { content: ''; position: absolute; top: -10px; left: 9px; width: 20px; height: 20px; background: #7b93b0; border-radius: 50%; }
-    .anim-drop { position: absolute; width: 2.6px; height: 10px; background: #4da6ff; border-radius: 3px; animation: fallDown 0.8s linear infinite; }
-    .rd1 { left: 18px; top: 32px; } .rd2 { left: 30px; top: 32px; animation-delay: 0.25s; } .rd3 { left: 42px; top: 32px; animation-delay: 0.5s; }
-    @keyframes fallDown { 0% { transform: translateY(0); opacity: 0.95; } 100% { transform: translateY(16px); opacity: 0.15; } }
-
-    /* 3 khung ảnh kỷ niệm */
-    .memory-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(7px, 2.4vw, 13px); align-items: center; padding: 10px 4px 14px; margin: 0 0 5px; }
-    .memory-frame { position: relative; min-width: 0; padding: 6px 6px 9px; background: #fff; border: 1px solid rgba(221, 164, 185, .75); border-radius: 9px; box-shadow: 0 5px 13px rgba(92, 38, 62, .16); transform: rotate(-2.8deg); transition: transform .22s ease; }
+    .memory-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(7px, 2.4vw, 13px); align-items: center; padding: 10px 4px 14px; margin: 0 0 5px; overflow: visible; }
+    .memory-frame { position: relative; min-width: 0; padding: 6px 6px 9px; background: #fff; border: 1px solid rgba(221, 164, 185, .75); border-radius: 9px 9px 7px 7px; box-shadow: 0 5px 13px rgba(92, 38, 62, .16); transform: rotate(-2.8deg); transition: transform .22s ease, box-shadow .22s ease; }
     .memory-frame:nth-child(2) { transform: translateY(-3px) rotate(1.4deg); z-index: 1; }
     .memory-frame:nth-child(3) { transform: rotate(2.8deg); }
     .memory-photo-viewport { position: relative; width: 100%; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 4px; background: linear-gradient(145deg, #fff0f5, #f4eaff); touch-action: none; }
-    .memory-photo { display: block; width: 100%; height: 100%; object-fit: cover; }
-    .memory-frame-caption { display: block; padding-top: 6px; color: #87516a; font-family: "Times New Roman", serif; font-style: italic; font-size: clamp(.62rem, 2.5vw, .76rem); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .memory-photo { display: block; width: 100%; height: 100%; object-fit: cover; transform-origin: center center; will-change: transform; cursor: grab; }
+    .memory-frame-caption { display: block; padding-top: 6px; color: #87516a; font-family: "Times New Roman", serif; font-style: italic; font-size: clamp(.62rem, 2.5vw, .76rem); line-height: 1.1; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .memory-add-btn { display: block; width: 100%; margin-top: 5px; padding: 6px 2px; border: 1px solid #f0c3d4; border-radius: 7px; background: #fff5f8; color: #a33e68; font-size: clamp(.6rem, 2.4vw, .72rem); font-weight: 800; cursor: pointer; }
     .memory-file-input { display: none !important; }
+    @media (min-width: 600px) { .memory-gallery { max-width: 540px; margin-left: auto; margin-right: auto; gap: 18px; padding-top: 14px; } .memory-frame { padding: 9px 9px 12px; } .memory-photo-viewport { aspect-ratio: 5 / 4; } }
 
-    .mood-strip { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-bottom: 12px; }
+    .mood-strip { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .mood-pills { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+    .mood-btn { background: var(--card); border: 1.5px solid var(--border); color: var(--muted); border-radius: 20px; padding: 6px 11px; font-size: 0.73rem; font-weight: 700; cursor: pointer; }
+    .mood-btn.active { background: linear-gradient(135deg, var(--accent), var(--primary-dark)); color: #ffffff; border-color: var(--primary-dark); }
     .fun-action-btn { background: var(--journal-bg); border: 1.5px solid var(--journal-border); color: var(--primary-dark); border-radius: 20px; padding: 6px 12px; font-size: 0.73rem; font-weight: 700; cursor: pointer; }
+
+    .weather-widget { position: relative; width: 86px; height: 68px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .sunny-animated-box { position: relative; width: 68px; height: 68px; display: flex; align-items: center; justify-content: center; }
+    .sun-core { width: 32px; height: 32px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fffef5 0%, #ffe066 40%, #ffa928 85%, #eb8218 100%); animation: sunPulse 3.2s ease-in-out infinite alternate; z-index: 2; }
+    .sun-rays-wrap { position: absolute; width: 100%; height: 100%; animation: sunSpin 16s linear infinite; z-index: 1; }
+    .sun-beam { position: absolute; top: 50%; left: 50%; width: 3px; height: 60px; margin-left: -1.5px; margin-top: -30px; background: linear-gradient(to bottom, #ffa928 0%, rgba(255,169,40,0) 25%, rgba(255,169,40,0) 75%, #ffa928 100%); border-radius: 4px; }
+    .sun-beam:nth-child(2) { transform: rotate(45deg); } .sun-beam:nth-child(3) { transform: rotate(90deg); } .sun-beam:nth-child(4) { transform: rotate(135deg); }
+    @keyframes sunSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes sunPulse { 0% { transform: scale(0.94); } 100% { transform: scale(1.06); } }
+    .fair-animated-box, .rainy-animated-box { position: relative; width: 68px; height: 68px; }
+    .fair-sun { position: absolute; top: 6px; right: 10px; width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle, #ffe680 25%, #ffa928 100%); }
+    .floating-cloud-1 { position: absolute; bottom: 14px; left: 4px; width: 38px; height: 16px; background: #6ab7e6; border-radius: 12px; }
+    .floating-cloud-1::before { content: ''; position: absolute; top: -9px; left: 7px; width: 18px; height: 18px; background: #6ab7e6; border-radius: 50%; }
+    .floating-cloud-2 { position: absolute; bottom: 8px; right: 2px; width: 30px; height: 13px; background: #4c9fd4; border-radius: 10px; }
+    .floating-cloud-2::before { content: ''; position: absolute; top: -7px; left: 6px; width: 14px; height: 14px; background: #4c9fd4; border-radius: 50%; }
+    .night-animated-box { position: relative; width: 86px; height: 68px; }
+    .night-moon { position: absolute; top: -4px; right: 4px; width: 38px; height: 38px; border-radius: 50%; box-shadow: 8px 6px 0 0 #ffd447; transform: rotate(-18deg); }
+    .night-sparkle { position: absolute; line-height: 1; animation: starTwinkle 2.6s ease-in-out infinite alternate; }
+    .night-sparkle.st-far-left { top: 6px; left: 2px; font-size: 13px; color: #ffe066; }
+    .night-sparkle.st-mid-left-high { top: 22px; left: 24px; font-size: 11px; color: #ff85ad; }
+    .night-sparkle.st-mid-left-low { bottom: 8px; left: 10px; font-size: 14px; color: #ffd447; }
+    .night-sparkle.st-near-left { bottom: 16px; left: 42px; font-size: 10px; color: #b794f6; }
+    .night-sparkle.st-near-moon { top: 4px; left: 34px; font-size: 12px; color: #ffffff; }
+    @keyframes starTwinkle { 0% { opacity: 0.3; transform: scale(0.75); } 50% { opacity: 1; transform: scale(1.15); } 100% { opacity: 0.4; transform: scale(0.8); } }
+    .rain-main-cloud { position: absolute; top: 10px; left: 10px; width: 44px; height: 20px; background: #7b93b0; border-radius: 14px; }
+    .rain-main-cloud::before { content: ''; position: absolute; top: -11px; left: 10px; width: 22px; height: 22px; background: #7b93b0; border-radius: 50%; }
+    .anim-drop { position: absolute; width: 2.6px; height: 10px; background: #4da6ff; border-radius: 3px; animation: fallDown 0.8s linear infinite; }
+    .anim-drop.rd1 { left: 18px; top: 34px; animation-delay: 0s; } .anim-drop.rd2 { left: 30px; top: 34px; animation-delay: 0.26s; } .anim-drop.rd3 { left: 42px; top: 34px; animation-delay: 0.52s; }
+    @keyframes fallDown { 0% { transform: translateY(0); opacity: 0.95; } 100% { transform: translateY(18px); opacity: 0.15; } }
 
     .stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
     .stat-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 16px; padding: 10px 11px; }
@@ -336,52 +255,54 @@
     .stat-value { font-size: 1.15rem; font-weight: 700; margin-top: 2px; color: var(--primary-dark); }
     .stat-card-off .stat-value { color: #b81d37; font-weight: 800; }
 
-    #alarmBanner { display: none; position: sticky; top: 56px; z-index: 120; background: linear-gradient(135deg, #ff1e56 0%, #d90429 52%, #9d0208 100%); color: #fff; padding: 14px 16px; border-radius: 18px; border: 2.5px solid #fff3b0; margin-bottom: 14px; }
+    #alarmBanner { display: none; position: sticky; top: 56px; z-index: 120; background: linear-gradient(135deg, #ff1e56 0%, #d90429 52%, #9d0208 100%); color: #ffffff; padding: 14px 16px; border-radius: 18px; border: 2.5px solid #fff3b0; margin-bottom: 14px; animation: urgentBannerPulse 0.9s ease-in-out infinite alternate; }
+    @keyframes urgentBannerPulse { 0% { transform: scale(0.99); } 100% { transform: scale(1.012); } }
     .alarm-content { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .alarm-actions-group { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
     .alarm-badge-pill { display: inline-block; background: #fff3b0; color: #9d0208; font-size: 0.66rem; font-weight: 900; padding: 2px 8px; border-radius: 999px; margin-bottom: 4px; }
-    .alarm-title { font-weight: 800; font-size: 0.96rem; }
-    .alarm-sub { font-size: 0.74rem; color: #ffe8ec; margin-top: 2px; }
-    .btn-stop-alarm { background: #fff3b0; color: #9d0208; border: 2px solid #fff; padding: 9px 13px; border-radius: 12px; font-weight: 900; font-size: 0.76rem; cursor: pointer; }
-    .btn-snooze-alarm { background: rgba(255,255,255,0.22); color: #fff; border: 1.5px solid rgba(255,243,176,0.85); padding: 6px 10px; border-radius: 10px; font-weight: 800; font-size: 0.7rem; cursor: pointer; }
+    .alarm-title { font-weight: 800; font-size: 0.96rem; line-height: 1.3; }
+    .alarm-sub { font-size: 0.74rem; color: #ffe8ec; font-weight: 600; margin-top: 2px; }
+    .btn-stop-alarm { background: #fff3b0; color: #9d0208; border: 2px solid #ffffff; padding: 9px 13px; border-radius: 12px; font-weight: 900; font-size: 0.76rem; cursor: pointer; }
+    .btn-snooze-alarm { background: rgba(255, 255, 255, 0.22); color: #ffffff; border: 1.5px solid rgba(255, 243, 176, 0.85); padding: 6px 10px; border-radius: 10px; font-weight: 800; font-size: 0.7rem; cursor: pointer; }
 
     .nav-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-bottom: 12px; }
     .nav-tab-btn { padding: 8px 3px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg); font-size: 0.71rem; font-weight: 600; color: var(--muted); cursor: pointer; text-align: center; }
-    .nav-tab-btn.active, .nav-tab-btn.active-journal { background: linear-gradient(135deg, var(--accent), var(--primary-dark)); color: #fff; border-color: var(--primary-dark); }
+    .nav-tab-btn.active { background: linear-gradient(135deg, var(--accent), var(--primary-dark)); color: #ffffff; border-color: var(--primary-dark); }
     .nav-tab-btn-two-lines { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.16; }
+    .nav-tab-btn.active-journal { background: linear-gradient(135deg, var(--accent), var(--primary)) !important; color: #ffffff !important; border-color: var(--primary-dark) !important; }
 
-    .gift-qr-shell { background: #fff; border-radius: 22px; border: 1.5px solid var(--border); padding: 14px; margin-bottom: 12px; }
+    .gift-qr-shell { background: #ffffff; border-radius: 22px; border: 1.5px solid var(--border); padding: 14px; margin-bottom: 12px; }
     .sub-feature-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
-    .sub-feature-btn { padding: 10px 8px; border-radius: 14px; border: 1.5px solid #f2b6cc; background: #fff8fa; color: #6b2944; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
-    .sub-feature-btn.active { background: linear-gradient(90deg, #f37da6 0%, #c43668 100%); color: #fff; border-color: #b52b5b; }
+    .sub-feature-btn { padding: 10px 8px; border-radius: 14px; border: 1.5px solid #f2b6cc; background: #fff8fa; color: #6b2944; font-size: 0.8rem; font-weight: 700; cursor: pointer; text-align: center; }
+    .sub-feature-btn.active { background: linear-gradient(90deg, #f37da6 0%, #c43668 100%); color: #ffffff; border-color: #b52b5b; }
     .gift-hero-box { background: linear-gradient(180deg, #fff6f9 0%, #ffedf3 100%); border: 1.5px solid #f7c7d9; border-radius: 18px; padding: 20px 16px; text-align: center; margin-bottom: 14px; }
-    .gift-box-emoji { font-size: 2.5rem; display: inline-block; margin-bottom: 6px; animation: holidayFloat 2.2s ease-in-out infinite; }
+    .gift-box-emoji { font-size: 2.3rem; display: inline-block; margin-bottom: 6px; animation: giftBounce 2.2s ease-in-out infinite; }
+    @keyframes giftBounce { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-5px) scale(1.06); } }
     .gift-hero-title { font-size: 1.04rem; font-weight: 800; color: #b52b5b; margin-bottom: 4px; }
     .gift-hero-sub { font-size: 0.8rem; color: var(--muted); margin-bottom: 14px; }
-    .gift-btn-row { display: flex; gap: 8px; justify-content: center; }
-    .btn-open-gift-grad { width: 100%; max-width: 320px; border: none; border-radius: 14px; padding: 13px 16px; background: linear-gradient(90deg, #f37da6 0%, #c43668 100%); color: #fff; font-size: 0.92rem; font-weight: 800; cursor: pointer; box-shadow: 0 6px 16px rgba(196, 54, 104, 0.25); }
-    .btn-open-gift-grad:active { transform: scale(0.97); }
-    .gift-hint-pill { margin-top: 12px; background: #fff; border: 1px solid #f5c6d8; border-radius: 12px; padding: 9px 12px; font-size: 0.78rem; font-weight: 600; color: #7c3552; text-align: left; }
-    .gift-reveal-card { margin-top: 14px; background: #fff; border: 1.5px solid #f2a8c4; border-radius: 16px; padding: 14px; text-align: center; animation: modalPop 0.24s ease; }
-    .gift-sticker-row { display: flex; justify-content: center; gap: 10px; font-size: 1.85rem; margin-bottom: 10px; }
+    .btn-open-gift-grad { width: 100%; border: none; border-radius: 14px; padding: 13px 16px; background: linear-gradient(90deg, #f37da6 0%, #c43668 100%); color: #ffffff; font-size: 0.9rem; font-weight: 800; cursor: pointer; }
+    .gift-hint-pill { margin-top: 12px; background: #ffffff; border: 1px solid #f5c6d8; border-radius: 12px; padding: 9px 12px; font-size: 0.78rem; font-weight: 600; color: #7c3552; text-align: left; }
+    .gift-reveal-card { margin-top: 14px; background: #ffffff; border: 1.5px solid #f2a8c4; border-radius: 16px; padding: 14px; text-align: center; animation: modalPop 0.24s ease; }
+    .gift-sticker-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; font-size: 1.85rem; margin-bottom: 10px; }
+    .gift-sticker-row span { display: inline-block; animation: heartbeatText 1.2s ease-in-out infinite; }
     .wish-section-title { font-size: 0.92rem; font-weight: 800; color: #b52b5b; margin: 4px 0 10px; }
     .wish-item-card { background: #fff9fb; border: 1px solid #f6cadb; border-radius: 12px; padding: 9px 11px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.82rem; }
     .wish-item-card.done span { text-decoration: line-through; opacity: 0.6; }
-
-    .qr-action-row { display: flex; gap: 8px; }
-    .btn-qr-main { flex: 1; border: none; border-radius: 14px; padding: 12px 14px; background: linear-gradient(90deg, #f37da6 0%, #c43668 100%); color: #fff; font-size: 0.88rem; font-weight: 800; cursor: pointer; }
+    .qr-action-row { display: flex; gap: 8px; align-items: stretch; }
+    .btn-qr-main { flex: 1; border: none; border-radius: 14px; padding: 12px 14px; background: linear-gradient(90deg, #f37da6 0%, #c43668 100%); color: #ffffff; font-size: 0.88rem; font-weight: 800; cursor: pointer; }
     .btn-qr-clear { border: 1.5px solid #f3bfd2; border-radius: 14px; padding: 12px 16px; background: #fff8fa; color: #a62c58; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
     .qr-result-box { margin-top: 14px; background: #fff7fa; border: 1.5px solid #f5c2d5; border-radius: 16px; padding: 14px; text-align: center; }
-    .qr-canvas-wrap { display: inline-flex; padding: 10px; background: #fff; border-radius: 14px; border: 1.5px solid #f4bdd2; margin-bottom: 10px; }
+    .qr-canvas-wrap { display: inline-flex; padding: 10px; background: #ffffff; border-radius: 14px; border: 1.5px solid #f4bdd2; margin-bottom: 10px; }
 
-    #romanticLetterStage { display: none; position: fixed; inset: 0; z-index: 100004; background: radial-gradient(circle at 30% 20%, rgba(255,196,218,0.97) 0%, rgba(164,42,92,0.98) 65%, rgba(64,14,38,0.99) 100%); overflow: hidden; flex-direction: column; align-items: center; justify-content: space-between; padding: 24px 18px; color: #fff; }
-    .floating-love-phrase { position: absolute; left: var(--left, 10%); bottom: -60px; font-family: "Times New Roman", Times, serif; font-style: italic; font-weight: 700; font-size: 1.05rem; color: #fff6fa; white-space: nowrap; pointer-events: none; animation: romanticPhraseFloat var(--dur, 7.5s) ease-in-out forwards; }
-    @keyframes romanticPhraseFloat { 0% { opacity: 0; transform: translateY(0); } 18%, 85% { opacity: 0.95; } 100% { opacity: 0; transform: translateY(-98vh) translateX(var(--sway, 18px)); } }
-    .romantic-stage-center { position: relative; z-index: 5; background: rgba(255,255,255,0.16); border: 1.5px solid rgba(255,224,236,0.55); border-radius: 22px; padding: 18px 16px; max-width: 390px; width: 100%; text-align: center; }
-    .romantic-stage-bottom { position: relative; z-index: 10; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-    .romantic-stage-close-btn { background: #fff; color: #9d174d; border: 2px solid #fbcfe8; padding: 10px 18px; border-radius: 14px; font-weight: 800; cursor: pointer; }
+    #romanticLetterStage { display: none; position: fixed; inset: 0; z-index: 100004; background: radial-gradient(circle at 30% 20%, rgba(255, 196, 218, 0.97) 0%, rgba(164, 42, 92, 0.98) 65%, rgba(64, 14, 38, 0.99) 100%); backdrop-filter: blur(10px); overflow: hidden; flex-direction: column; align-items: center; justify-content: space-between; padding: 24px 18px; color: #ffffff; }
+    .floating-love-phrase { position: absolute; left: var(--left, 10%); bottom: -60px; font-family: "Times New Roman", Times, serif; font-style: italic; font-weight: 700; font-size: var(--size, 1.05rem); color: #fff6fa; white-space: nowrap; pointer-events: none; z-index: 1; animation: romanticPhraseFloat var(--dur, 7.5s) ease-in-out var(--delay, 0s) infinite; opacity: 0; }
+    @keyframes romanticPhraseFloat { 0% { opacity: 0; transform: translateY(0) translateX(0) scale(0.92); } 18% { opacity: 0.96; } 50% { transform: translateY(-48vh) translateX(var(--sway, 18px)) scale(1.03); } 85% { opacity: 0.9; } 100% { opacity: 0; transform: translateY(-98vh) translateX(calc(var(--sway, 18px) * -0.6)) scale(0.96); } }
+    .romantic-stage-top, .romantic-stage-center, .romantic-stage-bottom { position: relative; z-index: 5; text-align: center; }
+    .romantic-stage-center { background: rgba(255, 255, 255, 0.16); border: 1.5px solid rgba(255, 224, 236, 0.55); border-radius: 22px; padding: 18px 16px; max-width: 390px; width: 100%; }
+    .romantic-stage-bottom { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; z-index: 10; }
+    .romantic-stage-close-btn { background: #ffffff; color: #9d174d; border: 2px solid #fbcfe8; padding: 10px 18px; border-radius: 14px; font-weight: 800; font-size: 0.85rem; cursor: pointer; }
 
-    .card-box { background: var(--card); border-radius: 18px; padding: 14px; margin-bottom: 12px; border: 1.5px solid var(--border); box-shadow: 0 4px 16px rgba(214, 58, 114, 0.06); }
+    .card-box { background: var(--card); border-radius: 18px; padding: 14px; margin-bottom: 12px; border: 1.5px solid var(--border); }
     .card-journal { background: var(--journal-bg); border: 1.5px solid var(--journal-border); }
     .journal-heading { font-size: 0.76rem; font-weight: 700; color: var(--journal-text); margin-bottom: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; text-align: center; }
     .btn-journal-submit { background: linear-gradient(135deg, var(--accent) 0%, var(--primary-dark) 100%); color: white; }
@@ -392,11 +313,9 @@
     label { display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
     input, select, textarea { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--border); font-size: 0.88rem; background: #ffffff; outline: none; color: var(--text); }
     textarea { resize: vertical; min-height: 75px; }
-    .row { display: flex; gap: 8px; }
-    .row > div { flex: 1; }
+    .row { display: flex; gap: 8px; } .row > div { flex: 1; }
     .btn-submit { width: 100%; background: linear-gradient(135deg, var(--accent), var(--primary-dark)); color: white; border: none; padding: 11px; border-radius: 10px; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
     .btn-submit-purple { background: linear-gradient(135deg, #9d6be8, #7842c9); }
-
     .journal-card-item, .item-card { background: var(--card); border-radius: 14px; padding: 12px; margin-bottom: 10px; border: 1.5px solid var(--border); }
     .journal-card-item.done, .item-card.done { opacity: 0.68; background: #faf4f6; }
     .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
@@ -406,6 +325,7 @@
     .card-title { font-size: 0.92rem; font-weight: 700; margin-bottom: 4px; color: var(--text); }
     .card-time { font-size: 0.72rem; color: var(--muted); }
     .card-desc { font-size: 0.84rem; line-height: 1.5; color: var(--muted); white-space: pre-line; margin-bottom: 8px; }
+    .card-alarm-tag { font-size: 0.75rem; color: var(--danger); font-weight: 700; margin-bottom: 6px; display: inline-block; }
     .card-actions { display: flex; gap: 5px; margin-top: 8px; border-top: 1px solid var(--border); padding-top: 8px; flex-wrap: wrap; }
     .btn-action { flex: 1; min-width: 60px; padding: 7px 4px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); font-size: 0.72rem; font-weight: 600; cursor: pointer; text-align: center; color: var(--text); }
     .btn-edit { background: #fff4e6; color: #9c4215; border-color: #f3c89b; }
@@ -464,7 +384,7 @@
     .shift-config-card h4 { font-size: 0.68rem; text-align: center; font-weight: 800; width: 100%; }
     .time-input-row { display: flex; align-items: center; justify-content: space-between; width: 100%; font-size: 0.65rem; font-weight: 700; gap: 2px; padding: 0 2px; }
     .time-input-wrap { width: 62px; }
-    .time-input-wrap input { width: 100%; padding: 4px 1px; font-size: 0.68rem; border-radius: 6px; text-align: center; font-weight: 700; background: #ffffff !important; border: 1.5px solid var(--border); }
+    .time-input-wrap input { width: 100%; padding: 4px 1px; font-size: 0.68rem; border-radius: 6px; text-align: center; font-weight: 700; background: #ffffff !important; }
 
     .puzzle-top-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
     .puzzle-size-select { width: auto; padding: 6px 8px; font-size: 0.72rem; font-weight: 700; border-radius: 8px; background: var(--bg); color: var(--primary-dark); }
@@ -478,10 +398,6 @@
     .puzzle-preview-box img { width: 160px; height: 120px; object-fit: cover; border-radius: 12px; border: 2px solid var(--border); }
 
     #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #2b1220 0%, #5c1636 100%); color: #fff8fa; border: 2px solid #ff9ec2; padding: 11px 22px; border-radius: 26px; font-size: 0.84rem; font-weight: 700; display: none; z-index: 100006; text-align: center; max-width: 92%; }
-
-    @media (prefers-reduced-motion: reduce) {
-      .festive-symbol, .holiday-snow, .gift-burst-item, .holiday-lights { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
-    }
   </style>
 </head>
 <body>
@@ -529,7 +445,7 @@
     </div>
     <div class="romantic-stage-bottom">
       <button type="button" class="sticker-close-btn" onclick="cycleRomanticFloatingPhrase()">✨ Đổi câu bay</button>
-      <button type="button" class="sticker-close-btn" style="background:linear-gradient(135deg,#a78bfa,#6d28d9);" onclick="spawnBurstHeartsAndFlowers(window.innerWidth/2, window.innerHeight/2, 34)">💖 Tung tim &amp; hoa</button>
+      <button type="button" class="sticker-close-btn" style="background:linear-gradient(135deg,#a78bfa,#6d28d9);" onclick="spawnBurstHeartsAndStickers(window.innerWidth/2, window.innerHeight/2, 400)">💖 Tung tim</button>
       <button type="button" class="romantic-stage-close-btn" onclick="closeRomanticLetterEffect()">Đóng</button>
     </div>
   </div>
@@ -543,9 +459,15 @@
         <div class="dot" id="dot-3"></div><div class="dot" id="dot-4"></div><div class="dot" id="dot-5"></div>
       </div>
       <div class="keypad">
-        <button class="key-btn" onclick="pressKey('1')">1</button><button class="key-btn" onclick="pressKey('2')">2</button><button class="key-btn" onclick="pressKey('3')">3</button>
-        <button class="key-btn" onclick="pressKey('4')">4</button><button class="key-btn" onclick="pressKey('5')">5</button><button class="key-btn" onclick="pressKey('6')">6</button>
-        <button class="key-btn" onclick="pressKey('7')">7</button><button class="key-btn" onclick="pressKey('8')">8</button><button class="key-btn" onclick="pressKey('9')">9</button>
+        <button class="key-btn" onclick="pressKey('1')">1</button>
+        <button class="key-btn" onclick="pressKey('2')">2</button>
+        <button class="key-btn" onclick="pressKey('3')">3</button>
+        <button class="key-btn" onclick="pressKey('4')">4</button>
+        <button class="key-btn" onclick="pressKey('5')">5</button>
+        <button class="key-btn" onclick="pressKey('6')">6</button>
+        <button class="key-btn" onclick="pressKey('7')">7</button>
+        <button class="key-btn" onclick="pressKey('8')">8</button>
+        <button class="key-btn" onclick="pressKey('9')">9</button>
         <button class="key-btn" onclick="pressKey('C')" style="font-size:0.85rem; color:#c92a42;">Xóa</button>
         <button class="key-btn" onclick="pressKey('0')">0</button>
         <button class="key-btn" onclick="pressKey('FLOWER')" title="Bông hoa yêu thương"><span class="flower-icon-spin">🌸</span></button>
@@ -569,24 +491,15 @@
   </header>
 
   <div class="container">
-    <!-- Banner lễ hội sạch sẽ, không còn 3 tab thông báo trên banner -->
-    <section class="unified-festive-banner" id="holidayGreetingBanner" aria-live="polite">
-      <canvas id="holidayFireworksCanvas" aria-hidden="true"></canvas>
-      <div class="holiday-lights" id="holidayLights" aria-hidden="true"></div>
-      <div class="festive-corner-ornament" id="holidayOrnament" aria-hidden="true">✦ ❄️ 🎄 ✨ ❄️ ✦</div>
-
-      <div class="festive-main-row">
-        <div class="festive-symbol" id="holidaySymbol" aria-hidden="true">🎄</div>
-        <div class="greeting-info" onclick="cycleGreetingText()" title="Chạm để đổi câu chúc yêu thương">
-          <div class="festive-headline" id="holidayTitle">Giáng Sinh rực rỡ &amp; an lành, Ái Nhuy! 🎄</div>
-          <div class="greeting-title" id="greetingUser">Đang tải lời chúc...</div>
-          <div class="greeting-quote" id="greetingMessage">Đang tải thông điệp...</div>
-          <div class="greeting-text-sub" id="greetingDateLabel">Đang tải ngày...</div>
-          <div class="weather-status-text" id="weatherStatusLabel">Đang nhận diện thời tiết...</div>
-        </div>
-        <div class="weather-widget" id="weatherWidget" onclick="cycleWeatherDemo()" title="Chạm để chuyển đổi icon thời tiết"></div>
+    <div class="greeting-banner" id="greetingBanner">
+      <div class="greeting-info" onclick="cycleGreetingText()" title="Chạm để đổi câu chúc yêu thương">
+        <div class="greeting-title" id="greetingUser">Đang tải lời chúc...</div>
+        <div class="greeting-quote" id="greetingMessage">Đang tải thông điệp...</div>
+        <div class="greeting-text-sub" id="greetingDateLabel">Đang tải ngày...</div>
+        <div class="weather-status-text" id="weatherStatusLabel">Đang nhận diện thời tiết...</div>
       </div>
-    </section>
+      <div class="weather-widget" id="weatherWidget" onclick="cycleWeatherDemo()" title="Chạm để chuyển đổi icon thời tiết"></div>
+    </div>
 
     <section class="memory-gallery" aria-label="Ba khung ảnh kỷ niệm">
       <div class="memory-frame">
@@ -610,25 +523,19 @@
     </section>
 
     <div class="mood-strip">
+      <div class="mood-pills" id="moodPills">
+        <button class="mood-btn active" data-mood="sweet" onclick="setMood('sweet')">💕 Ngọt ngào</button>
+        <button class="mood-btn" data-mood="tired" onclick="setMood('tired')">🥱 Hơi mệt</button>
+        <button class="mood-btn" data-mood="boost" onclick="setMood('boost')">⚡ Cần động lực</button>
+        <button class="mood-btn" data-mood="cuddle" onclick="setMood('cuddle')">🤗 Cần dỗ</button>
+      </div>
       <button class="fun-action-btn" onclick="openLoveQuest()">🎲 Gieo quẻ</button>
     </div>
 
     <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label">📔 Nhật ký</div>
-        <div class="stat-value" id="statJournals">0</div>
-        <div class="stat-label" id="statJournalsSub">0 xong</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">⚡ Việc cần làm</div>
-        <div class="stat-value" id="statIssues">0</div>
-        <div class="stat-label" id="statIssuesSub">0 mở</div>
-      </div>
-      <div class="stat-card stat-card-off">
-        <div class="stat-label">🌴 Đếm ngược Off</div>
-        <div class="stat-value" id="statOffCountdown">--</div>
-        <div class="stat-label" id="statOffSub">Đang tính...</div>
-      </div>
+      <div class="stat-card"><div class="stat-label">📔 Nhật ký</div><div class="stat-value" id="statJournals">0</div><div class="stat-label" id="statJournalsSub">0 xong</div></div>
+      <div class="stat-card"><div class="stat-label">⚡ Việc cần làm</div><div class="stat-value" id="statIssues">0</div><div class="stat-label" id="statIssuesSub">0 mở</div></div>
+      <div class="stat-card stat-card-off"><div class="stat-label">🌴 Đếm ngược Off</div><div class="stat-value" id="statOffCountdown">--</div><div class="stat-label" id="statOffSub">Đang tính...</div></div>
     </div>
 
     <div id="alarmBanner" role="alert" aria-live="assertive">
@@ -665,10 +572,7 @@
         <div class="sync-calendar-panel">
           <div class="sync-row">
             <div class="custom-multiselect">
-              <button class="multiselect-toggle-btn" id="syncDropdownToggle" onclick="toggleSyncDropdown(event)">
-                <span id="syncDropdownLabel">Chọn tuần đồng bộ...</span>
-                <span style="font-size:0.65rem; color:var(--muted);">▲</span>
-              </button>
+              <button class="multiselect-toggle-btn" id="syncDropdownToggle" onclick="toggleSyncDropdown(event)"><span id="syncDropdownLabel">Chọn tuần đồng bộ...</span><span style="font-size:0.65rem; color:var(--muted);">▲</span></button>
               <div class="multiselect-dropdown" id="syncDropdownMenu"></div>
             </div>
             <button class="btn-sync-submit" onclick="executeSelectedSync()">📲 Nạp Vào Lịch ĐT</button>
@@ -750,10 +654,7 @@
           <input type="file" id="puzzleImageInput" accept="image/*" style="display:none;" onchange="handlePuzzleImageUpload(event)">
         </div>
         <div class="puzzle-status-bar">
-          <span id="puzzleProgressText">Đúng: 0/12 ô</span>
-          <span id="puzzleMovesText">Bước: 0</span>
-          <span id="puzzleTimerText">⏱ 00:00</span>
-          <span id="puzzleBestText">🏆 Kỷ lục: --</span>
+          <span id="puzzleProgressText">Đúng: 0/12 ô</span><span id="puzzleMovesText">Bước: 0</span><span id="puzzleTimerText">⏱ 00:00</span><span id="puzzleBestText">🏆 Kỷ lục: --</span>
         </div>
         <div class="puzzle-board-wrap"><div class="puzzle-grid-12" id="puzzleGrid12"></div></div>
         <div class="puzzle-preview-box" id="puzzlePreviewBox"><div style="font-size:0.74rem; font-weight:700; color:var(--muted); margin-bottom:6px;">Ảnh gốc tham khảo</div><img id="puzzlePreviewImg" src="n1.1.jpg" alt="Ảnh mẫu ghép hình"></div>
@@ -766,24 +667,20 @@
           <button class="sub-feature-btn active" id="subTab-gift" onclick="switchGiftQrSubTab('gift')">1. Hộp quà &amp; Điều ước</button>
           <button class="sub-feature-btn" id="subTab-qr" onclick="switchGiftQrSubTab('qr')">2. QR Lời nhắn</button>
         </div>
-
         <div id="subView-gift">
           <div class="gift-hero-box" id="giftHeroBox">
             <div class="gift-box-emoji">🎁</div>
             <div class="gift-hero-title">Hộp quà bất ngờ cho Ái Nhuy</div>
-            <div class="gift-hero-sub">Mỗi lần mở là hoa và trái tim nảy lên mượt mà cùng lời nhắn thương thương</div>
-            <div class="gift-btn-row">
-              <button type="button" class="btn-open-gift-grad" onclick="openSurpriseGift(event)">🎀 Mở quà ngay</button>
-            </div>
+            <div class="gift-hero-sub">Mỗi lần mở là một câu hỏi nhỏ hoặc lời nhắn thương thương</div>
+            <button type="button" class="btn-open-gift-grad" onclick="openSurpriseGift(event)">🎀 Mở quà ngay</button>
             <div class="gift-hint-pill" id="giftSmallHint">🍵 Gợi ý nhỏ: Pha một ly nước ấm hoặc ăn món yêu thích để nạp lại năng lượng nhé!</div>
             <div class="gift-reveal-card" id="giftRevealCard" style="display:none;">
-              <div class="gift-sticker-row" id="giftStickerRow">💖 🌸 🥰 🌷 😘</div>
+              <div class="gift-sticker-row" id="giftStickerRow">💖 🥰 🧸 🌸 😘</div>
               <div id="giftRevealTitle" style="font-size:0.95rem; font-weight:800; color:#b52b5b; margin-bottom:6px;"></div>
               <div id="giftRevealCheer" style="font-size:0.84rem; font-weight:700; color:#7c2747; line-height:1.45; margin-bottom:6px;"></div>
               <div id="giftRevealQuestion" style="font-size:0.8rem; color:#5a263a; background:#fff5f8; border:1px dashed #f4b7ce; border-radius:12px; padding:8px 10px;"></div>
             </div>
           </div>
-
           <div class="wish-section-title">🌟 Danh sách điều ước chung</div>
           <div class="row" style="margin-bottom:10px;">
             <input type="text" id="newWishInput" placeholder="Thêm điều ước nhỏ của hai đứa..." onkeydown="if(event.key==='Enter') addSharedWish()">
@@ -791,7 +688,6 @@
           </div>
           <div id="sharedWishList"></div>
         </div>
-
         <div id="subView-qr" style="display:none;">
           <label for="qrMessageInput" style="font-size:0.84rem; font-weight:700; color:#4b2334; margin-bottom:6px;">Nhập lời nhắn muốn tạo mã QR gửi cho người khác</label>
           <textarea id="qrMessageInput" placeholder="Viết lời nhắn yêu thương, dặn dò hoặc bất ngờ để tạo mã QR gửi cho người khác..."></textarea>
@@ -817,41 +713,26 @@
   <div id="toast" role="status" aria-live="polite">Thông báo</div>
 
   <script>
-    function safeStorageGet(k, f = null) { try { const v = localStorage.getItem(k); return v !== null ? v : f; } catch (_) { return f; } }
-    function safeStorageSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (_) { return false; } }
-    function safeJsonParse(raw, f) { if (typeof raw !== 'string' || !raw.trim()) return f; try { return JSON.parse(raw); } catch (_) { return f; } }
-    function escapeHtml(text) { return !text ? '' : text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+    function safeStorageGet(key, fallback = null) { try { const v = localStorage.getItem(key); return v !== null ? v : fallback; } catch (_) { return fallback; } }
+    function safeStorageSet(key, value) { try { localStorage.setItem(key, value); return true; } catch (_) { return false; } }
+    function safeSessionGet(key, fallback = null) { try { const v = sessionStorage.getItem(key); return v !== null ? v : fallback; } catch (_) { return fallback; } }
+    function safeSessionSet(key, value) { try { sessionStorage.setItem(key, value); return true; } catch (_) { return false; } }
+    function safeJsonParse(raw, fallback) { if (typeof raw !== 'string' || !raw.trim()) return fallback; try { return JSON.parse(raw); } catch (_) { return fallback; } }
 
     function fillRoundedRect(ctx, x, y, w, h, r) {
       const radius = Math.min(r, w / 2, h / 2);
       ctx.beginPath();
       if (typeof ctx.roundRect === 'function') ctx.roundRect(x, y, w, h, radius);
-      else {
-        ctx.moveTo(x + radius, y); ctx.arcTo(x + w, y, x + w, y + h, radius);
-        ctx.arcTo(x + w, y + h, x, y + h, radius); ctx.arcTo(x, y + h, x, y, radius);
-        ctx.arcTo(x, y, x + w, y, radius); ctx.closePath();
-      }
+      else { ctx.moveTo(x + radius, y); ctx.arcTo(x + w, y, x + w, y + h, radius); ctx.arcTo(x + w, y + h, x, y + h, radius); ctx.arcTo(x, y + h, x, y, radius); ctx.arcTo(x, y, x + w, y, radius); ctx.closePath(); }
       ctx.fill();
     }
 
     const THEMES = ['pink', 'lavender', 'peach'];
     const THEME_NAMES = { pink: 'Hồng Dâu 💕', lavender: 'Tím Lavender 💜', peach: 'Kem Đào 🍑' };
     let currentTheme = safeStorageGet('ainhuy_theme', 'pink');
+    function applyTheme(themeName) { currentTheme = THEMES.includes(themeName) ? themeName : 'pink'; if (currentTheme === 'pink') document.body.removeAttribute('data-theme'); else document.body.setAttribute('data-theme', currentTheme); safeStorageSet('ainhuy_theme', currentTheme); }
+    function cycleTheme() { const next = THEMES[(THEMES.indexOf(currentTheme) + 1) % THEMES.length]; applyTheme(next); showToast(`Giao diện: ${THEME_NAMES[next]}`); }
 
-    function applyTheme(themeName) {
-      currentTheme = THEMES.includes(themeName) ? themeName : 'pink';
-      if (currentTheme === 'pink') document.body.removeAttribute('data-theme');
-      else document.body.setAttribute('data-theme', currentTheme);
-      safeStorageSet('ainhuy_theme', currentTheme);
-    }
-
-    function cycleTheme() {
-      const next = THEMES[(THEMES.indexOf(currentTheme) + 1) % THEMES.length];
-      applyTheme(next);
-      showToast(`Giao diện: ${THEME_NAMES[next]}`);
-    }
-
-    // --- Khóa màn hình & sticker ---
     let enteredPin = "", wrongPinCount = 0, clearCodeTimer = null;
     const flowerStickerMap = {
       "00000": { src: "n1.1.jpg", caption: "Xin chào cô gái dễ thương nhất hệ mặt trời! Hôm nay có nhớ anh một xíu nào không ta? 😄💕" },
@@ -863,54 +744,29 @@
       "99999": { src: "n7.jpg", caption: "Chúc em ngủ ngon cuộn tròn ấm áp, mơ thấy anh và sáng mai dậy cười thật tươi nha! 🌙😴💖" }
     };
 
-    function resetPinInputImmediate() {
-      if (clearCodeTimer) { clearTimeout(clearCodeTimer); clearCodeTimer = null; }
-      enteredPin = ""; updatePinDots();
-      const romEl = document.getElementById('romanticDisplay');
-      if (romEl) romEl.innerHTML = "";
-    }
-
-    function openStickerModal(src, caption) {
-      const modal = document.getElementById('stickerShowcaseModal');
-      const imgEl = document.getElementById('stickerShowcaseImg');
-      const capEl = document.getElementById('stickerShowcaseCaption');
-      if (modal && imgEl && capEl) {
-        if (imgEl.getAttribute('src') !== src) imgEl.src = src;
-        capEl.innerText = caption; modal.style.display = 'flex';
-      }
-    }
-
-    function closeStickerModal() { document.getElementById('stickerShowcaseModal').style.display = 'none'; resetPinInputImmediate(); }
-    function closeRomanticModal() { document.getElementById('romanticPhotoModal').style.display = 'none'; resetPinInputImmediate(); }
-    function scheduleClearCode() { if (clearCodeTimer) clearTimeout(clearCodeTimer); clearCodeTimer = setTimeout(resetPinInputImmediate, 3000); }
-
-    function clearAppTracesOnExit() {
-      wrongPinCount = 0; resetPinInputImmediate();
-      ['romanticPhotoModal', 'stickerShowcaseModal', 'funModal', 'romanticLetterStage'].forEach(id => {
-        const el = document.getElementById(id); if (el) el.style.display = 'none';
-      });
-      stopRomanticPhraseLoop();
-      const burstLayer = document.getElementById('giftBurstLayer');
-      if (burstLayer) burstLayer.replaceChildren();
-    }
-
-    function lockAppScreen() { clearAppTracesOnExit(); const lockEl = document.getElementById('lockScreen'); if (lockEl) lockEl.style.display = 'flex'; }
+    function resetPinInputImmediate() { if (clearCodeTimer) { clearTimeout(clearCodeTimer); clearCodeTimer = null; } enteredPin = ""; updatePinDots(); const r = document.getElementById('romanticDisplay'); if (r) r.innerHTML = ""; }
+    function openStickerModal(src, caption) { const m = document.getElementById('stickerShowcaseModal'), img = document.getElementById('stickerShowcaseImg'), cap = document.getElementById('stickerShowcaseCaption'); if (m && img && cap) { if (img.getAttribute('src') !== src) img.src = src; cap.innerText = caption; m.style.display = 'flex'; } }
+    function closeStickerModal() { const m = document.getElementById('stickerShowcaseModal'); if (m) m.style.display = 'none'; resetPinInputImmediate(); }
+    function clearAppTracesOnExit() { wrongPinCount = 0; resetPinInputImmediate(); ['romanticPhotoModal', 'stickerShowcaseModal', 'funModal', 'romanticLetterStage'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; }); stopRomanticPhraseLoop(); const bl = document.getElementById('giftBurstLayer'); if (bl) bl.innerHTML = ''; }
+    function lockAppScreen() { clearAppTracesOnExit(); const el = document.getElementById('lockScreen'); if (el) el.style.display = 'flex'; }
+    function closeRomanticModal() { const el = document.getElementById('romanticPhotoModal'); if (el) el.style.display = 'none'; resetPinInputImmediate(); }
+    function scheduleClearCode() { if (clearCodeTimer) clearTimeout(clearCodeTimer); clearCodeTimer = setTimeout(() => resetPinInputImmediate(), 3000); }
 
     function pressKey(val) {
       const romEl = document.getElementById('romanticDisplay');
-      if (val === 'C') { resetPinInputImmediate(); return; }
+      if (val === 'C') return resetPinInputImmediate();
       if (val === 'FLOWER') {
         if (enteredPin === "1314") { document.getElementById('romanticPhotoModal').style.display = 'flex'; if (romEl) romEl.innerHTML = "💖 <b>Anh Nhớ Em</b> 💖"; return; }
-        if (enteredPin === "11111") { if (romEl) romEl.innerHTML = "✨ 💖 <b>Anh</b> 💖 ✨"; scheduleClearCode(); return; }
-        if (enteredPin === "22222") { if (romEl) romEl.innerHTML = "🌸 💓 <i>nhớ</i> 💓 🌸"; scheduleClearCode(); return; }
-        if (enteredPin === "33333") { if (romEl) romEl.innerHTML = "💕 ✨ <b>em</b> ✨ 💕"; scheduleClearCode(); return; }
-        if (flowerStickerMap[enteredPin]) { const item = flowerStickerMap[enteredPin]; openStickerModal(item.src, item.caption); return; }
-        openStickerModal("n6.jpg", "Yêu em thật nhiều! Nhập đúng mã kèm 🌸 để mở bí mật dễ thương nha 💕");
-        return;
+        if (enteredPin === "11111") { if (romEl) romEl.innerHTML = "✨ 💖 <b>Anh</b> 💖 ✨"; return scheduleClearCode(); }
+        if (enteredPin === "22222") { if (romEl) romEl.innerHTML = "🌸 💓 <i>nhớ</i> 💓 🌸"; return scheduleClearCode(); }
+        if (enteredPin === "33333") { if (romEl) romEl.innerHTML = "💕 ✨ <b>em</b> ✨ 💕"; return scheduleClearCode(); }
+        if (flowerStickerMap[enteredPin]) { const item = flowerStickerMap[enteredPin]; return openStickerModal(item.src, item.caption); }
+        return openStickerModal("n6.jpg", "Yêu em thật nhiều! Nhập đúng mã kèm 🌸 để mở bí mật dễ thương nha 💕");
       }
       if (enteredPin.length < 6) {
         if (clearCodeTimer) { clearTimeout(clearCodeTimer); clearCodeTimer = null; }
-        enteredPin += val; updatePinDots();
+        enteredPin += val;
+        updatePinDots();
         if (enteredPin.length === 6) checkPinAndUnlock();
       }
     }
@@ -918,82 +774,88 @@
     function checkPinAndUnlock() {
       if (enteredPin === "131426") {
         document.getElementById('lockScreen').style.display = 'none';
-        wrongPinCount = 0; resetPinInputImmediate(); unlockAudioContext();
-        advanceGreetingOnAppReturn(); evaluateAlarms(true);
+        wrongPinCount = 0;
+        resetPinInputImmediate();
+        unlockAudioContext();
+        advanceGreetingOnAppReturn();
+        evaluateAlarms(true);
       } else {
-        wrongPinCount++; resetPinInputImmediate();
+        wrongPinCount++;
+        resetPinInputImmediate();
         if (wrongPinCount >= 4) startWarningAlarm('🚨 CẢNH BÁO: NHẬP SAI MÃ QUÁ 4 LẦN!');
       }
     }
 
-    function updatePinDots() {
-      for (let i = 0; i < 6; i++) {
-        const dot = document.getElementById(`dot-${i}`);
-        if (dot) dot.classList.toggle('filled', i < enteredPin.length);
-      }
-    }
+    function updatePinDots() { for (let i = 0; i < 6; i++) { const d = document.getElementById(`dot-${i}`); if (d) d.classList.toggle('filled', i < enteredPin.length); } }
 
-    // --- Hoa rơi nền nhẹ ---
     function createFallingLeaves() {
-      const leafChars = ['🌸', '🌷', '🌺'];
+      const chars = ['🌸', '💕', '💖', '✨', '🌷'];
       setInterval(() => {
-        if (document.hidden || document.querySelectorAll('.falling-leaf').length >= 8) return;
+        if (document.hidden || isAfterBannerDeadline()) return;
+        if (document.querySelectorAll('.falling-leaf').length >= 14) return;
         const leaf = document.createElement('div');
         leaf.className = 'falling-leaf';
-        leaf.textContent = leafChars[Math.floor(Math.random() * leafChars.length)];
-        leaf.style.left = (Math.random() * 96) + 'vw';
-        leaf.style.fontSize = (Math.random() * 8 + 13) + 'px';
-        const duration = Math.random() * 4 + 8;
-        leaf.style.animationDuration = duration + 's';
-        leaf.addEventListener('animationend', () => leaf.remove(), { once: true });
+        leaf.textContent = chars[Math.floor(Math.random() * chars.length)];
+        leaf.style.left = Math.random() * 100 + 'vw';
+        leaf.style.fontSize = (Math.random() * 11 + 13) + 'px';
+        const dur = Math.random() * 5 + 7;
+        leaf.style.animationDuration = dur + 's';
         document.body.appendChild(leaf);
-      }, 1700);
+        setTimeout(() => leaf.remove(), dur * 1000);
+      }, 1100);
     }
     createFallingLeaves();
 
-    // --- Chỉ nảy lên hoa và trái tim, mượt mà, không giật (không mưa tim) ---
+    /* Thác tim & hoa 400 hạt mượt mà */
     let giftBurstTimers = [];
-
-    function spawnBurstHeartsAndFlowers(originX, originY, count = 26) {
+    function spawnBurstHeartsAndStickers(originX, originY, totalCount = 400) {
       const layer = document.getElementById('giftBurstLayer');
-      if (!layer || document.hidden) return;
+      if (!layer) return;
       while (giftBurstTimers.length) clearTimeout(giftBurstTimers.pop());
 
-      const flowerAndHeartPool = ['💖', '💘', '💕', '❤️', '💗', '💓', '🩷', '💝', '🌸', '🌷', '🌹', '🌺', '🌻'];
+      const stickers = ['💖', '💘', '💕', '❤️', '💗', '💓', '🩷', '💝', '🌸', '🌷', '🌹', '🌺', '🌻', '🌼', '💐', '✨'];
       const vw = Math.max(320, window.innerWidth || document.documentElement.clientWidth);
       const vh = Math.max(480, window.innerHeight || document.documentElement.clientHeight);
       const cx = typeof originX === 'number' ? originX : vw / 2;
-      const cy = typeof originY === 'number' ? originY : vh * 0.56;
+      const cy = typeof originY === 'number' ? originY : vh * 0.55;
 
-      requestAnimationFrame(() => {
-        if (document.hidden) return;
-        while (layer.children.length > 90) layer.firstElementChild?.remove();
-        const frag = document.createDocumentFragment();
-        const total = Math.min(36, Math.max(12, count));
-        for (let i = 0; i < total; i++) {
-          const el = document.createElement('div');
-          el.className = 'gift-burst-item';
-          el.textContent = flowerAndHeartPool[i % flowerAndHeartPool.length];
-          const angle = (Math.PI * 2 * i) / total + (Math.random() - 0.5) * 0.35;
-          const radiusX = vw * (0.18 + Math.random() * 0.34);
-          const radiusY = vh * (0.18 + Math.random() * 0.32);
-          const tx = Math.min(vw - 32, Math.max(8, cx + Math.cos(angle) * radiusX));
-          const ty = Math.min(vh - 32, Math.max(8, cy + Math.sin(angle) * radiusY - 36));
-          el.style.setProperty('--sx', `${(cx + (Math.random() - 0.5) * 32).toFixed(0)}px`);
-          el.style.setProperty('--sy', `${(cy + (Math.random() - 0.5) * 20).toFixed(0)}px`);
-          el.style.setProperty('--tx', `${tx.toFixed(0)}px`);
-          el.style.setProperty('--ty', `${ty.toFixed(0)}px`);
-          el.style.setProperty('--rot', `${((Math.random() - 0.5) * 180).toFixed(0)}deg`);
-          el.style.setProperty('--dur', `${(1.55 + Math.random() * 0.45).toFixed(2)}s`);
-          el.style.fontSize = `${(Math.random() * 0.65 + 1.25).toFixed(2)}rem`;
-          el.addEventListener('animationend', () => el.remove(), { once: true });
-          frag.appendChild(el);
-        }
-        layer.appendChild(frag);
-      });
+      const waves = 8;
+      const perWave = Math.ceil(totalCount / waves);
+
+      for (let w = 0; w < waves; w++) {
+        const timerId = window.setTimeout(() => {
+          const frag = document.createDocumentFragment();
+          const remaining = Math.min(perWave, totalCount - w * perWave);
+          for (let i = 0; i < remaining; i++) {
+            const el = document.createElement('div');
+            el.className = 'gift-burst-item';
+            el.textContent = stickers[Math.floor(Math.random() * stickers.length)];
+
+            const lane = (i / Math.max(1, remaining)) * vw;
+            const startX = cx + (Math.random() - 0.5) * 140;
+            const startY = Math.min(vh - 20, cy + (Math.random() - 0.3) * 80);
+            const targetX = Math.max(-18, Math.min(vw - 12, lane + (Math.random() - 0.5) * 60));
+            const targetY = -36 - Math.random() * (vh * 0.85);
+            const rot = (Math.random() - 0.5) * 540;
+
+            el.style.setProperty('--sx', `${startX.toFixed(1)}px`);
+            el.style.setProperty('--sy', `${startY.toFixed(1)}px`);
+            el.style.setProperty('--tx', `${targetX.toFixed(1)}px`);
+            el.style.setProperty('--ty', `${targetY.toFixed(1)}px`);
+            el.style.setProperty('--rot', `${rot.toFixed(0)}deg`);
+            el.style.setProperty('--dur', `${(1.9 + Math.random() * 1.1).toFixed(2)}s`);
+            el.style.fontSize = `${(Math.random() * 0.95 + 1.15).toFixed(2)}rem`;
+            el.style.animationDelay = `${(Math.random() * 0.22).toFixed(2)}s`;
+
+            el.addEventListener('animationend', () => el.remove(), { once: true });
+            frag.appendChild(el);
+          }
+          layer.appendChild(frag);
+        }, w * 160);
+        giftBurstTimers.push(timerId);
+      }
     }
 
-    // --- Dữ liệu chính ---
     let journals = safeJsonParse(safeStorageGet('ainhuy_journals_v1', '[]'), []);
     if (!Array.isArray(journals)) journals = [];
     let issues = safeJsonParse(safeStorageGet('ainhuy_issues_v1', '[]'), []);
@@ -1003,49 +865,277 @@
     let editingJournalId = null, editingIssueId = null;
     let monthWeeksList = [], currentWeekIndex = 0, selectedSyncWeeks = new Set(), wakeLock = null;
     let audioCtx = null, alarmInterval = null, isAlarmPlaying = false, currentAlarmPayload = { title: '', subText: '' };
+    let triggeredAlarmKeys = new Set(safeJsonParse(safeStorageGet('ainhuy_triggered_alarms_v1', '[]'), []));
 
-    // --- Lời chúc & tâm trạng ---
+    function markAlarmTriggered(key) { triggeredAlarmKeys.add(key); const recent = Array.from(triggeredAlarmKeys).slice(-150); triggeredAlarmKeys = new Set(recent); safeStorageSet('ainhuy_triggered_alarms_v1', JSON.stringify(recent)); }
+
+    function generateGentleAlarmWav() {
+      const sr = 16000, dur = 0.8, n = Math.floor(sr * dur), buf = new ArrayBuffer(44 + n * 2), view = new DataView(buf);
+      const ws = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+      ws(0, 'RIFF'); view.setUint32(4, 36 + n * 2, true); ws(8, 'WAVE'); ws(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true); view.setUint32(24, sr, true); view.setUint32(28, sr * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true); ws(36, 'data'); view.setUint32(40, n * 2, true);
+      const notes = [523.25, 659.25, 783.99];
+      for (let i = 0; i < n; i++) {
+        const t = i / sr; let s = 0;
+        notes.forEach((f, idx) => { const ns = idx * 0.18; if (t >= ns) { const dt = t - ns; s += (Math.sin(2 * Math.PI * f * dt) * 0.5 + Math.sin(2 * Math.PI * f * 2 * dt) * 0.15) * Math.exp(-dt * 4.5); } });
+        view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, s * 0.7)) * 0x7FFF, true);
+      }
+      return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+    }
+
+    function generateWarningAlarmWav() {
+      const sr = 16000, dur = 0.5, n = Math.floor(sr * dur), buf = new ArrayBuffer(44 + n * 2), view = new DataView(buf);
+      const ws = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+      ws(0, 'RIFF'); view.setUint32(4, 36 + n * 2, true); ws(8, 'WAVE'); ws(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true); view.setUint32(24, sr, true); view.setUint32(28, sr * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true); ws(36, 'data'); view.setUint32(40, n * 2, true);
+      const notes = [920, 460, 920, 460];
+      for (let i = 0; i < n; i++) {
+        const t = i / sr; let s = 0;
+        notes.forEach((f, idx) => { const ns = idx * 0.1; if (t >= ns && t < ns + 0.1) s += Math.sin(2 * Math.PI * f * (t - ns)) * 0.9; });
+        view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, s)) * 0x7FFF, true);
+      }
+      return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+    }
+
+    let alarmAudioBlobUrl = null, warningAudioBlobUrl = null;
+
+    /* Kho câu chúc (chuyển từ index_2.html & đổi mỗi lần bật/tắt, mở app) */
     const moodQuotes = {
       sweet: [
         { title: "Chào tình yêu của anh! 💕", quote: "Chúc Ái Nhuy luôn vui vẻ, làm gì cũng suôn sẻ và luôn nhớ rằng anh thương em nhiều lắm." },
-        { title: "Ái Nhuy ngọt ngào ơi! 🌸", quote: "Chỉ cần thấy em bình yên thì cả ngày của anh cũng nhẹ nhàng hơn hẳn. Thương em nhiều nè!" }
+        { title: "Ái Nhuy ngọt ngào ơi! 🌸", quote: "Chỉ cần thấy em bình yên thì cả ngày của anh cũng nhẹ nhàng hơn hẳn. Thương em nhiều nè!" },
+        { title: "Gửi tới em cả bầu trời thương! 💖", quote: "Giữa muôn vàn điều bình thường, được thương Ái Nhuy vẫn là điều ngọt ngào nhất của anh." },
+        { title: "Tim anh luôn dành cho em! 💘", quote: "Dù bận rộn tới đâu, nụ cười của Ái Nhuy vẫn là lý do khiến anh thấy mọi thứ thật đẹp." }
       ],
-      tired: [{ title: "Thương em vất vả quá! 🫂", quote: "Hôm nay hơi mệt thì làm chậm lại một nhịp nhé. Nhớ uống nước ấm và nghỉ mắt vài phút đi em." }],
-      boost: [{ title: "Bật chế độ tỏa sáng! ⚡", quote: "Em giỏi lắm, mọi đầu việc hôm nay đều sẽ được xử lý gọn gàng thôi. Tự tin lên nào Ái Nhuy!" }],
-      cuddle: [{ title: "Gửi ngàn cái ôm nè! 🤗", quote: "Đang cần dỗ dành hả em? Coi như có một cái ôm thật chặt gửi thẳng tới chỗ em đang ở nha 💖" }]
+      tired: [
+        { title: "Thương em vất vả quá! 🫂", quote: "Hôm nay hơi mệt thì làm chậm lại một nhịp nhé. Nhớ uống nước ấm và nghỉ mắt vài phút đi em." },
+        { title: "Vòng tay chờ em! 🍵", quote: "Dù có hơi đuối sức một chút, em vẫn đang làm rất tốt rồi. Xong việc mình nghỉ ngơi thật sớm nha." },
+        { title: "Hít thở sâu nào cô bé! 🌿", quote: "Mệt thì dựa vào anh một xíu, đừng tự gồng mình quá nha. Em xứng đáng được chiều chuộng." },
+        { title: "Nhẹ nhàng thôi nha em! ☁️", quote: "Hôm nay có thể hơi oải một chút, nhưng anh luôn ở đây cổ vũ và thương em hết mực." }
+      ],
+      boost: [
+        { title: "Bật chế độ tỏa sáng! ⚡", quote: "Em giỏi lắm, mọi đầu việc hôm nay đều sẽ được xử lý gọn gàng thôi. Tự tin lên nào Ái Nhuy!" },
+        { title: "Nạp năng lượng nhé! 🚀", quote: "Một ly nước mát + nụ cười tươi là đủ nạp full năng lượng cho khung giờ này rồi đó!" },
+        { title: "Chốt đơn thành công nhé! ✨", quote: "Phong độ của Ái Nhuy lúc nào cũng đỉnh hết! Làm tới đâu gọn gàng tới đó nha em." },
+        { title: "Cố lên cô gái bản lĩnh! 🔥", quote: "Khó khăn nhỏ xíu thôi, với sự nhanh nhạy của em thì chắc chắn vượt qua nhẹ tênh!" }
+      ],
+      cuddle: [
+        { title: "Gửi ngàn cái ôm nè! 🤗", quote: "Đang cần dỗ dành hả em? Coi như có một cái ôm thật chặt gửi thẳng tới chỗ em đang ở nha 💖" },
+        { title: "Đừng buồn hay tủi thân nhé! 🌷", quote: "Có anh ở đây nghe em kể mọi chuyện. Thương em nhiều ơi là nhiều luôn đó!" },
+        { title: "Dỗ dành công chúa nhỏ! 🧸", quote: "Ai làm em nhíu mày thì báo anh xử lý tinh thần cho! Hôm nay phải cười thật tươi nha." },
+        { title: "Dỗ em hết giận liền! 🍯", quote: "Mặt xịu xuống là mất điểm đáng yêu... à không, đáng yêu kiểu khác! Thương em lắm nè 🥰" }
+      ]
     };
+
+    const wishesByTime = {
+      earlyMorning: [
+        { title: "Chào buổi sáng tình yêu! ☀️", quote: "Chào buổi sáng tình yêu của anh! Chúc em ngày mới ngập tràn năng lượng và gặp nhiều may mắn nhé. 💕" },
+        { title: "Ái Nhuy ơi, dậy thôi nào! 🌸", quote: "Ái Nhuy ơi, buổi sáng lành mạnh tới rồi! Chúc em ngày mới rạng rỡ và suôn sẻ nha." },
+        { title: "Năng lượng sáng sớm nhé! ⚡", quote: "Bắt đầu ngày mới với nụ cười tươi và nguồn năng lượng tích cực nhất em nhé!" }
+      ],
+      midday: [
+        { title: "Nhớ em nhiều lắm! 💖", quote: "Giữa ngày bận rộn, hình bóng của em vẫn luôn ở trong tim anh. Nhớ và thương Ái Nhuy vô cùng!" },
+        { title: "Ăn trưa đầy đủ nhé! 🍲", quote: "Tới tầm trưa rồi, em nhớ ăn uống đúng giờ và đủ chất nha, không được bỏ bữa đâu đấy!" },
+        { title: "Giữ gìn sức khỏe nha! 🍎", quote: "Sức khỏe là vốn quý nhất. Em nhớ uống đủ nước và nghỉ mắt giữa ngày nhé." }
+      ],
+      afternoon: [
+        { title: "Chiều nay suôn sẻ nhé! 🚀", quote: "Chúc em xử lý công việc buổi chiều cực kỳ mượt mà, suôn sẻ và giữ tinh thần thoải mái." },
+        { title: "Thương em vất vả! 🥰", quote: "Thương cô gái nhỏ của anh chăm chỉ cả ngày. Nhớ giãn vai và uống thêm chút nước nhé em." },
+        { title: "Giữ nhịp năng lượng nha! ☕", quote: "Buổi chiều dễ buồn ngủ, nhớ vươn vai nhẹ một cái và cười thật tươi nhé Ái Nhuy!" }
+      ],
+      evening: [
+        { title: "Buổi tối ấm áp nhé! 🍲", quote: "Chúc bữa tối của em thật ngon miệng và có khoảng thời gian thư giãn thật dễ chịu." },
+        { title: "Xả hơi thôi nào! 🛋️", quote: "Buổi tối đến rồi, hãy gác lại những lo toan ban ngày để tận hưởng phút giây bình yên nha." },
+        { title: "Xua tan căng thẳng! 🌠", quote: "Mong rằng buổi tối của em sẽ trôi qua thật nhẹ nhàng, xua tan mọi mệt mỏi trong ngày." }
+      ],
+      lateNight: [
+        { title: "Ngủ ngon nhé tình yêu! 🌙", quote: "Khuya rồi, chúc tình yêu của anh ngủ thật ngon và có những giấc mơ thật đẹp nhé. 💕" },
+        { title: "Chúc mơ thấy anh! 💭", quote: "Đắp chăn ấm áp và ngủ thật sâu em nha, trong giấc mơ đêm nay nhớ ghé sang thăm anh đấy." },
+        { title: "Đắp chăn kỹ nhé! 🛌", quote: "Đêm khuya lạnh rồi, em nhớ đắp chăn thật kỹ và nghỉ ngơi trọn vẹn nha." }
+      ]
+    };
+
+    const expandedWishLines = {
+      sweet: [
+        "Anh gửi em một nụ hôn thật nhẹ và một lời thương thật dài.",
+        "Chỉ cần em mỉm cười, ngày của anh cũng bỗng dịu dàng hơn.",
+        "Em luôn là điều đáng yêu mà anh muốn nâng niu mỗi ngày.",
+        "Dù cách xa, sự quan tâm của anh vẫn luôn ở cạnh em.",
+        "Mong hôm nay có thật nhiều điều nhỏ bé khiến em vui.",
+        "Anh tự hào vì có một cô gái ấm áp và đáng yêu như em.",
+        "Chúc trái tim em luôn bình yên và đầy ắp yêu thương.",
+        "Mỗi khoảnh khắc bên em đều là một món quà quý giá.",
+        "Nhớ dành cho mình một chút dịu dàng như em vẫn dành cho mọi người.",
+        "Anh mong mọi điều tốt đẹp sẽ nhẹ nhàng tìm đến em.",
+        "Em không cần hoàn hảo, chỉ cần luôn là chính em.",
+        "Gửi em một cái ôm từ xa, thật lâu và thật ấm.",
+        "Ngày hôm nay cũng hãy để bản thân được yêu chiều nhé.",
+        "Anh thương cả những lúc em vui tươi lẫn khi em trầm lặng.",
+        "Mong nụ cười luôn ở lại trên môi em."
+      ],
+      tired: [
+        "Nếu mệt, hãy nghỉ vài phút, hít thở sâu và uống chút nước nhé.",
+        "Em không cần cố quá sức; chậm lại cũng là biết chăm sóc mình.",
+        "Hãy thả lỏng vai, thư giãn mắt và cho cơ thể một khoảng nghỉ.",
+        "Việc còn lại có thể chờ một chút, sức khỏe của em quan trọng hơn.",
+        "Đừng quên ăn đúng bữa để có năng lượng nhé cô gái.",
+        "Một ngày vất vả không có nghĩa là em làm chưa đủ tốt.",
+        "Hãy chia việc thành từng bước nhỏ, rồi mọi thứ sẽ nhẹ hơn.",
+        "Anh gửi em một cái ôm để xua bớt mệt mỏi.",
+        "Cho phép mình nghỉ ngơi mà không cần thấy áy náy nhé.",
+        "Uống một cốc nước và đứng dậy vận động nhẹ nào.",
+        "Em đã cố gắng nhiều rồi, hãy ghi nhận điều đó.",
+        "Đừng ôm hết mọi chuyện vào lòng, hãy chia sẻ khi cần.",
+        "Mong phần còn lại của ngày thật êm và ít áp lực.",
+        "Giữ ấm, ăn đủ và dành thời gian hồi sức cho mình nhé.",
+        "Mệt thì nghỉ, rồi mình lại tiếp tục bằng nhịp độ vừa sức."
+      ],
+      boost: [
+        "Bắt đầu từ việc nhỏ nhất, em sẽ tạo nên tiến bộ lớn.",
+        "Tin vào khả năng của mình, em đã vượt qua nhiều điều rồi.",
+        "Tập trung từng bước, kết quả tốt sẽ đến từ sự bền bỉ.",
+        "Đừng ngại thử; mỗi lần bắt đầu là một lần trưởng thành.",
+        "Hôm nay hãy chọn một mục tiêu rõ ràng và hoàn thành nó.",
+        "Khó khăn chỉ là một đoạn đường, không phải điểm kết thúc.",
+        "Em có đủ bản lĩnh để xử lý từng việc một cách bình tĩnh.",
+        "Giữ tinh thần tích cực và bước tiếp với sự tự tin nhé.",
+        "Một chút kiên trì hôm nay sẽ thành niềm tự hào ngày mai.",
+        "Đừng so sánh hành trình của mình với bất kỳ ai.",
+        "Thành công đến từ những cố gắng nhỏ được lặp lại mỗi ngày.",
+        "Ngẩng cao đầu, hít sâu và làm điều cần làm nhé.",
+        "Em xứng đáng tự hào về những gì mình đang nỗ lực.",
+        "Chọn bình tĩnh thay vì lo lắng, chọn hành động thay vì chần chừ.",
+        "Không cần nhanh nhất, chỉ cần không bỏ cuộc."
+      ],
+      cuddle: [
+        "Nếu cần được dỗ dành, hãy tưởng tượng anh đang ôm em thật chặt.",
+        "Em có thể kể mọi điều, không cần phải tỏ ra mạnh mẽ mọi lúc.",
+        "Mong một điều dễ thương sẽ làm trái tim em nhẹ đi.",
+        "Đừng buồn một mình nhé, em luôn xứng đáng được lắng nghe.",
+        "Gửi em nghìn cái ôm và một lời nhắc: em rất đáng quý.",
+        "Nếu hôm nay chưa vui, ngày mai mình thử lại từ đầu.",
+        "Hãy cho mình thời gian, cảm xúc nào rồi cũng sẽ dịu lại.",
+        "Anh mong em được đối xử dịu dàng, nhất là bởi chính mình.",
+        "Một nụ cười nhỏ cũng đủ làm khởi đầu cho điều tốt đẹp.",
+        "Không sao nếu em cần yên tĩnh một lúc, anh vẫn thương em.",
+        "Đừng tự trách mình vì những điều ngoài tầm kiểm soát.",
+        "Em không đơn độc; hãy tìm người tin cậy để sẻ chia nhé.",
+        "Thả lỏng đôi tay, hít thở và để lòng mình được nghỉ.",
+        "Anh gửi một chiếc chăn ấm và một cái ôm tinh thần đến em.",
+        "Mong mọi muộn phiền tan dần, nhường chỗ cho sự bình yên."
+      ]
+    };
+
+    const expandedWishTimePrompts = {
+      earlyMorning: "Chào buổi sáng,",
+      midday: "Giữa ngày bận rộn,",
+      afternoon: "Buổi chiều rồi,",
+      evening: "Khi ngày dần khép lại,",
+      lateNight: "Trong đêm yên tĩnh,"
+    };
+
+    const expandedWishesByMoodTime = {};
+    Object.keys(expandedWishLines).forEach(mood => {
+      expandedWishesByMoodTime[mood] = {};
+      Object.keys(expandedWishTimePrompts).forEach(slot => {
+        const prefixTitle = ['Một lời thương gửi em 💗', 'Nhắc em dịu dàng 🌷', 'Tiếp thêm năng lượng ✨', 'Ôm em một chút 🤗'][['sweet', 'tired', 'boost', 'cuddle'].indexOf(mood)];
+        expandedWishesByMoodTime[mood][slot] = expandedWishLines[mood].map((line, index) => ({
+          title: `${prefixTitle} #${index + 1}`,
+          quote: `${expandedWishTimePrompts[slot]} ${line}`
+        }));
+      });
+    });
+
+    function isAfterBannerDeadline(now = new Date()) {
+      return now.getTime() >= new Date(2027, 0, 1, 0, 0, 0).getTime();
+    }
+
+    function applyBannerDeadlineMode(now = new Date()) {
+      const banner = document.getElementById('greetingBanner');
+      if (!banner) return;
+      banner.classList.toggle('banner-normal', isAfterBannerDeadline(now));
+    }
+
+    function getTimeSlotKeyByHour(hour) {
+      if (hour >= 5 && hour < 9) return 'earlyMorning';
+      if (hour >= 9 && hour < 14) return 'midday';
+      if (hour >= 14 && hour < 18) return 'afternoon';
+      if (hour >= 18 && hour < 22) return 'evening';
+      return 'lateNight';
+    }
 
     let currentMood = safeStorageGet('ainhuy_mood', 'sweet');
     if (!moodQuotes[currentMood]) currentMood = 'sweet';
     let moodIndexMap = safeJsonParse(safeStorageGet('ainhuy_mood_idx_map_v1', '{}'), {});
-    let currentActiveList = [], currentGreetingIdx = 0;
+    let currentActiveList = [], currentGreetingIdx = 0, activeTimeSlotKey = null, activeDateKey = null;
+
+    function saveMoodIndexMap() { safeStorageSet('ainhuy_mood_idx_map_v1', JSON.stringify(moodIndexMap)); }
+    function syncMoodButtonsUI() { document.querySelectorAll('#moodPills .mood-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.mood === currentMood)); }
 
     function buildGreetingList(now = new Date(), mode = 'keep') {
+      const slotKey = getTimeSlotKeyByHour(now.getHours());
+      const dateKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+      const contextChanged = (activeTimeSlotKey !== null && activeTimeSlotKey !== slotKey) || (activeDateKey !== null && activeDateKey !== dateKey);
+      activeTimeSlotKey = slotKey;
+      activeDateKey = dateKey;
+
       const mPool = moodQuotes[currentMood] || moodQuotes.sweet;
-      currentActiveList = [...mPool];
-      let idx = typeof moodIndexMap[currentMood] === 'number' ? moodIndexMap[currentMood] : 0;
-      if (mode === 'nextQuote' || mode === 'appReturn') idx = (idx + 1) % mPool.length;
-      moodIndexMap[currentMood] = idx;
-      safeStorageSet('ainhuy_mood_idx_map_v1', JSON.stringify(moodIndexMap));
+      const timePool = wishesByTime[slotKey] || wishesByTime.evening;
+      currentActiveList = [...mPool, ...timePool, ...((expandedWishesByMoodTime[currentMood] || {})[slotKey] || [])];
+
+      const key = '_global_' + currentMood;
+      let idx = typeof moodIndexMap[key] === 'number' ? moodIndexMap[key] : 0;
+      idx = ((idx % currentActiveList.length) + currentActiveList.length) % currentActiveList.length;
+
+      if (mode === 'selectMood' || mode === 'nextQuote' || mode === 'appReturn' || contextChanged) {
+        idx = (idx + 1) % currentActiveList.length;
+      }
+
+      moodIndexMap[key] = idx;
+      moodIndexMap[currentMood] = idx % mPool.length;
+      saveMoodIndexMap();
       currentGreetingIdx = idx;
-      const item = currentActiveList[currentGreetingIdx % currentActiveList.length];
-      document.getElementById('greetingUser').innerText = item.title;
-      document.getElementById('greetingMessage').innerText = item.quote;
+      displayCurrentGreeting();
     }
 
-    function advanceGreetingOnAppReturn() { buildGreetingList(new Date(), 'appReturn'); }
+    function setMood(mood) {
+      if (!moodQuotes[mood]) return;
+      currentMood = mood;
+      safeStorageSet('ainhuy_mood', currentMood);
+      syncMoodButtonsUI();
+      buildGreetingList(new Date(), 'selectMood');
+    }
+
+    function advanceGreetingOnAppReturn() {
+      syncMoodButtonsUI();
+      buildGreetingList(new Date(), 'appReturn');
+    }
+
+    function displayCurrentGreeting() {
+      const titleEl = document.getElementById('greetingUser');
+      const quoteEl = document.getElementById('greetingMessage');
+      if (titleEl && quoteEl && currentActiveList.length > 0) {
+        const item = currentActiveList[currentGreetingIdx % currentActiveList.length];
+        titleEl.innerText = item.title;
+        quoteEl.innerText = item.quote;
+      }
+    }
+
     function cycleGreetingText() { buildGreetingList(new Date(), 'nextQuote'); }
 
-    // --- Quẻ yêu thương ---
     const loveQuests = [
-      { badge: "😂 Quẻ Dí Dỏm", text: "Quẻ phán hôm nay Ái Nhuy đẹp xuất sắc, đẹp tới mức camera trước cũng phải ngại ngùng! 📸😜" },
-      { badge: "💘 Quẻ Lầy Lội Yêu Thương", text: "Bản tin khẩn: Tim anh vừa bị Ái Nhuy 'hack' mất mật khẩu rồi! 💌😂" },
-      { badge: "🌹 Quẻ Ngọt Ngào Đậm Vị", text: "Nếu thế giới có 10 điều dễ thương thì hết 9 điều là ở Ái Nhuy, điều còn lại là lúc em cười! 🥰💖" }
+      { badge: "😂 Quẻ Dí Dỏm", text: "Quẻ phán hôm nay Ái Nhuy đẹp xuất sắc, đẹp tới mức camera trước cũng phải ngại ngùng! Nhớ gửi ngay 1 tấm ảnh tự sướng để anh kiểm chứng nha 📸😜" },
+      { badge: "💘 Quẻ Lầy Lội Yêu Thương", text: "Bản tin khẩn: Tim anh vừa bị Ái Nhuy 'hack' mất mật khẩu rồi! Hình phạt là em phải nhắn 'Thương anh' hoặc gửi 1 icon trái tim ngay bây giờ 💌😂" },
+      { badge: "🧋 Quẻ Thực Tế Hài Hước", text: "Quẻ hôm nay báo hiệu: Làm việc chăm chỉ là tốt, nhưng uống đủ nước và ăn no mới đủ sức... thương anh tiếp! Đi uống 1 ngụm nước liền đi cô bé 💧😄" },
+      { badge: "🌹 Quẻ Ngọt Ngào Đậm Vị", text: "Nếu thế giới có 10 điều dễ thương thì hết 9 điều là ở Ái Nhuy, điều còn lại là lúc em mỉm cười nghĩ về anh! Hôm nay cười nhiều lên nha 🥰💖" },
+      { badge: "🧸 Quẻ Dỗ Dành Cực Mạnh", text: "Hệ thống phát hiện có người đang hơi mệt hoặc cần dỗ! Xin cấp ngay 1001 cái ôm ảo + 1 vé miễn trừ mọi bực bội trong hôm nay cho Ái Nhuy 🤗💕" },
+      { badge: "✨ Quẻ Vận May Tình Yêu", text: "Quẻ đại cát: Hôm nay làm gì cũng trôi chảy, đi đâu cũng gặp thuận lợi, về nhà có người thương nhớ mong hết nấc! Nhớ giữ ấm cho bản thân nha 🍀😘" },
+      { badge: "🎭 Quẻ Trêu Yêu Nhẹ Nhàng", text: "Thắc mắc của ngày: Sao em vừa hay dỗi mà lại vừa đáng yêu thế hả Ái Nhuy? Thôi được rồi, anh nhường em hết, thương em nhất nhà luôn! 😆❤️" },
+      { badge: "🌙 Quẻ Chúc Ngủ / Thư Giãn", text: "Quẻ nhắn nhủ: Tạm gác âu lo sang một bên, thả lỏng vai một chút và nhớ rằng lúc nào cũng có anh đứng về phía em. Yêu em nhiều lắm! 🌸💞" }
     ];
     let latestQuestText = loveQuests[0].text, lastQuestIdx = -1;
+
     function openLoveQuest() {
       let idx = Math.floor(Math.random() * loveQuests.length);
-      if (idx === lastQuestIdx) idx = (idx + 1) % loveQuests.length;
+      if (loveQuests.length > 1 && idx === lastQuestIdx) idx = (idx + 1) % loveQuests.length;
       lastQuestIdx = idx;
       const q = loveQuests[idx];
       latestQuestText = `${q.badge}: ${q.text}`;
@@ -1054,9 +1144,8 @@
       document.getElementById('funModal').style.display = 'flex';
     }
     function closeFunModal() { document.getElementById('funModal').style.display = 'none'; }
-    function copyFunQuest() { navigator.clipboard?.writeText(latestQuestText).then(() => showToast('Đã sao chép quẻ để gửi Zalo!')); }
+    function copyFunQuest() { if (navigator.clipboard?.writeText) navigator.clipboard.writeText(latestQuestText).then(() => showToast('Đã sao chép quẻ để gửi Zalo!')); }
 
-    // --- Thời tiết ---
     const weatherStates = [
       { type: 'sunny', label: '☀️ Trời nắng rực rỡ' },
       { type: 'fair', label: '⛅ Trời nhiều mây, dịu mát' },
@@ -1066,21 +1155,20 @@
     let currentWeatherIndex = 1, weatherRefreshTimer = null;
 
     function renderWeatherIcon(type, customLabel) {
-      const widget = document.getElementById('weatherWidget');
-      const label = document.getElementById('weatherStatusLabel');
+      const widget = document.getElementById('weatherWidget'), label = document.getElementById('weatherStatusLabel');
       if (!widget) return;
       if (type === 'sunny') widget.innerHTML = `<div class="sunny-animated-box"><div class="sun-core"></div><div class="sun-rays-wrap"><span class="sun-beam"></span><span class="sun-beam"></span><span class="sun-beam"></span><span class="sun-beam"></span></div></div>`;
       else if (type === 'fair') widget.innerHTML = `<div class="fair-animated-box"><div class="fair-sun"></div><div class="floating-cloud-1"></div><div class="floating-cloud-2"></div></div>`;
       else if (type === 'rainy') widget.innerHTML = `<div class="rainy-animated-box"><div class="rain-main-cloud"></div><span class="anim-drop rd1"></span><span class="anim-drop rd2"></span><span class="anim-drop rd3"></span></div>`;
-      else widget.innerHTML = `<div class="night-animated-box"><div class="night-moon"></div><span class="night-sparkle st-far-left">★</span><span class="night-sparkle st-mid-left-high">✦</span><span class="night-sparkle st-mid-left-low">★</span></div>`;
+      else widget.innerHTML = `<div class="night-animated-box"><div class="night-moon"></div><span class="night-sparkle st-far-left">★</span><span class="night-sparkle st-mid-left-high">✦</span><span class="night-sparkle st-mid-left-low">★</span><span class="night-sparkle st-near-left">✦</span><span class="night-sparkle st-near-moon">✧</span></div>`;
       if (label) label.innerText = customLabel || weatherStates[currentWeatherIndex].label;
     }
 
     function fallbackWeatherByHour(now = new Date()) {
-      const h = now.getHours(), t = `${String(h).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-      if (h >= 18 || h < 5) { currentWeatherIndex = 3; renderWeatherIcon('night', `🌙 ${t} • Đêm`); }
-      else if ((h >= 5 && h < 8) || (h >= 16 && h < 18)) { currentWeatherIndex = 1; renderWeatherIcon('fair', `⛅ ${t} • Dịu mát`); }
-      else { currentWeatherIndex = 0; renderWeatherIcon('sunny', `☀️ ${t} • Ban ngày`); }
+      const h = now.getHours(), ts = `${String(h).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      if (h >= 18 || h < 5) { currentWeatherIndex = 3; renderWeatherIcon('night', `🌙 ${ts} • Đêm`); }
+      else if ((h >= 5 && h < 8) || (h >= 16 && h < 18)) { currentWeatherIndex = 1; renderWeatherIcon('fair', `⛅ ${ts} • Dịu mát`); }
+      else { currentWeatherIndex = 0; renderWeatherIcon('sunny', `☀️ ${ts} • Ban ngày`); }
     }
 
     async function initWeatherDetection() {
@@ -1088,234 +1176,44 @@
       if ("geolocation" in navigator) {
         navigator.geolocation.getCurrentPosition(async pos => {
           try {
-            const { latitude: lat, longitude: lon } = pos.coords;
-            const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=weather_code,temperature_2m,is_day,cloud_cover&timezone=auto`, { cache: 'no-store' });
-            const data = await res.json();
-            const cur = data.current;
+            const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pos.coords.latitude}&longitude=${pos.coords.longitude}&current=weather_code,temperature_2m,is_day,cloud_cover&timezone=auto`, { cache: 'no-store' });
+            const data = await res.json(), cur = data.current;
             if (!cur) return;
-            const temp = Math.round(cur.temperature_2m);
-            if (cur.weather_code >= 51) { currentWeatherIndex = 2; renderWeatherIcon('rainy', `🌧️ Có mưa (${temp}°C)`); }
+            const temp = Math.round(cur.temperature_2m), code = Number(cur.weather_code);
+            if (code >= 51 && code <= 99) { currentWeatherIndex = 2; renderWeatherIcon('rainy', `🌧️ Có mưa (${temp}°C)`); }
             else if (!cur.is_day) { currentWeatherIndex = 3; renderWeatherIcon('night', `🌙 Đêm (${temp}°C)`); }
-            else { currentWeatherIndex = 0; renderWeatherIcon('sunny', `☀️ Nắng đẹp (${temp}°C)`); }
+            else { currentWeatherIndex = 0; renderWeatherIcon('sunny', `☀️ Nắng (${temp}°C)`); }
           } catch (_) {}
-        }, () => {}, { timeout: 6000 });
+        }, () => {}, { enableHighAccuracy: true, timeout: 6000, maximumAge: 60000 });
       }
     }
 
-    function startWeatherAutoRefresh() {
-      if (weatherRefreshTimer) clearInterval(weatherRefreshTimer);
-      weatherRefreshTimer = setInterval(() => { if (!document.hidden) initWeatherDetection(); }, 300000);
-    }
+    function startWeatherAutoRefresh() { if (weatherRefreshTimer) clearInterval(weatherRefreshTimer); weatherRefreshTimer = setInterval(() => { if (!document.hidden) initWeatherDetection(); }, 300000); }
+    function cycleWeatherDemo() { currentWeatherIndex = (currentWeatherIndex + 1) % weatherStates.length; renderWeatherIcon(weatherStates[currentWeatherIndex].type, weatherStates[currentWeatherIndex].label); }
 
-    function cycleWeatherDemo() {
-      currentWeatherIndex = (currentWeatherIndex + 1) % weatherStates.length;
-      renderWeatherIcon(weatherStates[currentWeatherIndex].type, weatherStates[currentWeatherIndex].label);
-    }
-
-    // --- Trang trí Giáng Sinh & Năm Mới đẹp hơn (Pháo hoa 2 lớp + Tuyết rơi + Dây đèn) ---
-    let holidaySnowTimer = null;
-    let fireworksRafId = null;
-    let holidayMode = safeStorageGet('ainhuy_holiday_mode', 'auto');
-
-    function startFestiveFireworks(isNewYear) {
-      stopFestiveFireworks();
-      const canvas = document.getElementById('holidayFireworksCanvas');
-      const banner = document.getElementById('holidayGreetingBanner');
-      if (!canvas || !banner) return;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-
-      let w = 0, h = 0;
-      const particles = [];
-      const palette = isNewYear
-        ? ['#ffe28a', '#ff6b9d', '#7cf2d4', '#c084fc', '#ff9e64', '#ffffff']
-        : ['#ffe28a', '#ff5e8e', '#5ef2c8', '#ffffff', '#ff9ec2', '#ffd166'];
-
-      function resize() {
-        const rect = banner.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        w = Math.max(240, rect.width);
-        h = Math.max(120, rect.height);
-        canvas.width = Math.round(w * dpr);
-        canvas.height = Math.round(h * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-      resize();
-      window.addEventListener('resize', resize, { passive: true });
-
-      function burst(bx, by) {
-        const color = palette[Math.floor(Math.random() * palette.length)];
-        const count = 26;
-        for (let i = 0; i < count; i++) {
-          const angle = (Math.PI * 2 * i) / count + Math.random() * 0.22;
-          const speed = 1.0 + Math.random() * 2.5;
-          particles.push({
-            x: bx, y: by,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed,
-            life: 1,
-            decay: 0.015 + Math.random() * 0.014,
-            color,
-            size: 1.5 + Math.random() * 2.1,
-            sparkle: i % 3 === 0
-          });
-        }
-      }
-
-      let frame = 0;
-      function tick() {
-        if (!document.hidden) {
-          ctx.clearRect(0, 0, w, h);
-          if (frame % 36 === 0 && particles.length < 190) {
-            burst(w * (0.16 + Math.random() * 0.68), h * (0.2 + Math.random() * 0.42));
-          }
-          for (let i = particles.length - 1; i >= 0; i--) {
-            const p = particles[i];
-            p.x += p.vx; p.y += p.vy; p.vy += 0.028; p.life -= p.decay;
-            if (p.life <= 0) { particles.splice(i, 1); continue; }
-            ctx.globalAlpha = Math.max(0, p.life);
-            ctx.fillStyle = p.color;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-            ctx.fill();
-            if (p.sparkle && p.life > 0.45) {
-              ctx.strokeStyle = '#ffffff';
-              ctx.lineWidth = 0.8;
-              ctx.beginPath();
-              ctx.moveTo(p.x - p.size * 2, p.y);
-              ctx.lineTo(p.x + p.size * 2, p.y);
-              ctx.stroke();
-            }
-          }
-          ctx.globalAlpha = 1;
-          frame++;
-        }
-        fireworksRafId = requestAnimationFrame(tick);
-      }
-      fireworksRafId = requestAnimationFrame(tick);
-    }
-
-    function stopFestiveFireworks() {
-      if (fireworksRafId) { cancelAnimationFrame(fireworksRafId); fireworksRafId = null; }
-      const canvas = document.getElementById('holidayFireworksCanvas');
-      if (canvas) { const ctx = canvas.getContext('2d'); ctx && ctx.clearRect(0, 0, canvas.width, canvas.height); }
-    }
-
-    function initHolidayWelcome() {
-      const now = new Date();
-      const month = now.getMonth(), day = now.getDate();
-      const banner = document.getElementById('holidayGreetingBanner');
-      const lights = document.getElementById('holidayLights');
-      const ornament = document.getElementById('holidayOrnament');
-      if (!banner) return;
-
-      let activeMode = holidayMode;
-      if (activeMode === 'auto') {
-        if (month === 11 && day >= 27) activeMode = 'newyear';
-        else if (month === 0 && day <= 7) activeMode = 'newyear';
-        else if (month === 11 && day >= 1) activeMode = 'xmas';
-        else activeMode = 'off';
-      }
-
-      const isFestive = activeMode !== 'off';
-      const isNewYear = activeMode === 'newyear';
-
-      banner.classList.toggle('classic-mode', !isFestive);
-      banner.classList.toggle('new-year', isNewYear);
-      if (lights) lights.style.display = isFestive ? 'block' : 'none';
-
-      const title = document.getElementById('holidayTitle');
-      const symbol = document.getElementById('holidaySymbol');
-
-      if (!isFestive) {
-        if (title) title.textContent = 'Chúc Ái Nhuy một ngày thật đẹp 💕';
-        if (symbol) symbol.textContent = '🌸';
-        if (ornament) ornament.textContent = '✦ 🌸 ✨ 💕 🌸 ✦';
-        stopFestiveFireworks();
-        if (holidaySnowTimer) { clearInterval(holidaySnowTimer); holidaySnowTimer = null; }
-        document.querySelectorAll('.holiday-snow').forEach(n => n.remove());
-        return;
-      }
-
-      if (isNewYear) {
-        if (title) title.textContent = 'Chào năm mới rực rỡ, Ái Nhuy! 🎆';
-        if (symbol) symbol.textContent = '🥂';
-        if (ornament) ornament.textContent = '✦ 🎆 ✨ 🥂 ✨ 🎆 ✦';
-      } else {
-        if (title) title.textContent = 'Giáng Sinh rực rỡ & an lành, Ái Nhuy! 🎄';
-        if (symbol) symbol.textContent = '🎅🏻';
-        if (ornament) ornament.textContent = '✦ ❄️ 🎄 🎁 ❄️ ✦';
-      }
-
-      startFestiveFireworks(isNewYear);
-
-      if (!holidaySnowTimer) {
-        const flakes = ['❄', '❅', '✦', '✨'];
-        holidaySnowTimer = setInterval(() => {
-          if (document.hidden || document.querySelectorAll('.holiday-snow').length >= 34) return;
-          const flake = document.createElement('span');
-          flake.className = 'holiday-snow';
-          flake.textContent = flakes[Math.floor(Math.random() * flakes.length)];
-          flake.style.left = `${Math.random() * 98}vw`;
-          flake.style.fontSize = `${10 + Math.random() * 13}px`;
-          flake.style.color = Math.random() > 0.35 ? '#ffffff' : '#ffe28a';
-          flake.style.opacity = `${0.55 + Math.random() * 0.42}`;
-          flake.style.setProperty('--drift', `${(Math.random() - 0.5) * 160}px`);
-          const duration = 5.8 + Math.random() * 5.2;
-          flake.style.animationDuration = `${duration}s`;
-          flake.addEventListener('animationend', () => flake.remove(), { once: true });
-          document.body.appendChild(flake);
-        }, 240);
-      }
-    }
-
-    function updateGreetingHeader() {
-      const now = new Date();
-      const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
-      const d = String(now.getDate()).padStart(2,'0'), m = String(now.getMonth()+1).padStart(2,'0'), y = now.getFullYear();
-      const labelEl = document.getElementById('greetingDateLabel');
-      if (labelEl) labelEl.innerText = `Hôm nay ${days[now.getDay()]}, ngày ${d}/${m}/${y}`;
-      buildGreetingList(now, 'keep');
-      const jDate = document.getElementById('journalDate');
-      if (jDate && !jDate.value) jDate.value = `${y}-${m}-${d}`;
-    }
-
-    // --- Tab & Quà QR ---
     function switchView(tab) {
       ['shifts', 'journal', 'issues', 'puzzle', 'giftqr'].forEach(t => {
-        const viewEl = document.getElementById(`view-${t}`);
-        const btnEl = document.getElementById(`tabBtn-${t}`);
-        if (viewEl) viewEl.style.display = (t === tab) ? 'block' : 'none';
-        if (btnEl) {
-          btnEl.classList.remove('active', 'active-journal');
-          if (t === tab) btnEl.classList.add(t === 'journal' ? 'active-journal' : 'active');
-        }
+        const v = document.getElementById(`view-${t}`), b = document.getElementById(`tabBtn-${t}`);
+        if (v) v.style.display = t === tab ? 'block' : 'none';
+        if (b) { b.classList.remove('active', 'active-journal'); if (t === tab) b.classList.add(t === 'journal' ? 'active-journal' : 'active'); }
       });
       if (tab === 'giftqr') renderSharedWishList();
       else if (tab === 'puzzle') renderPuzzleBoard();
     }
 
     const surpriseGiftPool = [
-      { stickers: "💖 🌸 🥰 🌷 😘", cheer: "Chúc Ái Nhuy hôm nay cười thật tươi, mọi việc đều suôn sẻ và luôn được cưng chiều hết mực! 💕", question: "Câu hỏi nhỏ: Nếu hôm nay được nhận 1 món quà bất ngờ từ anh, em thích trà sữa, đồ ăn vặt hay 1 cái ôm thật chặt?" },
-      { stickers: "🌺 💘 🌹 🥳 💞", cheer: "Hôm nay cô bé của anh đỉnh lắm luôn! Làm gì cũng gọn gàng, năng lượng ngập tràn nha! ⚡💖", question: "Câu hỏi nhỏ: Điều đáng yêu nhất khiến em mỉm cười trong tuần này là gì vậy nhỉ?" }
+      { stickers: "💖 🥰 🧸 🌸 😘", cheer: "Chúc Ái Nhuy hôm nay cười thật tươi, mọi việc đều suôn sẻ và luôn được cưng chiều hết mực! 💕", question: "Câu hỏi nhỏ: Nếu hôm nay được nhận 1 món quà bất ngờ từ anh, em thích trà sữa, đồ ăn vặt hay 1 cái ôm thật chặt?" },
+      { stickers: "✨ 💘 🍓 🥳 💞", cheer: "Hôm nay cô bé của anh đỉnh lắm luôn! Làm gì cũng gọn gàng, năng lượng ngập tràn nha! ⚡💖", question: "Câu hỏi nhỏ: Điều đáng yêu nhất khiến em mỉm cười trong tuần này là gì vậy nhỉ?" },
+      { stickers: "🌷 🤗 🍯 💫 ❤️", cheer: "Dù có hơi bận rộn hay mệt một chút thì nhớ luôn có anh ở đây thương em vô điều kiện nha! 🥰", question: "Câu hỏi nhỏ: Cuối tuần rảnh rỗi, Ái Nhuy muốn đi dạo, ăn ngon hay ở nhà thư giãn cùng nhau?" },
+      { stickers: "🎀 😘 🧁 🌈 💖", cheer: "Hôm nay em xứng đáng được nhận ngàn trái tim và thật nhiều điều ngọt ngào! Yêu em nhiều ơi là nhiều! 💘", question: "Câu hỏi nhỏ: Thử nhắn cho anh 3 từ miêu tả tâm trạng của em lúc mở hộp quà này xem nào!" }
     ];
     let giftOpenCounter = 0;
-    let sharedWishes = safeJsonParse(safeStorageGet('ainhuy_shared_wishes_v1', 'null'), null);
-    if (!Array.isArray(sharedWishes)) {
-      sharedWishes = [
-        { id: 1, text: "Cùng đi ăn món ngon & chụp thật nhiều ảnh kỷ niệm 🍜📸", done: false },
-        { id: 2, text: "Một buổi chiều dạo mát ngắm cảnh bình yên bên nhau 🌸🌅", done: false }
-      ];
-    }
+    let sharedWishes = safeJsonParse(safeStorageGet('ainhuy_shared_wishes_v1', 'null'), null) || [
+      { id: 1, text: "Cùng đi ăn món ngon & chụp thật nhiều ảnh kỷ niệm 🍜📸", done: false },
+      { id: 2, text: "Một buổi chiều dạo mát ngắm cảnh bình yên bên nhau 🌸🌅", done: false }
+    ];
 
-    function switchGiftQrSubTab(subKey) {
-      ['gift', 'qr'].forEach(k => {
-        document.getElementById(`subTab-${k}`)?.classList.toggle('active', k === subKey);
-        const v = document.getElementById(`subView-${k}`);
-        if (v) v.style.display = (k === subKey) ? 'block' : 'none';
-      });
-      if (subKey === 'gift') renderSharedWishList();
-    }
+    function switchGiftQrSubTab(k) { ['gift', 'qr'].forEach(x => { document.getElementById(`subTab-${x}`)?.classList.toggle('active', x === k); document.getElementById(`subView-${x}`).style.display = x === k ? 'block' : 'none'; }); if (k === 'gift') renderSharedWishList(); }
 
     function openSurpriseGift(ev) {
       const item = surpriseGiftPool[giftOpenCounter % surpriseGiftPool.length];
@@ -1326,365 +1224,295 @@
       document.getElementById('giftRevealQuestion').textContent = item.question;
       document.getElementById('giftRevealCard').style.display = 'block';
       const rect = ev?.currentTarget?.getBoundingClientRect();
-      spawnBurstHeartsAndFlowers(rect ? rect.left + rect.width / 2 : window.innerWidth / 2, rect ? rect.top + rect.height / 2 : window.innerHeight * 0.55, 28);
+      spawnBurstHeartsAndStickers(rect ? rect.left + rect.width / 2 : window.innerWidth / 2, rect ? rect.top + rect.height / 2 : window.innerHeight / 2, 400);
     }
 
     function renderSharedWishList() {
       const box = document.getElementById('sharedWishList');
       if (!box) return;
       if (!sharedWishes.length) { box.innerHTML = `<div style="text-align:center; color:var(--muted); font-size:0.8rem; padding:10px;">Chưa có điều ước nào 💕</div>`; return; }
-      box.innerHTML = sharedWishes.map(w => `
-        <div class="wish-item-card ${w.done ? 'done' : ''}">
-          <span onclick="toggleSharedWish(${w.id})" style="cursor:pointer; flex:1; font-weight:600;">${w.done ? '✅' : '💖'} ${escapeHtml(w.text)}</span>
-          <button type="button" class="btn-action btn-delete" style="flex:0 0 auto; min-width:auto; padding:5px 8px;" onclick="deleteSharedWish(${w.id})">🗑</button>
-        </div>
-      `).join('');
+      box.innerHTML = sharedWishes.map(w => `<div class="wish-item-card ${w.done ? 'done' : ''}"><span onclick="toggleSharedWish(${w.id})" style="cursor:pointer; flex:1; font-weight:600;">${w.done ? '✅' : '💖'} ${escapeHtml(w.text)}</span><button type="button" class="btn-action btn-delete" style="flex:0 0 auto; min-width:auto; padding:5px 8px;" onclick="deleteSharedWish(${w.id})">🗑</button></div>`).join('');
     }
-
-    function addSharedWish() {
-      const inp = document.getElementById('newWishInput');
-      const txt = (inp?.value || '').trim();
-      if (!txt) { showToast('Nhập điều ước trước khi thêm nhé!'); return; }
-      sharedWishes.unshift({ id: Date.now(), text: txt, done: false });
-      safeStorageSet('ainhuy_shared_wishes_v1', JSON.stringify(sharedWishes));
-      inp.value = ''; renderSharedWishList();
-    }
+    function addSharedWish() { const inp = document.getElementById('newWishInput'), txt = inp?.value.trim(); if (!txt) return showToast('Nhập điều ước trước khi thêm nhé!'); sharedWishes.unshift({ id: Date.now(), text: txt, done: false }); safeStorageSet('ainhuy_shared_wishes_v1', JSON.stringify(sharedWishes)); inp.value = ''; renderSharedWishList(); }
     function toggleSharedWish(id) { sharedWishes = sharedWishes.map(w => w.id === id ? { ...w, done: !w.done } : w); safeStorageSet('ainhuy_shared_wishes_v1', JSON.stringify(sharedWishes)); renderSharedWishList(); }
     function deleteSharedWish(id) { sharedWishes = sharedWishes.filter(w => w.id !== id); safeStorageSet('ainhuy_shared_wishes_v1', JSON.stringify(sharedWishes)); renderSharedWishList(); }
 
-    // --- QR & hiệu ứng chữ bay ---
     let currentQrMessage = "", romanticPhraseTimer = null, romanticPhraseIdx = 0;
-    const romanticFloatingLines = ["Anh thương Ái Nhuy nhiều lắm 💕", "Chạm nhẹ là thấy yêu thương 🌸", "Mỗi ngày bên em đều thật dịu dàng ✨", "Gửi ngàn cái ôm ấm áp tới em 🤗"];
-
+    const romanticFloatingLines = ["Anh thương Ái Nhuy nhiều lắm 💕", "Chạm nhẹ là thấy yêu thương 🌸", "Mỗi ngày bên em đều thật dịu dàng ✨", "Giữ gìn sức khỏe nhé cô bé của anh 💖"];
     function buildQrPayloadForRecipient(msg) { try { const u = new URL(window.location.href); u.hash = 'msg=' + encodeURIComponent(msg); return u.href; } catch (_) { return msg; } }
     function drawStylizedLoveQR(canvas, text) {
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d'); if (!ctx) return;
+      if (!canvas) return; const ctx = canvas.getContext('2d'); if (!ctx) return;
       const size = canvas.width, modules = 25, pad = 12, cell = (size - pad * 2) / modules;
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, size, size);
       const grid = Array.from({ length: modules }, () => Array(modules).fill(false));
-      function placeFinder(r0, c0) {
-        for (let r = 0; r < 7; r++) for (let c = 0; c < 7; c++) grid[r0 + r][c0 + c] = (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
-      }
+      const placeFinder = (r0, c0) => { for (let r = 0; r < 7; r++) for (let c = 0; c < 7; c++) if (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4)) grid[r0 + r][c0 + c] = true; };
       placeFinder(0, 0); placeFinder(0, modules - 7); placeFinder(modules - 7, 0);
-      let hash = 2166136261;
-      for (let i = 0; i < text.length; i++) { hash ^= text.charCodeAt(i); hash = Math.imul(hash, 16777619); }
+      let h = 2166136261; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
       for (let r = 0; r < modules; r++) for (let c = 0; c < modules; c++) {
         if ((r < 8 && c < 8) || (r < 8 && c >= modules - 8) || (r >= modules - 8 && c < 8)) continue;
-        grid[r][c] = (((hash >>> ((r * 7 + c * 13) % 24)) ^ (r * 31 + c * 17 + text.length * 11)) & 1) === 1;
+        grid[r][c] = (((h >>> ((r * 7 + c * 13) % 24)) ^ (r * 31 + c * 17 + text.length * 11)) & 1) === 1;
       }
       ctx.fillStyle = '#8b1d49';
       for (let r = 0; r < modules; r++) for (let c = 0; c < modules; c++) if (grid[r][c]) fillRoundedRect(ctx, pad + c * cell + 0.6, pad + r * cell + 0.6, cell - 1.2, cell - 1.2, 3);
-      const mid = size / 2;
-      ctx.fillStyle = '#fff5f8'; ctx.beginPath(); ctx.arc(mid, mid, 16, 0, Math.PI * 2); ctx.fill();
-      ctx.font = '16px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('💕', mid, mid + 1);
+      const mid = size / 2; ctx.fillStyle = '#fff5f8'; ctx.beginPath(); ctx.arc(mid, mid, 16, 0, Math.PI * 2); ctx.fill(); ctx.font = '16px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('💕', mid, mid + 1);
     }
-
-    function generateLoveMessageQR() {
-      const msg = (document.getElementById('qrMessageInput')?.value || '').trim();
-      if (!msg) { showToast('Vui lòng nhập lời nhắn trước khi tạo mã QR!'); return; }
-      currentQrMessage = msg;
-      document.getElementById('qrResultBox').style.display = 'block';
-      document.getElementById('qrSavedTextPreview').textContent = msg;
-      drawStylizedLoveQR(document.getElementById('loveQrCanvas'), buildQrPayloadForRecipient(msg));
-    }
-    function clearLoveMessageQR() {
-      const inp = document.getElementById('qrMessageInput'); if (inp) inp.value = '';
-      currentQrMessage = '';
-      document.getElementById('qrResultBox').style.display = 'none';
-      closeRomanticLetterEffect();
-    }
-    function copyQrMessageText() {
-      const text = currentQrMessage || (document.getElementById('qrMessageInput')?.value || '').trim();
-      if (text) navigator.clipboard?.writeText(text).then(() => showToast('Đã sao chép lời nhắn!'));
-    }
+    function generateLoveMessageQR() { const msg = (document.getElementById('qrMessageInput')?.value || '').trim(); if (!msg) return showToast('Vui lòng nhập lời nhắn trước khi tạo mã QR!'); currentQrMessage = msg; document.getElementById('qrResultBox').style.display = 'block'; document.getElementById('qrSavedTextPreview').textContent = msg; drawStylizedLoveQR(document.getElementById('loveQrCanvas'), buildQrPayloadForRecipient(msg)); }
+    function clearLoveMessageQR() { document.getElementById('qrMessageInput').value = ''; currentQrMessage = ''; document.getElementById('qrResultBox').style.display = 'none'; closeRomanticLetterEffect(); }
+    function copyQrMessageText() { const t = currentQrMessage || (document.getElementById('qrMessageInput')?.value || '').trim(); if (t && navigator.clipboard?.writeText) navigator.clipboard.writeText(t).then(() => showToast('Đã sao chép lời nhắn!')); }
     function downloadLoveMessageQR() {
-      const text = currentQrMessage || (document.getElementById('qrMessageInput')?.value || '').trim();
-      const canvas = document.getElementById('loveQrCanvas');
-      if (!text || !canvas) { showToast('Vui lòng tạo mã QR trước khi tải!'); return; }
-      const out = document.createElement('canvas'); out.width = 512; out.height = 576;
-      const octx = out.getContext('2d');
-      octx.fillStyle = '#fff5f8'; octx.fillRect(0, 0, 512, 576);
-      octx.fillStyle = '#ffffff'; fillRoundedRect(octx, 14, 14, 484, 498, 24);
-      octx.drawImage(canvas, 28, 28, 456, 456);
-      octx.fillStyle = '#8b1d49'; octx.font = 'bold 18px sans-serif'; octx.textAlign = 'center';
-      octx.fillText(text.length > 48 ? text.slice(0, 45) + '...' : text, 256, 542);
-      const a = document.createElement('a'); a.href = out.toDataURL('image/png'); a.download = `ma_qr_${Date.now()}.png`; a.click();
-      showToast('Đã tải ảnh mã QR về máy!');
+      const t = currentQrMessage || (document.getElementById('qrMessageInput')?.value || '').trim(), c = document.getElementById('loveQrCanvas');
+      if (!t || !c) return showToast('Vui lòng tạo mã QR trước khi tải!');
+      const out = document.createElement('canvas'); out.width = 512; out.height = 576; const octx = out.getContext('2d');
+      octx.fillStyle = '#fff5f8'; octx.fillRect(0, 0, 512, 576); octx.fillStyle = '#fff'; fillRoundedRect(octx, 14, 14, 484, 498, 24); octx.drawImage(c, 28, 28, 456, 456);
+      octx.fillStyle = '#8b1d49'; octx.font = 'bold 18px sans-serif'; octx.textAlign = 'center'; octx.fillText(t.length > 48 ? t.slice(0, 45) + '...' : t, 256, 542);
+      const a = document.createElement('a'); a.href = out.toDataURL('image/png'); a.download = `ma_qr_loi_nhan_${Date.now()}.png`; document.body.appendChild(a); a.click(); document.body.removeChild(a);
     }
     function spawnFloatingLovePhrase() {
-      const c = document.getElementById('floatingPhrasesContainer'); if (!c) return;
-      const pool = currentQrMessage ? [currentQrMessage, ...romanticFloatingLines] : romanticFloatingLines;
-      const el = document.createElement('div');
-      el.className = 'floating-love-phrase';
-      el.textContent = `✨ ${pool[romanticPhraseIdx++ % pool.length]} 💕`;
+      const cont = document.getElementById('floatingPhrasesContainer'); if (!cont) return;
+      const userPhrase = currentQrMessage || (document.getElementById('qrMessageInput')?.value || '').trim();
+      const pool = userPhrase ? [userPhrase, ...romanticFloatingLines] : romanticFloatingLines;
+      const el = document.createElement('div'); el.className = 'floating-love-phrase'; el.textContent = `✨ ${pool[romanticPhraseIdx++ % pool.length]} 💕`;
       el.style.setProperty('--left', `${Math.floor(Math.random() * 52) + 8}%`);
-      el.style.setProperty('--sway', `${(Math.random() > 0.5 ? 1 : -1) * 18}px`);
-      el.style.setProperty('--dur', `${(Math.random() * 2 + 6.5).toFixed(1)}s`);
-      c.appendChild(el);
-      setTimeout(() => el.remove(), 9000);
+      el.style.setProperty('--sway', `${(Math.random() > 0.5 ? 1 : -1) * (Math.floor(Math.random() * 24) + 12)}px`);
+      el.style.setProperty('--dur', `${(Math.random() * 2.5 + 6.2).toFixed(1)}s`);
+      cont.appendChild(el); setTimeout(() => el.remove(), 9200);
     }
-    function cycleRomanticFloatingPhrase() { spawnFloatingLovePhrase(); }
-    function openRomanticLetterEffect() {
-      const stage = document.getElementById('romanticLetterStage');
-      document.getElementById('romanticActiveMessageText').textContent = currentQrMessage || romanticFloatingLines[0];
-      stage.style.display = 'flex';
-      stopRomanticPhraseLoop();
-      for (let i = 0; i < 3; i++) setTimeout(spawnFloatingLovePhrase, i * 500);
-      romanticPhraseTimer = setInterval(() => { if (!document.hidden) spawnFloatingLovePhrase(); }, 1600);
-    }
-    function stopRomanticPhraseLoop() { clearInterval(romanticPhraseTimer); romanticPhraseTimer = null; const c = document.getElementById('floatingPhrasesContainer'); if (c) c.innerHTML = ''; }
+    function cycleRomanticFloatingPhrase() { const userPhrase = currentQrMessage || (document.getElementById('qrMessageInput')?.value || '').trim(); const pool = userPhrase ? [userPhrase, ...romanticFloatingLines] : romanticFloatingLines; document.getElementById('romanticActiveMessageText').textContent = pool[romanticPhraseIdx % pool.length]; spawnFloatingLovePhrase(); }
+    function openRomanticLetterEffect() { const s = document.getElementById('romanticLetterStage'); document.getElementById('romanticActiveMessageText').textContent = currentQrMessage || (document.getElementById('qrMessageInput')?.value || '').trim() || romanticFloatingLines[0]; s.style.display = 'flex'; stopRomanticPhraseLoop(); for (let i = 0; i < 4; i++) setTimeout(spawnFloatingLovePhrase, i * 550); romanticPhraseTimer = setInterval(() => { if (!document.hidden && s.style.display === 'flex') spawnFloatingLovePhrase(); }, 1500); }
+    function stopRomanticPhraseLoop() { if (romanticPhraseTimer) { clearInterval(romanticPhraseTimer); romanticPhraseTimer = null; } const c = document.getElementById('floatingPhrasesContainer'); if (c) c.innerHTML = ''; }
     function closeRomanticLetterEffect() { document.getElementById('romanticLetterStage').style.display = 'none'; stopRomanticPhraseLoop(); }
-    function checkHashMessageOnLoad() {
-      const m = (window.location.hash || '').match(/msg=([^&]+)/);
-      if (m?.[1]) {
-        const decoded = decodeURIComponent(m[1]).trim();
-        if (decoded) {
-          currentQrMessage = decoded;
-          document.getElementById('qrMessageInput').value = decoded;
-          document.getElementById('qrResultBox').style.display = 'block';
-          document.getElementById('qrSavedTextPreview').textContent = decoded;
-          drawStylizedLoveQR(document.getElementById('loveQrCanvas'), buildQrPayloadForRecipient(decoded));
-        }
-      }
+    function checkHashMessageOnLoad() { const m = (window.location.hash || '').match(/msg=([^&]+)/); if (!m?.[1]) return; const d = decodeURIComponent(m[1]).trim(); if (!d) return; currentQrMessage = d; document.getElementById('qrMessageInput').value = d; document.getElementById('qrResultBox').style.display = 'block'; document.getElementById('qrSavedTextPreview').textContent = d; drawStylizedLoveQR(document.getElementById('loveQrCanvas'), buildQrPayloadForRecipient(d)); }
+
+    function updateGreetingHeader() {
+      const now = new Date(), days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+      applyBannerDeadlineMode(now);
+      document.getElementById('greetingDateLabel').innerText = `Hôm nay ${days[now.getDay()]}, ngày ${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+      syncMoodButtonsUI();
+      buildGreetingList(now, 'keep');
+      const jd = document.getElementById('journalDate');
+      if (jd && !jd.value) jd.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     }
 
-    // --- Lịch ca ---
-    function loadShiftTimeConfigUI() {
-      ['hch_in','hch_out','c1_in','c1_out','c2_in','c2_out'].forEach(k => { const el = document.getElementById(`cfg_${k}`); if (el) el.value = shiftTimes[k] || defaultShiftTimes[k]; });
-    }
-    function updateShiftTimeConfig() {
-      ['hch_in','hch_out','c1_in','c1_out','c2_in','c2_out'].forEach(k => { shiftTimes[k] = document.getElementById(`cfg_${k}`).value; });
-      safeStorageSet('ainhuy_shift_times', JSON.stringify(shiftTimes)); showToast('Đã lưu giờ báo ca!');
-    }
+    function loadShiftTimeConfigUI() { ['hch_in', 'hch_out', 'c1_in', 'c1_out', 'c2_in', 'c2_out'].forEach(k => { document.getElementById(`cfg_${k}`).value = shiftTimes[k] || defaultShiftTimes[k]; }); }
+    function updateShiftTimeConfig() { ['hch_in', 'hch_out', 'c1_in', 'c1_out', 'c2_in', 'c2_out'].forEach(k => { shiftTimes[k] = document.getElementById(`cfg_${k}`).value; }); safeStorageSet('ainhuy_shift_times', JSON.stringify(shiftTimes)); showToast('Đã lưu giờ báo ca!'); }
+
     function buildMonthWeeksList() {
-      const now = new Date(), y = now.getFullYear(), m = now.getMonth(), last = new Date(y, m + 1, 0);
-      const off = (new Date(y, m, 1).getDay() === 0) ? -6 : (1 - new Date(y, m, 1).getDay());
-      let curMon = new Date(y, m, 1 + off), idx = 0;
-      monthWeeksList = [];
-      while (curMon <= last) {
-        const curSun = new Date(curMon); curSun.setDate(curMon.getDate() + 6);
-        monthWeeksList.push({ index: idx++, labelNumber: idx, monday: new Date(curMon), sunday: curSun });
-        curMon.setDate(curMon.getDate() + 7);
-      }
+      const now = new Date(), y = now.getFullYear(), m = now.getMonth(), last = new Date(y, m + 1, 0), dow = new Date(y, m, 1).getDay();
+      let curMon = new Date(y, m, 1 + (dow === 0 ? -6 : 1 - dow));
+      monthWeeksList = []; let wn = 1;
+      while (curMon <= last) { const curSun = new Date(curMon); curSun.setDate(curMon.getDate() + 6); monthWeeksList.push({ index: wn - 1, labelNumber: wn, monday: new Date(curMon), sunday: curSun }); curMon.setDate(curMon.getDate() + 7); wn++; }
       const todayT = new Date(y, m, now.getDate()).getTime();
-      currentWeekIndex = Math.max(0, monthWeeksList.findIndex(w => todayT >= new Date(w.monday.getFullYear(), w.monday.getMonth(), w.monday.getDate()).getTime() && todayT <= new Date(w.sunday.getFullYear(), w.sunday.getMonth(), w.sunday.getDate()).getTime()));
-      selectedSyncWeeks = new Set([currentWeekIndex]);
+      currentWeekIndex = 0;
+      monthWeeksList.forEach((w, idx) => { if (todayT >= new Date(w.monday.getFullYear(), w.monday.getMonth(), w.monday.getDate()).getTime() && todayT <= new Date(w.sunday.getFullYear(), w.sunday.getMonth(), w.sunday.getDate()).getTime()) currentWeekIndex = idx; });
+      selectedSyncWeeks.clear(); selectedSyncWeeks.add(currentWeekIndex);
     }
-    function getWeekStorageKey(wIdx) { const w = monthWeeksList[wIdx]; return w ? `ainhuy_shifts_${w.monday.getFullYear()}_${w.monday.getMonth()+1}_${w.monday.getDate()}` : `shifts_w_${wIdx}`; }
-    function getShiftsForWeekIndex(wIdx) { return safeJsonParse(safeStorageGet(getWeekStorageKey(wIdx)), safeJsonParse(safeStorageGet('ainhuy_weekly_shifts', '{}'), { 2:"ca1",3:"ca1",4:"ca1",5:"ca1",6:"ca1",7:"off",8:"off" })); }
-    function initMonthWeeksDropdown() {
-      buildMonthWeeksList();
-      const sel = document.getElementById('weekDropdownSelect'); sel.innerHTML = '';
-      monthWeeksList.forEach(w => { const o = document.createElement('option'); o.value = w.index; o.text = `Tuần ${w.labelNumber} (${w.monday.getDate()}/${w.monday.getMonth()+1} - ${w.sunday.getDate()}/${w.sunday.getMonth()+1})`; if (w.index === currentWeekIndex) o.selected = true; sel.appendChild(o); });
-      renderSyncDropdownMenu(); updateMonthSummaryAndOffCountdown();
-    }
-    function onWeekDropdownChange(val) { currentWeekIndex = parseInt(val, 10); renderWeekGrid(); selectedSyncWeeks = new Set([currentWeekIndex]); renderSyncDropdownMenu(); }
-    function renderWeekGrid() {
-      const c = document.getElementById('weekGridContainer'); c.innerHTML = '';
-      const days = [{key:2,label:'T2'},{key:3,label:'T3'},{key:4,label:'T4'},{key:5,label:'T5'},{key:6,label:'T6'},{key:7,label:'T7'},{key:8,label:'CN'}];
-      const now = new Date(), wObj = monthWeeksList[currentWeekIndex], shifts = getShiftsForWeekIndex(currentWeekIndex);
-      if (!wObj) return;
-      days.forEach((d, i) => {
-        const dd = new Date(wObj.monday); dd.setDate(wObj.monday.getDate() + i);
-        const isToday = dd.getDate() === now.getDate() && dd.getMonth() === now.getMonth() && dd.getFullYear() === now.getFullYear();
-        const sh = shifts[d.key] || 'off';
-        const col = document.createElement('div');
-        col.className = `day-col ${isToday ? 'today' : ''} is-${sh}`; col.id = `col-day-${d.key}`;
-        col.innerHTML = `<div class="day-name">${d.label} ${isToday?'●':''}</div><span class="calendar-date">${String(dd.getDate()).padStart(2,'0')}/${String(dd.getMonth()+1).padStart(2,'0')}</span><select class="day-shift-select" onchange="updateShift(${d.key}, this.value)"><option value="ca1" ${sh==='ca1'?'selected':''}>Ca 1</option><option value="ca2" ${sh==='ca2'?'selected':''}>Ca 2</option><option value="hch" ${sh==='hch'?'selected':''}>H.Chính</option><option value="off" ${sh==='off'?'selected':''}>🔴 Off</option></select>`;
-        c.appendChild(col);
-      });
-    }
-    function updateShift(dayKey, val) {
-      const data = getShiftsForWeekIndex(currentWeekIndex); data[dayKey] = val;
-      safeStorageSet(getWeekStorageKey(currentWeekIndex), JSON.stringify(data)); safeStorageSet('ainhuy_weekly_shifts', JSON.stringify(data));
-      const col = document.getElementById(`col-day-${dayKey}`); if (col) col.className = col.className.replace(/\bis-(off|ca1|ca2|hch)\b/g, '') + ` is-${val}`;
-      updateMonthSummaryAndOffCountdown();
-    }
-    function copyCurrentWeekToAll() { const cur = getShiftsForWeekIndex(currentWeekIndex); monthWeeksList.forEach(w => safeStorageSet(getWeekStorageKey(w.index), JSON.stringify(cur))); renderWeekGrid(); updateMonthSummaryAndOffCountdown(); showToast('Đã áp dụng lịch tuần này cho cả tháng!'); }
-    function copyCurrentWeekSummaryZalo() {
-      const wObj = monthWeeksList[currentWeekIndex], shifts = getShiftsForWeekIndex(currentWeekIndex), names = ['T2','T3','T4','T5','T6','T7','CN'];
-      const lines = [`📅 LỊCH CA TUẦN ${wObj.labelNumber}`];
-      for (let i = 0; i < 7; i++) lines.push(`• ${names[i]}: ${(shifts[i===6?8:i+2]||'off').toUpperCase()}`);
-      navigator.clipboard?.writeText(lines.join('\n')).then(() => showToast('Đã sao chép tóm tắt lịch tuần!'));
-    }
+    function getWeekStorageKey(wIdx) { const w = monthWeeksList[wIdx]; return w ? `ainhuy_shifts_${w.monday.getFullYear()}_${w.monday.getMonth() + 1}_${w.monday.getDate()}` : `shifts_w_${wIdx}`; }
+    function getShiftsForWeekIndex(wIdx) { const s = safeStorageGet(getWeekStorageKey(wIdx)); return s ? safeJsonParse(s, {}) : safeJsonParse(safeStorageGet('ainhuy_weekly_shifts', '{}'), { 2: "ca1", 3: "ca1", 4: "ca1", 5: "ca1", 6: "ca1", 7: "off", 8: "off" }); }
+    function formatShiftShortText(c) { return c === 'ca1' ? `Ca 1 (${shiftTimes.c1_in}-${shiftTimes.c1_out})` : c === 'ca2' ? `Ca 2 (${shiftTimes.c2_in}-${shiftTimes.c2_out})` : c === 'hch' ? `H.Chính (${shiftTimes.hch_in}-${shiftTimes.hch_out})` : 'Off 🔴'; }
+    function copyCurrentWeekSummaryZalo() { const w = monthWeeksList[currentWeekIndex]; if (!w) return; const d = getShiftsForWeekIndex(currentWeekIndex), dn = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']; const lines = [`📅 LỊCH CA TUẦN ${w.labelNumber}`]; for (let i = 0; i < 7; i++) { const dk = i === 6 ? 8 : i + 2, dt = new Date(w.monday); dt.setDate(w.monday.getDate() + i); lines.push(`• ${dn[i]} (${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}): ${formatShiftShortText(d[dk] || 'off')}`); } if (navigator.clipboard?.writeText) navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('Đã sao chép tóm tắt lịch tuần!')); }
+
     function updateMonthSummaryAndOffCountdown() {
       const now = new Date(), y = now.getFullYear(), m = now.getMonth(), todayT = new Date(y, m, now.getDate()).getTime();
-      let c1 = 0, c2 = 0, hch = 0, off = 0, nearest = null;
+      let c1 = 0, c2 = 0, hch = 0, off = 0, upOff = null;
       for (let d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) {
         const dt = new Date(y, m, d), dk = dt.getDay() === 0 ? 8 : dt.getDay() + 1;
         let sh = 'off';
-        monthWeeksList.forEach((w, idx) => { const t = dt.getTime(); if (t >= new Date(w.monday.getFullYear(),w.monday.getMonth(),w.monday.getDate()).getTime() && t <= new Date(w.sunday.getFullYear(),w.sunday.getMonth(),w.sunday.getDate()).getTime()) sh = getShiftsForWeekIndex(idx)[dk] || 'off'; });
-        if (sh === 'ca1') c1++; else if (sh === 'ca2') c2++; else if (sh === 'hch') hch++; else { off++; const diff = Math.round((dt.getTime() - todayT) / 86400000); if (diff >= 0 && (nearest === null || diff < nearest)) nearest = diff; }
+        monthWeeksList.forEach((w, idx) => { if (dt.getTime() >= new Date(w.monday.getFullYear(), w.monday.getMonth(), w.monday.getDate()).getTime() && dt.getTime() <= new Date(w.sunday.getFullYear(), w.sunday.getMonth(), w.sunday.getDate()).getTime()) sh = getShiftsForWeekIndex(idx)[dk] || 'off'; });
+        if (sh === 'ca1') c1++; else if (sh === 'ca2') c2++; else if (sh === 'hch') hch++; else off++;
+        const diff = Math.round((dt.getTime() - todayT) / 86400000);
+        if (sh === 'off' && diff >= 0 && (upOff === null || diff < upOff)) upOff = diff;
       }
-      const work = c1 + c2 + hch;
-      document.getElementById('monthShiftSummary').innerHTML = `<div class="summary-header-row"><span class="summary-month-title">📊 Tổng kết Tháng ${m+1}/${y}</span><span class="summary-off-alert-pill">${nearest===0?'🔴 Hôm nay Off':nearest!==null?`🌴 Off sau ${nearest} ngày`:`${off} ngày Off`}</span></div><div class="summary-chips-grid"><div class="summary-chip chip-work"><span class="summary-chip-label">Ngày làm</span><span class="summary-chip-num">${work}</span></div><div class="summary-chip chip-ca1"><span class="summary-chip-label">Ca 1</span><span class="summary-chip-num">${c1}</span></div><div class="summary-chip chip-ca2"><span class="summary-chip-label">Ca 2</span><span class="summary-chip-num">${c2}</span></div><div class="summary-chip chip-hch"><span class="summary-chip-label">H.Chính</span><span class="summary-chip-num">${hch}</span></div><div class="summary-chip chip-off"><span class="summary-chip-label">🔴 Off</span><span class="summary-chip-num">${off}</span></div></div>`;
-      document.getElementById('statOffCountdown').textContent = nearest === 0 ? 'Hôm nay!' : nearest !== null ? `${nearest} ngày` : `${off} Off`;
-      document.getElementById('statOffSub').textContent = `Làm ${work} • Off ${off} ngày`;
+      const total = c1 + c2 + hch;
+      document.getElementById('monthShiftSummary').innerHTML = `<div class="summary-header-row"><span class="summary-month-title">📊 Tổng kết Tháng ${m + 1}/${y}</span><span class="summary-off-alert-pill">${upOff === 0 ? '🔴 Hôm nay Off' : upOff !== null ? `🌴 Off sau ${upOff} ngày` : `${off} ngày Off`}</span></div><div class="summary-chips-grid"><div class="summary-chip chip-work"><span class="summary-chip-label">Ngày làm</span><span class="summary-chip-num">${total}</span></div><div class="summary-chip chip-ca1"><span class="summary-chip-label">Ca 1</span><span class="summary-chip-num">${c1}</span></div><div class="summary-chip chip-ca2"><span class="summary-chip-label">Ca 2</span><span class="summary-chip-num">${c2}</span></div><div class="summary-chip chip-hch"><span class="summary-chip-label">H.Chính</span><span class="summary-chip-num">${hch}</span></div><div class="summary-chip chip-off"><span class="summary-chip-label">🔴 Off</span><span class="summary-chip-num">${off}</span></div></div>`;
+      document.getElementById('statOffCountdown').textContent = upOff === 0 ? 'Hôm nay!' : upOff !== null ? `${upOff} ngày` : `${off} Off`;
+      document.getElementById('statOffSub').textContent = `Làm ${total} • Off ${off} ngày`;
     }
+
+    function initMonthWeeksDropdown() { buildMonthWeeksList(); const sel = document.getElementById('weekDropdownSelect'); sel.innerHTML = ''; monthWeeksList.forEach(w => { const o = document.createElement('option'); o.value = w.index; o.text = `Tuần ${w.labelNumber} (${w.monday.getDate()}/${w.monday.getMonth() + 1} - ${w.sunday.getDate()}/${w.sunday.getMonth() + 1})`; if (w.index === currentWeekIndex) o.selected = true; sel.appendChild(o); }); renderSyncDropdownMenu(); updateMonthSummaryAndOffCountdown(); }
+    function onWeekDropdownChange(val) { currentWeekIndex = parseInt(val, 10); renderWeekGrid(); selectedSyncWeeks.clear(); selectedSyncWeeks.add(currentWeekIndex); renderSyncDropdownMenu(); }
+
+    function renderWeekGrid() {
+      const container = document.getElementById('weekGridContainer'); container.innerHTML = '';
+      const labels = [{ key: 2, label: 'T2' }, { key: 3, label: 'T3' }, { key: 4, label: 'T4' }, { key: 5, label: 'T5' }, { key: 6, label: 'T6' }, { key: 7, label: 'T7' }, { key: 8, label: 'CN' }];
+      const now = new Date(), wObj = monthWeeksList[currentWeekIndex]; if (!wObj) return;
+      const data = getShiftsForWeekIndex(currentWeekIndex);
+      labels.forEach((d, idx) => {
+        const dt = new Date(wObj.monday); dt.setDate(wObj.monday.getDate() + idx);
+        const isToday = dt.getDate() === now.getDate() && dt.getMonth() === now.getMonth() && dt.getFullYear() === now.getFullYear();
+        const sh = data[d.key] || 'off';
+        const col = document.createElement('div'); col.className = `day-col ${isToday ? 'today' : ''} is-${sh}`; col.id = `col-day-${d.key}`;
+        col.innerHTML = `<div class="day-name">${d.label} ${isToday ? '●' : ''}</div><span class="calendar-date">${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}</span><select class="day-shift-select" onchange="updateShift(${d.key}, this.value)"><option value="ca1" ${sh === 'ca1' ? 'selected' : ''}>Ca 1</option><option value="ca2" ${sh === 'ca2' ? 'selected' : ''}>Ca 2</option><option value="hch" ${sh === 'hch' ? 'selected' : ''}>H.Chính</option><option value="off" ${sh === 'off' ? 'selected' : ''}>🔴 Off</option></select>`;
+        container.appendChild(col);
+      });
+    }
+    function updateShift(dk, val) { const d = getShiftsForWeekIndex(currentWeekIndex); d[dk] = val; safeStorageSet(getWeekStorageKey(currentWeekIndex), JSON.stringify(d)); safeStorageSet('ainhuy_weekly_shifts', JSON.stringify(d)); const col = document.getElementById(`col-day-${dk}`); if (col) col.className = `day-col is-${val}`; updateMonthSummaryAndOffCountdown(); }
+    function copyCurrentWeekToAll() { const cur = getShiftsForWeekIndex(currentWeekIndex); monthWeeksList.forEach(w => safeStorageSet(getWeekStorageKey(w.index), JSON.stringify(cur))); safeStorageSet('ainhuy_weekly_shifts', JSON.stringify(cur)); renderWeekGrid(); updateMonthSummaryAndOffCountdown(); showToast('Đã áp dụng lịch tuần này cho cả tháng!'); }
     function toggleSyncDropdown(e) { e.stopPropagation(); document.getElementById('syncDropdownMenu').classList.toggle('show'); }
     document.addEventListener('click', e => { const m = document.getElementById('syncDropdownMenu'); if (m?.classList.contains('show') && !e.target.closest('.custom-multiselect')) m.classList.remove('show'); });
     function renderSyncDropdownMenu() {
-      const menu = document.getElementById('syncDropdownMenu'); menu.innerHTML = '';
-      monthWeeksList.forEach(w => {
-        const sel = selectedSyncWeeks.has(w.index), item = document.createElement('div');
-        item.className = `multiselect-item ${sel?'selected':''}`;
-        item.innerHTML = `<span>Tuần ${w.labelNumber}</span><span class="multiselect-check">✔</span>`;
-        item.onclick = e => { e.stopPropagation(); sel ? selectedSyncWeeks.delete(w.index) : selectedSyncWeeks.add(w.index); renderSyncDropdownMenu(); };
-        menu.appendChild(item);
-      });
-      document.getElementById('syncDropdownLabel').innerText = selectedSyncWeeks.size ? `Đã chọn (${selectedSyncWeeks.size} tuần)` : 'Chọn tuần...';
+      const m = document.getElementById('syncDropdownMenu'); m.innerHTML = '';
+      const all = selectedSyncWeeks.size === monthWeeksList.length;
+      const mi = document.createElement('div'); mi.className = `multiselect-item ${all ? 'selected' : ''}`; mi.innerHTML = `<span>Cả tháng</span><span class="multiselect-check">✔</span>`; mi.onclick = e => { e.stopPropagation(); selectedSyncWeeks.clear(); if (!all) monthWeeksList.forEach(w => selectedSyncWeeks.add(w.index)); renderSyncDropdownMenu(); }; m.appendChild(mi);
+      monthWeeksList.forEach(w => { const sel = selectedSyncWeeks.has(w.index), it = document.createElement('div'); it.className = `multiselect-item ${sel ? 'selected' : ''}`; it.innerHTML = `<span>Tuần ${w.labelNumber}</span><span class="multiselect-check">✔</span>`; it.onclick = e => { e.stopPropagation(); if (sel) selectedSyncWeeks.delete(w.index); else selectedSyncWeeks.add(w.index); renderSyncDropdownMenu(); }; m.appendChild(it); });
+      document.getElementById('syncDropdownLabel').innerText = selectedSyncWeeks.size === 0 ? 'Chọn tuần...' : `Đã chọn (${selectedSyncWeeks.size} tuần)`;
     }
-    function executeSelectedSync() {
-      if (!selectedSyncWeeks.size) { showToast('Vui lòng chọn tuần!'); return; }
-      const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//AiNhuy//VI'];
-      Array.from(selectedSyncWeeks).sort().forEach(wIdx => {
-        const w = monthWeeksList[wIdx], sh = getShiftsForWeekIndex(wIdx);
+    function executeSelectedSync() { if (!selectedSyncWeeks.size) return showToast('Vui lòng chọn tuần để nạp lịch!'); exportToICSCalendarList(Array.from(selectedSyncWeeks).sort((a, b) => a - b)); }
+
+    function escapeICS(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;'); }
+    function buildFourLayerAlarms(labelText) {
+      const t = escapeICS(labelText);
+      return [
+        `BEGIN:VALARM\r\nTRIGGER:PT0M\r\nACTION:DISPLAY\r\nDESCRIPTION:${t}\r\nEND:VALARM`,
+        `BEGIN:VALARM\r\nTRIGGER:PT0M\r\nACTION:AUDIO\r\nREPEAT:2\r\nDURATION:PT15S\r\nEND:VALARM`,
+        `BEGIN:VALARM\r\nTRIGGER:PT2M\r\nACTION:AUDIO\r\nREPEAT:2\r\nDURATION:PT15S\r\nEND:VALARM`,
+        `BEGIN:VALARM\r\nTRIGGER:PT5M\r\nACTION:DISPLAY\r\nDESCRIPTION:${escapeICS('NHẮC LẦN CUỐI (+5 PHÚT): ' + labelText)}\r\nEND:VALARM`
+      ].join('\r\n');
+    }
+    function exportToICSCalendarList(weekIndices) {
+      const now = new Date(), p2 = n => String(n).padStart(2, '0');
+      const dtStamp = `${now.getUTCFullYear()}${p2(now.getUTCMonth() + 1)}${p2(now.getUTCDate())}T${p2(now.getUTCHours())}${p2(now.getUTCMinutes())}${p2(now.getUTCSeconds())}Z`;
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Ho_Chi_Minh';
+      const events = [];
+      weekIndices.forEach(wIdx => {
+        const w = monthWeeksList[wIdx]; if (!w) return; const d = getShiftsForWeekIndex(wIdx);
         for (let i = 0; i < 7; i++) {
-          const d = new Date(w.monday); d.setDate(w.monday.getDate() + i);
-          const ds = `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
-          lines.push('BEGIN:VEVENT',`UID:${ds}-${i}@ainhuy`,`DTSTART;VALUE=DATE:${ds}`,`SUMMARY:Ca trực: ${(sh[i===6?8:i+2]||'off').toUpperCase()}`,'END:VEVENT');
+          const dk = i === 6 ? 8 : i + 2, sh = d[dk] || 'off', dt = new Date(w.monday); dt.setDate(w.monday.getDate() + i);
+          const ds = `${dt.getFullYear()}${p2(dt.getMonth() + 1)}${p2(dt.getDate())}`;
+          if (sh === 'off') { const nx = new Date(dt); nx.setDate(dt.getDate() + 1); events.push(`BEGIN:VEVENT\r\nUID:off-${ds}@ainhuy\r\nDTSTAMP:${dtStamp}\r\nDTSTART;VALUE=DATE:${ds}\r\nDTEND;VALUE=DATE:${nx.getFullYear()}${p2(nx.getMonth() + 1)}${p2(nx.getDate())}\r\nSUMMARY:Off 🔴\r\nEND:VEVENT`); continue; }
+          const [rawIn, rawOut, lbl] = sh === 'ca1' ? [shiftTimes.c1_in, shiftTimes.c1_out, 'Ca 1'] : sh === 'ca2' ? [shiftTimes.c2_in, shiftTimes.c2_out, 'Ca 2'] : [shiftTimes.hch_in, shiftTimes.hch_out, 'H.Chính'];
+          const inS = `${ds}T${rawIn.replace(':', '')}00`, outS = `${ds}T${rawOut.replace(':', '')}00`;
+          events.push(`BEGIN:VEVENT\r\nUID:in-${sh}-${ds}@ainhuy\r\nDTSTAMP:${dtStamp}\r\nDTSTART;TZID=${tz}:${inS}\r\nDTEND;TZID=${tz}:${outS}\r\nSUMMARY:${escapeICS(`⏰ ${lbl} (${rawIn})`)}\r\n${buildFourLayerAlarms(`⏰ ${lbl} (${rawIn})`)}\r\nEND:VEVENT`);
         }
       });
-      lines.push('END:VCALENDAR');
-      const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'lich_ca_ai_nhuy.ics'; a.click();
-      showToast('Đã xuất file lịch .ics!');
+      const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//AiNhuy//VI\r\n${events.join('\r\n')}\r\nEND:VCALENDAR\r\n`;
+      const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+      const a = document.createElement('a'); a.href = url; a.download = 'lich_ca_ai_nhuy.ics'; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`Đã xuất ${events.length} mốc lịch .ics!`);
     }
 
-    // --- Nhật ký & Việc làm ---
+    const MEMORY_PHOTO_KEYS = ['ainhuy_memory_photo_1', 'ainhuy_memory_photo_2', 'ainhuy_memory_photo_3'];
+    const memoryTransformState = { 1: { scale: 1, x: 0, y: 0 }, 2: { scale: 1, x: 0, y: 0 }, 3: { scale: 1, x: 0, y: 0 } };
+    function loadMemoryTransforms() { [1, 2, 3].forEach(s => { const v = safeJsonParse(safeStorageGet(`ainhuy_memory_photo_transform_${s}`, 'null'), null); if (v) memoryTransformState[s] = { scale: Number(v.scale) || 1, x: Number(v.x) || 0, y: Number(v.y) || 0 }; }); }
+    function saveMemoryTransform(s) { safeStorageSet(`ainhuy_memory_photo_transform_${s}`, JSON.stringify(memoryTransformState[s])); }
+    function applyMemoryPhotoTransform(s) { const img = document.getElementById(`memoryPhoto${s}`); if (!img) return; const st = memoryTransformState[s]; img.style.transform = `translate3d(${st.x.toFixed(1)}px, ${st.y.toFixed(1)}px, 0) scale(${st.scale.toFixed(3)})`; }
+    function setupMemoryHandGestures() {
+      [1, 2, 3].forEach(slot => {
+        const vp = document.getElementById(`memoryViewport${slot}`); if (!vp) return;
+        let drag = false, sx = 0, sy = 0, bx = 0, by = 0, pDist = 0, pScale = 1;
+        vp.addEventListener('touchstart', e => { if (e.touches.length === 2) { drag = false; pDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); pScale = memoryTransformState[slot].scale || 1; } else if (e.touches.length === 1) { drag = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY; bx = memoryTransformState[slot].x || 0; by = memoryTransformState[slot].y || 0; } }, { passive: true });
+        vp.addEventListener('touchmove', e => { if (e.touches.length === 2 && pDist > 0) { e.preventDefault(); memoryTransformState[slot].scale = Math.min(3.5, Math.max(0.6, pScale * (Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY) / pDist))); applyMemoryPhotoTransform(slot); } else if (e.touches.length === 1 && drag) { e.preventDefault(); memoryTransformState[slot].x = bx + e.touches[0].clientX - sx; memoryTransformState[slot].y = by + e.touches[0].clientY - sy; applyMemoryPhotoTransform(slot); } }, { passive: false });
+        vp.addEventListener('touchend', () => { drag = false; pDist = 0; saveMemoryTransform(slot); }, { passive: true });
+      });
+    }
+    function loadMemoryPhotos() {
+      loadMemoryTransforms();
+      MEMORY_PHOTO_KEYS.forEach((k, idx) => { const s = idx + 1, d = safeStorageGet(k, ''), img = document.getElementById(`memoryPhoto${s}`); if (img) img.src = d?.startsWith('data:image/') ? d : `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="600"><rect width="480" height="600" fill="#fff0f5"/><text x="240" y="290" text-anchor="middle" font-size="64">♡</text><text x="240" y="370" text-anchor="middle" font-size="28" fill="#a65b7a">Ảnh kỷ niệm ${s}</text></svg>`)}`; applyMemoryPhotoTransform(s); });
+    }
+    async function handleMemoryPhoto(ev, slot) {
+      const f = ev.target.files?.[0]; if (!f) return;
+      const r = new FileReader(); r.onload = () => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'), sc = Math.min(1, 1100 / Math.max(img.width, img.height)); c.width = img.width * sc; c.height = img.height * sc; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); const url = c.toDataURL('image/jpeg', 0.78); safeStorageSet(MEMORY_PHOTO_KEYS[slot - 1], url); memoryTransformState[slot] = { scale: 1, x: 0, y: 0 }; saveMemoryTransform(slot); document.getElementById(`memoryPhoto${slot}`).src = url; applyMemoryPhotoTransform(slot); showToast(`Đã thêm ảnh khung ${slot}!`); }; img.src = r.result; }; r.readAsDataURL(f); ev.target.value = '';
+    }
+
+    function setJournalFormMode(e) { document.getElementById('journalFormHeading').innerText = e ? '✏️ Đang Chỉnh Sửa Trang Nhật Ký' : '💌 Ghi Nhật Ký Tình Yêu & Công Việc Trong Ngày'; document.getElementById('btnSaveJournal').innerText = e ? '💾 Cập Nhật Nhật Ký 💕' : '+ Lưu Vào Nhật Ký 💕'; document.getElementById('btnCancelEditJournal').style.display = e ? 'inline-block' : 'none'; }
+    function resetJournalFormInputs() { editingJournalId = null; ['journalTitle', 'journalContent', 'journalReminderTime'].forEach(id => document.getElementById(id).value = ''); setJournalFormMode(false); }
+    function cancelEditJournal() { resetJournalFormInputs(); }
     function saveJournalEntry() {
-      const title = document.getElementById('journalTitle').value.trim(), content = document.getElementById('journalContent').value.trim();
-      if (!title && !content) { showToast('Nhập tiêu đề hoặc nội dung!'); return; }
-      const item = { id: editingJournalId || Date.now(), title: title || 'Nhật ký yêu thương', content, category: document.getElementById('journalCategory').value, journalDate: document.getElementById('journalDate').value, reminderTime: document.getElementById('journalReminderTime').value, done: false, createdAt: new Date().toLocaleDateString('vi-VN') };
-      if (editingJournalId) journals = journals.map(j => j.id === editingJournalId ? { ...j, ...item } : j); else journals.unshift(item);
-      safeStorageSet('ainhuy_journals_v1', JSON.stringify(journals));
-      editingJournalId = null; document.getElementById('journalTitle').value = ''; document.getElementById('journalContent').value = '';
-      filterJournals(); updateDashboard(); showToast('Đã lưu nhật ký! 💕');
+      const title = document.getElementById('journalTitle').value.trim(), content = document.getElementById('journalContent').value.trim(), category = document.getElementById('journalCategory').value, reminderTime = document.getElementById('journalReminderTime').value, journalDate = document.getElementById('journalDate').value || new Date().toISOString().split('T')[0];
+      if (!title && !content) return showToast('Vui lòng nhập tiêu đề hoặc nội dung nhật ký!');
+      if (editingJournalId !== null) journals = journals.map(j => j.id === editingJournalId ? { ...j, title: title || 'Nhật ký yêu thương', content, category, journalDate, reminderTime } : j);
+      else { const now = new Date(); journals.unshift({ id: Date.now(), title: title || 'Nhật ký yêu thương', content, category, journalDate, reminderTime, done: false, createdAt: now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' + now.toLocaleDateString('vi-VN') }); }
+      safeStorageSet('ainhuy_journals_v1', JSON.stringify(journals)); resetJournalFormInputs(); filterJournals(); updateDashboard(); showToast('Đã lưu nhật ký! 💕');
     }
-    function startEditJournal(id) { const j = journals.find(x => x.id === id); if (!j) return; editingJournalId = id; document.getElementById('journalTitle').value = j.title; document.getElementById('journalContent').value = j.content; switchView('journal'); }
-    function filterJournals() {
-      const kw = (document.getElementById('searchKeyword').value || '').toLowerCase().trim(), dt = document.getElementById('filterJournalDate').value, cat = document.getElementById('filterJournalCategory').value;
-      const list = journals.filter(j => (!kw || (j.title+j.content).toLowerCase().includes(kw)) && (!dt || j.journalDate === dt) && (cat === 'all' || j.category === cat));
-      document.getElementById('journalListContainer').innerHTML = list.length ? list.map(i => `<div class="journal-card-item ${i.done?'done':''}"><div class="card-top"><span class="badge badge-journal">${i.category}</span><span class="card-time">${i.journalDate||i.createdAt}</span></div><div class="card-title">${escapeHtml(i.title)}</div><div class="card-desc">${escapeHtml(i.content)}</div><div class="card-actions"><button class="btn-action btn-edit" onclick="startEditJournal(${i.id})">✏️ Sửa</button><button class="btn-action" onclick="toggleDoneJournal(${i.id})">${i.done?'↩ Mở':'✔ Xong'}</button><button class="btn-action btn-delete" onclick="deleteJournal(${i.id})">🗑 Xóa</button></div></div>`).join('') : '<div style="text-align:center;color:var(--muted);padding:16px;">Chưa có nhật ký.</div>';
+    function startEditJournal(id) { const t = journals.find(j => j.id === id); if (!t) return; editingJournalId = id; document.getElementById('journalCategory').value = t.category; document.getElementById('journalDate').value = t.journalDate; document.getElementById('journalTitle').value = t.title; document.getElementById('journalReminderTime').value = t.reminderTime || ''; document.getElementById('journalContent').value = t.content || ''; setJournalFormMode(true); switchView('journal'); }
+    function filterJournals() { const kw = (document.getElementById('searchKeyword').value || '').toLowerCase().trim(), dv = document.getElementById('filterJournalDate').value, cv = document.getElementById('filterJournalCategory').value; renderJournalList(journals.filter(j => (!kw || (j.title || '').toLowerCase().includes(kw) || (j.content || '').toLowerCase().includes(kw)) && (!dv || j.journalDate === dv) && (cv === 'all' || j.category === cv))); }
+    function clearJournalFilter() { document.getElementById('searchKeyword').value = ''; document.getElementById('filterJournalDate').value = ''; document.getElementById('filterJournalCategory').value = 'all'; renderJournalList(journals); }
+    function renderJournalList(list) {
+      const c = document.getElementById('journalListContainer'); c.innerHTML = '';
+      if (!list.length) { c.innerHTML = `<div style="text-align:center; color:#9c6579; padding:20px; font-size:0.85rem;">Không tìm thấy trang nhật ký nào.</div>`; return; }
+      const map = { 'nhat-ky-yeu': '💖 Nhật kí tình yêu', 'viec-ngay': '📝 Thường nhật', 'ban-giao': '🤝 Bàn giao', 'su-co': '⚠️ Lưu ý' };
+      list.forEach(item => { const d = document.createElement('div'); d.className = `journal-card-item ${item.done ? 'done' : ''}`; d.innerHTML = `<div class="card-top"><span class="badge badge-journal">${map[item.category] || 'Nhật ký'}</span><span class="card-time">📅 ${item.journalDate || item.createdAt}</span></div><div class="card-title">${escapeHtml(item.title)}</div>${item.reminderTime ? `<div class="card-alarm-tag">⏰ Hẹn nhắc: ${escapeHtml(item.reminderTime)}</div>` : ''}<div class="card-desc">${escapeHtml(item.content) || 'Không có mô tả chi tiết'}</div><div class="card-actions"><button class="btn-action btn-edit" onclick="startEditJournal(${item.id})">✏️ Sửa</button><button class="btn-action btn-zalo" onclick="copyJournalZalo(${item.id})">📲 Gửi Zalo</button><button class="btn-action" onclick="toggleDoneJournal(${item.id})">${item.done ? '↩ Mở lại' : '✔ Xong'}</button><button class="btn-delete btn-action" onclick="deleteJournal(${item.id})">🗑 Xóa</button></div>`; c.appendChild(d); });
     }
-    function clearJournalFilter() { document.getElementById('searchKeyword').value = ''; document.getElementById('filterJournalDate').value = ''; document.getElementById('filterJournalCategory').value = 'all'; filterJournals(); }
     function toggleDoneJournal(id) { journals = journals.map(j => j.id === id ? { ...j, done: !j.done } : j); safeStorageSet('ainhuy_journals_v1', JSON.stringify(journals)); filterJournals(); updateDashboard(); }
     function deleteJournal(id) { journals = journals.filter(j => j.id !== id); safeStorageSet('ainhuy_journals_v1', JSON.stringify(journals)); filterJournals(); updateDashboard(); }
-    function cancelEditJournal() { editingJournalId = null; document.getElementById('btnCancelEditJournal').style.display = 'none'; }
+    function copyJournalZalo(id) { const j = journals.find(x => x.id === id); if (j && navigator.clipboard?.writeText) navigator.clipboard.writeText(`💌 ${j.title}\n${j.content}`).then(() => showToast('Đã sao chép sang Zalo!')); }
 
+    function setIssueFormMode(e) { document.getElementById('issueFormHeading').innerText = e ? '✏️ Đang Chỉnh Sửa Công Việc' : '⚡ Thêm Việc Cần Xử Lý'; document.getElementById('btnSaveIssue').innerText = e ? '💾 Cập Nhật Công Việc' : '+ Lưu Việc Cần Xử Lý'; document.getElementById('btnCancelEditIssue').style.display = e ? 'inline-block' : 'none'; }
+    function resetIssueFormInputs() { editingIssueId = null; ['issueTitle', 'issueContent', 'issueDateTime'].forEach(id => document.getElementById(id).value = ''); setIssueFormMode(false); }
+    function cancelEditIssue() { resetIssueFormInputs(); }
     function saveIssue() {
-      const title = document.getElementById('issueTitle').value.trim(); if (!title) { showToast('Nhập tên công việc!'); return; }
-      const item = { id: editingIssueId || Date.now(), title, content: document.getElementById('issueContent').value.trim(), priority: document.getElementById('issuePriority').value, reminderDateTime: document.getElementById('issueDateTime').value, done: false, createdAt: new Date().toLocaleDateString('vi-VN') };
-      if (editingIssueId) issues = issues.map(i => i.id === editingIssueId ? { ...i, ...item } : i); else issues.unshift(item);
-      safeStorageSet('ainhuy_issues_v1', JSON.stringify(issues));
-      editingIssueId = null; document.getElementById('issueTitle').value = ''; document.getElementById('issueContent').value = '';
-      renderIssues(); updateDashboard(); showToast('Đã lưu việc cần làm!');
+      const title = document.getElementById('issueTitle').value.trim(), content = document.getElementById('issueContent').value.trim(), priority = document.getElementById('issuePriority').value, reminderDateTime = document.getElementById('issueDateTime').value;
+      if (!title) return showToast('Vui lòng nhập tên công việc!');
+      if (editingIssueId !== null) issues = issues.map(i => i.id === editingIssueId ? { ...i, title, content, priority, reminderDateTime } : i);
+      else issues.unshift({ id: Date.now(), title, content, priority, reminderDateTime, done: false, createdAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' + new Date().toLocaleDateString('vi-VN') });
+      safeStorageSet('ainhuy_issues_v1', JSON.stringify(issues)); resetIssueFormInputs(); renderIssues(); updateDashboard(); showToast('Đã lưu công việc!');
     }
-    function startEditIssue(id) { const x = issues.find(i => i.id === id); if (!x) return; editingIssueId = id; document.getElementById('issueTitle').value = x.title; document.getElementById('issueContent').value = x.content; switchView('issues'); }
+    function startEditIssue(id) { const t = issues.find(i => i.id === id); if (!t) return; editingIssueId = id; document.getElementById('issueTitle').value = t.title; document.getElementById('issuePriority').value = t.priority; document.getElementById('issueDateTime').value = t.reminderDateTime || ''; document.getElementById('issueContent').value = t.content || ''; setIssueFormMode(true); switchView('issues'); }
     function renderIssues() {
+      const el = document.getElementById('issuesList'); el.innerHTML = '';
       const pf = document.getElementById('filterIssuePriority').value, sf = document.getElementById('filterIssueStatus').value;
-      const list = issues.filter(i => (pf==='all'||i.priority===pf) && (sf==='all'||(sf==='open'&&!i.done)||(sf==='done'&&i.done)));
-      document.getElementById('issuesList').innerHTML = list.length ? list.map(i => `<div class="item-card ${i.done?'done':''}"><div class="card-top"><span class="badge badge-phat-sinh">${i.priority}</span><span class="card-time">${i.createdAt}</span></div><div class="card-title">${escapeHtml(i.title)}</div><div class="card-desc">${escapeHtml(i.content)}</div><div class="card-actions"><button class="btn-action btn-edit" onclick="startEditIssue(${i.id})">✏️ Sửa</button><button class="btn-action" onclick="toggleDoneIssue(${i.id})">${i.done?'↩ Mở':'✔ Xong'}</button><button class="btn-action btn-delete" onclick="deleteIssue(${i.id})">🗑 Xóa</button></div></div>`).join('') : '<div style="text-align:center;color:var(--muted);padding:16px;">Không có việc cần làm.</div>';
+      const list = issues.filter(i => (pf === 'all' || i.priority === pf) && (sf === 'all' || (sf === 'open' && !i.done) || (sf === 'done' && i.done)));
+      if (!list.length) { el.innerHTML = `<div style="text-align:center; color:#9c6579; padding:16px; font-size:0.85rem;">Không có việc cần làm phù hợp.</div>`; return; }
+      list.forEach(item => { const d = document.createElement('div'); d.className = `item-card ${item.done ? 'done' : ''}`; d.innerHTML = `<div class="card-top"><span class="badge badge-phat-sinh">${escapeHtml(item.priority)}</span><span class="card-time">${item.createdAt}</span></div><div class="card-title">${escapeHtml(item.title)}</div><div class="card-desc">${escapeHtml(item.content) || 'Không có mô tả chi tiết'}</div><div class="card-actions"><button class="btn-action btn-edit" onclick="startEditIssue(${item.id})">✏️ Sửa</button><button class="btn-action btn-zalo" onclick="copyIssueZalo(${item.id})">📲 Gửi Zalo</button><button class="btn-action" onclick="toggleDoneIssue(${item.id})">${item.done ? '↩ Mở lại' : '✔ Xong'}</button><button class="btn-delete btn-action" onclick="deleteIssue(${item.id})">🗑 Xóa</button></div>`; el.appendChild(d); });
     }
     function toggleDoneIssue(id) { issues = issues.map(i => i.id === id ? { ...i, done: !i.done } : i); safeStorageSet('ainhuy_issues_v1', JSON.stringify(issues)); renderIssues(); updateDashboard(); }
     function deleteIssue(id) { issues = issues.filter(i => i.id !== id); safeStorageSet('ainhuy_issues_v1', JSON.stringify(issues)); renderIssues(); updateDashboard(); }
-    function cancelEditIssue() { editingIssueId = null; document.getElementById('btnCancelEditIssue').style.display = 'none'; }
-    function updateDashboard() {
-      document.getElementById('statJournals').innerText = journals.length;
-      document.getElementById('statJournalsSub').innerText = `${journals.filter(j=>j.done).length} xong`;
-      document.getElementById('statIssues').innerText = issues.length;
-      document.getElementById('statIssuesSub').innerText = `${issues.filter(i=>!i.done).length} mở`;
-    }
+    function copyIssueZalo(id) { const i = issues.find(x => x.id === id); if (i && navigator.clipboard?.writeText) navigator.clipboard.writeText(`⚡ ${i.title}\n${i.content}`).then(() => showToast('Đã sao chép sang Zalo!')); }
+    function updateDashboard() { document.getElementById('statJournals').innerText = journals.length; document.getElementById('statJournalsSub').innerText = `${journals.filter(j => j.done).length} xong`; document.getElementById('statIssues').innerText = issues.length; document.getElementById('statIssuesSub').innerText = `${issues.filter(i => !i.done).length} mở`; }
 
-    // --- Ảnh kỷ niệm ---
-    const MEMORY_PHOTO_KEYS = ['ainhuy_memory_photo_1', 'ainhuy_memory_photo_2', 'ainhuy_memory_photo_3'];
-    function loadMemoryPhotos() {
-      MEMORY_PHOTO_KEYS.forEach((k, i) => {
-        const img = document.getElementById(`memoryPhoto${i+1}`), data = safeStorageGet(k, '');
-        if (img) img.src = data?.startsWith('data:image/') ? data : 'n1.1.jpg';
-      });
+    function unlockAudioContext() { try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); if (!alarmAudioBlobUrl) alarmAudioBlobUrl = generateGentleAlarmWav(); if (!warningAudioBlobUrl) warningAudioBlobUrl = generateWarningAlarmWav(); const a = document.getElementById('alarmAudioElement'), w = document.getElementById('warningAudioElement'); if (a && !a.src) a.src = alarmAudioBlobUrl; if (w && !w.src) w.src = warningAudioBlobUrl; } catch (_) {} }
+    function playWarningSoundOnce() { try { unlockAudioContext(); document.getElementById('warningAudioElement')?.play().catch(() => {}); } catch (_) {} }
+    function startWarningAlarm(titleText) { if (isAlarmPlaying) stopAlarm(); isAlarmPlaying = true; document.getElementById('alarmBanner').style.display = 'block'; document.getElementById('alarmTitle').innerText = titleText; document.getElementById('alarmSub').innerText = 'Cảnh báo bảo mật!'; playWarningSoundOnce(); alarmInterval = setInterval(playWarningSoundOnce, 900); }
+    function playGentleChimeOnce() { try { unlockAudioContext(); document.getElementById('alarmAudioElement')?.play().catch(() => {}); } catch (_) {} }
+    function enableSoundTest() { unlockAudioContext(); startAlarm('🔔 CHUÔNG BÁO THỬ NGHIỆM ĐANG KÊU', 'Chạm "Đã xử lý" để tắt chuông thử nghiệm'); }
+    function startAlarm(titleText, subText = 'Chạm "Đã xử lý" để tắt chuông & rung') { if (isAlarmPlaying) stopAlarm(); isAlarmPlaying = true; currentAlarmPayload = { title: titleText, subText }; document.getElementById('alarmBanner').style.display = 'block'; document.getElementById('alarmTitle').innerText = titleText; document.getElementById('alarmSub').innerText = subText; playGentleChimeOnce(); alarmInterval = setInterval(playGentleChimeOnce, 2200); }
+    function stopAlarm() { isAlarmPlaying = false; if (alarmInterval) { clearInterval(alarmInterval); alarmInterval = null; } ['alarmAudioElement', 'warningAudioElement'].forEach(id => { const el = document.getElementById(id); if (el) { el.pause(); el.currentTime = 0; } }); document.getElementById('alarmBanner').style.display = 'none'; }
+    function snoozeAlarm(min = 5) { const t = currentAlarmPayload.title; stopAlarm(); showToast(`Đã báo lại sau ${min} phút!`); setTimeout(() => startAlarm(`🔁 NHẮC LẠI: ${t}`), min * 60000); }
+    function parseHMToMinutes(s) { if (!s?.includes(':')) return null; const [h, m] = s.split(':').map(Number); return isNaN(h) || isNaN(m) ? null : h * 60 + m; }
+    function evaluateAlarms() {
+      const now = new Date(), tk = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`, nm = now.getHours() * 60 + now.getMinutes();
+      issues.forEach(i => { if (!i.done && i.reminderDateTime) { const dt = new Date(i.reminderDateTime); if (!isNaN(dt) && `${dt.getFullYear()}-${dt.getMonth() + 1}-${dt.getDate()}` === tk) { const tm = dt.getHours() * 60 + dt.getMinutes(), k = `i_${i.id}_${tk}_${tm}`; if (nm - tm >= 0 && nm - tm <= 2 && !triggeredAlarmKeys.has(k)) { markAlarmTriggered(k); startAlarm(`⚡ NHẮC VIỆC: ${i.title}`, i.content); } } } });
     }
-    function setupMemoryHandGestures() {}
-    function handleMemoryPhoto(e, slot) {
-      const f = e.target.files?.[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = () => { safeStorageSet(MEMORY_PHOTO_KEYS[slot-1], r.result); loadMemoryPhotos(); showToast(`Đã cập nhật ảnh khung ${slot}!`); };
-      r.readAsDataURL(f);
-    }
+    function updateNotificationButtonUI() { const b = document.getElementById('btnNotiStatus'); if (!b || !("Notification" in window)) return; b.classList.remove('noti-granted', 'noti-denied'); if (Notification.permission === 'granted') { b.innerText = '🔔 Đã Bật Báo'; b.classList.add('noti-granted'); } else if (Notification.permission === 'denied') { b.innerText = '🔕 Bị Chặn Báo'; b.classList.add('noti-denied'); } }
+    async function toggleNotificationSetting() { unlockAudioContext(); if ("Notification" in window && Notification.permission === 'default') { await Notification.requestPermission(); updateNotificationButtonUI(); } showToast('Đã cập nhật trạng thái thông báo.'); }
+    async function requestWakeLock() { try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (_) {} }
+    let toastTimer = null;
+    function showToast(msg) { const t = document.getElementById('toast'); if (!t) return; t.innerText = msg; t.style.display = 'block'; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.display = 'none', 3200); }
+    function escapeHtml(text) { return String(text || '').replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
-    // --- Ghép hình ---
-    let puzzleCols = 4, puzzleRows = 3, puzzleImageSrc = safeStorageGet('ainhuy_puzzle_img_v1', '') || 'n1.1.jpg', puzzleTilesOrder = [], selectedPuzzleIndex = null, puzzleMoves = 0;
-    function changePuzzleGridSize(v) { [puzzleCols, puzzleRows] = v.split('x').map(Number); const g = document.getElementById('puzzleGrid12'); g.style.gridTemplateColumns = `repeat(${puzzleCols},1fr)`; g.style.gridTemplateRows = `repeat(${puzzleRows},1fr)`; g.style.aspectRatio = `${puzzleCols}/${puzzleRows}`; initPuzzleGame(); }
-    function initPuzzleGame() { document.getElementById('puzzlePreviewImg').src = puzzleImageSrc; shufflePuzzleTiles(true); }
-    function shufflePuzzleTiles(silent = false) {
-      const tot = puzzleCols * puzzleRows;
-      puzzleTilesOrder = Array.from({ length: tot }, (_, i) => i).sort(() => Math.random() - 0.5);
-      selectedPuzzleIndex = null; puzzleMoves = 0; renderPuzzleBoard();
-      if (!silent) showToast('Đã xáo trộn mảnh ghép!');
-    }
-    function renderPuzzleBoard() {
-      const g = document.getElementById('puzzleGrid12'); if (!g) return; g.innerHTML = '';
-      let ok = 0;
-      puzzleTilesOrder.forEach((piece, slot) => {
-        if (piece === slot) ok++;
-        const tile = document.createElement('div');
-        tile.className = `puzzle-tile ${selectedPuzzleIndex===slot?'selected':''} ${piece===slot?'correct-slot':''}`;
-        tile.style.backgroundImage = `url("${puzzleImageSrc}")`;
-        tile.style.backgroundSize = `${puzzleCols*100}% ${puzzleRows*100}%`;
-        tile.style.backgroundPosition = `${((piece%puzzleCols)/(puzzleCols-1))*100}% ${(Math.floor(piece/puzzleCols)/(puzzleRows-1))*100}%`;
-        tile.onclick = () => {
-          if (selectedPuzzleIndex === null) { selectedPuzzleIndex = slot; renderPuzzleBoard(); }
-          else { [puzzleTilesOrder[selectedPuzzleIndex], puzzleTilesOrder[slot]] = [puzzleTilesOrder[slot], puzzleTilesOrder[selectedPuzzleIndex]]; selectedPuzzleIndex = null; puzzleMoves++; renderPuzzleBoard(); }
-        };
-        g.appendChild(tile);
-      });
-      document.getElementById('puzzleProgressText').innerText = `Đúng: ${ok}/${puzzleCols*puzzleRows} ô`;
-      document.getElementById('puzzleMovesText').innerText = `Bước: ${puzzleMoves}`;
-    }
+    let puzzleCols = 4, puzzleRows = 3, puzzleTotal = 12, puzzleImageSrc = safeStorageGet('ainhuy_puzzle_img_v1', '') || 'n1.1.jpg', puzzleTilesOrder = [], selectedPuzzleIndex = null, puzzleMoves = 0, puzzleSeconds = 0, puzzleTimerInterval = null, puzzleCompleted = false;
+    function changePuzzleGridSize(v) { const [c, r] = v.split('x').map(Number); puzzleCols = c; puzzleRows = r; puzzleTotal = c * r; document.getElementById('puzzleHeading').innerText = `🧩 Ghép Hình ${puzzleTotal} Khung (Chạm 2 ô để đổi chỗ)`; initPuzzleGame(); }
+    function initPuzzleGame() { const g = document.getElementById('puzzleGrid12'); if (g) { g.style.gridTemplateColumns = `repeat(${puzzleCols}, 1fr)`; g.style.gridTemplateRows = `repeat(${puzzleRows}, 1fr)`; g.style.aspectRatio = `${puzzleCols} / ${puzzleRows}`; } shufflePuzzleTiles(true); }
+    function shufflePuzzleTiles(silent = false) { puzzleTilesOrder = Array.from({ length: puzzleTotal }, (_, i) => i); for (let i = puzzleTilesOrder.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [puzzleTilesOrder[i], puzzleTilesOrder[j]] = [puzzleTilesOrder[j], puzzleTilesOrder[i]]; } selectedPuzzleIndex = null; puzzleMoves = 0; puzzleSeconds = 0; puzzleCompleted = false; clearInterval(puzzleTimerInterval); puzzleTimerInterval = setInterval(() => { if (!puzzleCompleted && !document.hidden) { puzzleSeconds++; document.getElementById('puzzleTimerText').innerText = `⏱ ${String(Math.floor(puzzleSeconds / 60)).padStart(2, '0')}:${String(puzzleSeconds % 60).padStart(2, '0')}`; } }, 1000); renderPuzzleBoard(); if (!silent) showToast('Đã xáo trộn!'); }
+    function renderPuzzleBoard() { const g = document.getElementById('puzzleGrid12'); if (!g) return; g.innerHTML = ''; let ok = 0; puzzleTilesOrder.forEach((pid, idx) => { if (pid === idx) ok++; const t = document.createElement('div'); t.className = `puzzle-tile ${selectedPuzzleIndex === idx ? 'selected' : ''} ${pid === idx ? 'correct-slot' : ''}`; t.style.backgroundImage = `url("${puzzleImageSrc}")`; t.style.backgroundSize = `${puzzleCols * 100}% ${puzzleRows * 100}%`; t.style.backgroundPosition = `${((pid % puzzleCols) / Math.max(1, puzzleCols - 1)) * 100}% ${(Math.floor(pid / puzzleCols) / Math.max(1, puzzleRows - 1)) * 100}%`; t.onclick = () => onPuzzleTileClick(idx); g.appendChild(t); }); document.getElementById('puzzleProgressText').innerText = `Đúng: ${ok}/${puzzleTotal} ô`; document.getElementById('puzzleMovesText').innerText = `Bước: ${puzzleMoves}`; if (ok === puzzleTotal && !puzzleCompleted) { puzzleCompleted = true; clearInterval(puzzleTimerInterval); showToast('🎉 Hoàn thành ghép hình!'); } }
+    function onPuzzleTileClick(idx) { if (puzzleCompleted) return shufflePuzzleTiles(); if (selectedPuzzleIndex === null) { selectedPuzzleIndex = idx; return renderPuzzleBoard(); } if (selectedPuzzleIndex === idx) { selectedPuzzleIndex = null; return renderPuzzleBoard(); } [puzzleTilesOrder[selectedPuzzleIndex], puzzleTilesOrder[idx]] = [puzzleTilesOrder[idx], puzzleTilesOrder[selectedPuzzleIndex]]; selectedPuzzleIndex = null; puzzleMoves++; renderPuzzleBoard(); }
     function triggerPuzzleImageUpload() { document.getElementById('puzzleImageInput').click(); }
-    function handlePuzzleImageUpload(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { puzzleImageSrc = r.result; safeStorageSet('ainhuy_puzzle_img_v1', puzzleImageSrc); initPuzzleGame(); }; r.readAsDataURL(f); }
+    function handlePuzzleImageUpload(ev) { const f = ev.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { puzzleImageSrc = r.result; safeStorageSet('ainhuy_puzzle_img_v1', puzzleImageSrc); document.getElementById('puzzlePreviewImg').src = puzzleImageSrc; shufflePuzzleTiles(true); }; r.readAsDataURL(f); }
     function togglePuzzlePreview() { const b = document.getElementById('puzzlePreviewBox'); b.style.display = b.style.display === 'block' ? 'none' : 'block'; }
 
-    // --- Chuông & thông báo ---
-    function unlockAudioContext() { try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); } catch (_) {} }
-    function enableSoundTest() { unlockAudioContext(); startAlarm('🔔 CHUÔNG BÁO THỬ NGHIỆM', 'Chạm "Đã xử lý" để tắt'); }
-    function startAlarm(title, sub) {
-      isAlarmPlaying = true; currentAlarmPayload = { title, subText: sub };
-      document.getElementById('alarmBanner').style.display = 'block';
-      document.getElementById('alarmTitle').innerText = title; document.getElementById('alarmSub').innerText = sub;
-      if (navigator.vibrate) navigator.vibrate([400, 150, 400]);
-    }
-    function startWarningAlarm(title) { startAlarm(title, 'Cảnh báo bảo mật!'); }
-    function stopAlarm() { isAlarmPlaying = false; document.getElementById('alarmBanner').style.display = 'none'; if (navigator.vibrate) navigator.vibrate(0); }
-    function snoozeAlarm(m) { stopAlarm(); showToast(`Nhắc lại sau ${m} phút`); }
-    function evaluateAlarms() {}
-    function updateNotificationButtonUI() {
-      const b = document.getElementById('btnNotiStatus'); if (!b || !("Notification" in window)) return;
-      b.classList.remove('noti-granted', 'noti-denied');
-      if (Notification.permission === 'granted') { b.innerText = '🔔 Đã Bật Báo'; b.classList.add('noti-granted'); }
-      else if (Notification.permission === 'denied') { b.innerText = '🔕 Bị Chặn Báo'; b.classList.add('noti-denied'); }
-    }
-    async function toggleNotificationSetting() {
-      if ("Notification" in window && Notification.permission === 'default') await Notification.requestPermission();
-      updateNotificationButtonUI(); showToast('Đã cập nhật trạng thái thông báo');
-    }
-    async function requestWakeLock() { try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (_) {} }
-
-    let toastTimer = null;
-    function showToast(msg) { const t = document.getElementById('toast'); t.innerText = msg; t.style.display = 'block'; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.display = 'none', 3000); }
-
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) { lockAppScreen(); stopFestiveFireworks(); }
-      else { requestWakeLock(); updateNotificationButtonUI(); initHolidayWelcome(); }
+      if (document.hidden) {
+        safeSessionSet('ainhuy_was_hidden', '1');
+        lockAppScreen();
+      } else {
+        requestWakeLock();
+        updateNotificationButtonUI();
+        applyBannerDeadlineMode(new Date());
+        if (safeSessionGet('ainhuy_was_hidden') === '1') {
+          safeSessionSet('ainhuy_was_hidden', '0');
+          advanceGreetingOnAppReturn();
+        }
+      }
     });
-    window.addEventListener('pagehide', lockAppScreen);
+
+    window.addEventListener('pagehide', () => { safeSessionSet('ainhuy_was_hidden', '1'); lockAppScreen(); });
+    window.addEventListener('beforeunload', () => clearAppTracesOnExit());
 
     window.addEventListener('DOMContentLoaded', () => {
       applyTheme(currentTheme);
       updateNotificationButtonUI();
       updateGreetingHeader();
-      initHolidayWelcome();
+      // Đổi câu chúc mỗi lần mở lại app / phiên mới
+      advanceGreetingOnAppReturn();
       initWeatherDetection();
       startWeatherAutoRefresh();
       loadMemoryPhotos();
@@ -1699,6 +1527,9 @@
       renderSharedWishList();
       checkHashMessageOnLoad();
       requestWakeLock();
+      setInterval(evaluateAlarms, 1000);
+      setInterval(updateGreetingHeader, 60000);
+      setInterval(updateMonthSummaryAndOffCountdown, 60000);
     });
   </script>
 </body>

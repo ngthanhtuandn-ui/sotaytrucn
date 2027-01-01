@@ -1108,28 +1108,28 @@
     .puzzle-preview-box { display: none; text-align: center; margin-top: 8px; padding: 10px; background: var(--bg); border-radius: 14px; border: 1px solid var(--border); }
     .puzzle-preview-box img { width: 160px; height: 120px; object-fit: cover; border-radius: 12px; border: 2px solid var(--border); }
 
-    /* Overlay pháo hoa tự bật khi mở khóa 131426 (tự xóa từ 03/01/2027) */
+    /* Overlay pháo hoa toàn màn hình (tự xóa từ 03/01/2027) */
     #fireworkStyle { display: block; }
     #fireworkOverlay {
       display: none;
       position: fixed;
       inset: 0;
+      width: 100vw;
+      height: 100dvh;
       z-index: 100003;
-      background: radial-gradient(circle at 50% 25%, #161036 0%, #070918 60%, #03040a 100%);
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
+      background: #050814;
+      overflow: hidden;
+      padding: 0;
+      margin: 0;
     }
     .firework-canvas {
       width: 100%;
-      max-width: 760px;
-      aspect-ratio: 720 / 540;
+      height: 100%;
       display: block;
-      border-radius: 16px;
+      border-radius: 0;
       background: #050814;
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.68), 0 0 28px rgba(255, 112, 166, 0.22);
-      border: 1px solid rgba(255, 214, 232, 0.22);
+      border: none;
+      box-shadow: none;
     }
 
     #toast {
@@ -1157,7 +1157,7 @@
   <div id="giftBurstLayer" aria-hidden="true"></div>
 
   <div id="fireworkOverlay" aria-hidden="true">
-    <canvas id="phaohoaCanvas" class="firework-canvas" width="720" height="540"></canvas>
+    <canvas id="phaohoaCanvas" class="firework-canvas"></canvas>
   </div>
 
   <div id="romanticPhotoModal">
@@ -1966,7 +1966,6 @@
       const now = fireworkSfxCtx.currentTime;
       const dur = 0.95;
 
-      // 1. Tiếng nổ trầm mạnh (sub thump)
       const subOsc = fireworkSfxCtx.createOscillator();
       const subGain = fireworkSfxCtx.createGain();
       subOsc.type = 'sine';
@@ -1978,7 +1977,6 @@
       subOsc.connect(subGain); subGain.connect(fireworkSfxCtx.destination);
       subOsc.start(now); subOsc.stop(now + 0.45);
 
-      // 2. Lớp nhiễu nổ chính (punchy boom)
       const boomBuf = fireworkSfxCtx.createBuffer(1, Math.floor(fireworkSfxCtx.sampleRate * dur), fireworkSfxCtx.sampleRate);
       const boomData = boomBuf.getChannelData(0);
       for (let i = 0; i < boomData.length; i++) {
@@ -1997,17 +1995,12 @@
       boomSrc.connect(boomFilter); boomFilter.connect(boomGain); boomGain.connect(fireworkSfxCtx.destination);
       boomSrc.start(now);
 
-      // 3. Tiếng nổ giòn / lách tách (crackle & pop)
       const crackleDur = 0.72;
       const crackleBuf = fireworkSfxCtx.createBuffer(1, Math.floor(fireworkSfxCtx.sampleRate * crackleDur), fireworkSfxCtx.sampleRate);
       const cData = crackleBuf.getChannelData(0);
       for (let i = 0; i < cData.length; i++) {
         const fade = 1 - i / cData.length;
-        if (Math.random() < 0.032 * fade) {
-          cData[i] = (Math.random() * 2 - 1) * (0.65 + 0.35 * fade);
-        } else {
-          cData[i] = 0;
-        }
+        cData[i] = Math.random() < 0.032 * fade ? (Math.random() * 2 - 1) * (0.65 + 0.35 * fade) : 0;
       }
       const crackleSrc = fireworkSfxCtx.createBufferSource();
       crackleSrc.buffer = crackleBuf;
@@ -2174,51 +2167,87 @@
     let phaohoaInitialized = false;
     let phaohoaState = null;
 
+    function resizePhaohoaCanvas() {
+      if (!phaohoaState) return;
+      const { canvas, ctx, overlay } = phaohoaState;
+      const rect = overlay ? overlay.getBoundingClientRect() : null;
+      const cssW = Math.max(320, Math.round((rect && rect.width) || window.innerWidth || 720));
+      const cssH = Math.max(420, Math.round((rect && rect.height) || window.innerHeight || 540));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const scale = Math.min(cssW / 720, cssH / 540);
+      const waterH = Math.max(68, Math.min(138, cssH * 0.19));
+      const waterY = cssH - waterH;
+      const centerX = cssW * 0.5;
+      const centerY = Math.min(waterY - 125 * scale, Math.max(175 * scale, waterY * 0.56));
+      const loveY = Math.max(58, Math.min(118, waterY * 0.23));
+
+      phaohoaState.viewW = cssW;
+      phaohoaState.viewH = cssH;
+      phaohoaState.scale = scale;
+      phaohoaState.waterY = waterY;
+      phaohoaState.centerX = centerX;
+      phaohoaState.centerY = centerY;
+      phaohoaState.loveY = loveY;
+    }
+
     function initPhaohoaState() {
-      if (phaohoaInitialized) return;
+      if (phaohoaInitialized) {
+        resizePhaohoaCanvas();
+        return;
+      }
+      const overlay = document.getElementById('fireworkOverlay');
       const canvas = document.getElementById('phaohoaCanvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
-      const W = canvas.width, H = canvas.height, WATER_Y = 435;
+      const REF_W = 720, REF_WATER_Y = 435;
       const LAUNCH = 4.2, BOOM = 5.4, LOOP_DURATION = 22.5;
-      const CENTER = { x: 360, y: 265 }, LOVE_CENTER = { x: 360, y: 86 };
       const LOVE_TEXT = "Anh nhớ em, Ái Nhuy";
       const VIBRANT_PALETTE = [
         "#ff5d8f", "#ffd166", "#4cc9f0", "#c77dff",
         "#80ed99", "#ff9f1c", "#72efdd", "#ffbe0b", "#ff70a6"
       ];
 
-      const stars = Array.from({ length: 155 }, (_, i) => ({
-        x: (i * 97) % W, y: (i * 53) % (WATER_Y - 60), r: 0.65 + (i % 3) * 0.5, phase: i * 0.7,
+      const stars = Array.from({ length: 170 }, (_, i) => ({
+        nx: ((i * 97) % 1000) / 1000,
+        ny: ((i * 53) % 780) / 1000,
+        r: 0.65 + (i % 3) * 0.5,
+        phase: i * 0.7,
         color: VIBRANT_PALETTE[i % VIBRANT_PALETTE.length]
       }));
 
       function sampleTextDots(text, yPos, fontSize, step, jitterAmp = 0.7) {
         const off = document.createElement("canvas");
-        off.width = W; off.height = WATER_Y;
+        off.width = REF_W; off.height = REF_WATER_Y;
         const octx = off.getContext("2d");
         octx.fillStyle = "#fff";
         octx.font = `900 ${fontSize}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`;
         octx.textAlign = "center"; octx.textBaseline = "middle";
-        octx.fillText(text, W / 2, yPos);
-        const data = octx.getImageData(0, 0, W, WATER_Y).data;
+        octx.fillText(text, REF_W / 2, yPos);
+        const data = octx.getImageData(0, 0, REF_W, REF_WATER_Y).data;
         const dots = [];
-        for (let y = 0; y < WATER_Y; y += step) {
-          for (let x = 0; x < W; x += step) {
-            const alpha = data[(y * W + x) * 4 + 3];
+        for (let y = 0; y < REF_WATER_Y; y += step) {
+          for (let x = 0; x < REF_W; x += step) {
+            const alpha = data[(y * REF_W + x) * 4 + 3];
             if (alpha > 110) {
               const seed = (x * 73856093) ^ (y * 19349663);
               const tx = x + ((seed & 15) / 15 - 0.5) * jitterAmp;
               const ty = y + (((seed >> 4) & 15) / 15 - 0.5) * jitterAmp;
-              const angle = Math.atan2(ty - yPos, tx - W / 2);
-              const dist = Math.hypot(tx - W / 2, ty - yPos);
+              const angle = Math.atan2(ty - yPos, tx - REF_W / 2);
+              const dist = Math.hypot(tx - REF_W / 2, ty - yPos);
               const burstAngle = angle + (((seed >> 3) % 11) - 5) * 0.08;
               const burstRadius = 60 + ((seed >> 7) % 130) + dist * 0.32;
               dots.push({
-                x: tx, y: ty,
-                startX: LOVE_CENTER.x + Math.cos(burstAngle) * burstRadius,
-                startY: LOVE_CENTER.y + Math.sin(burstAngle) * burstRadius * 0.62,
-                r: 1.4 + ((seed >> 8) % 2) * 0.45, phase: (seed % 100) * 0.11,
+                dx: tx - REF_W / 2,
+                dy: ty - yPos,
+                startDx: Math.cos(burstAngle) * burstRadius,
+                startDy: Math.sin(burstAngle) * burstRadius * 0.62,
+                r: 1.4 + ((seed >> 8) % 2) * 0.45,
+                phase: (seed % 100) * 0.11,
                 warm: (seed % 4) !== 0,
                 color: VIBRANT_PALETTE[(Math.abs(seed) + Math.floor(tx / 18)) % VIBRANT_PALETTE.length],
                 stagger: ((seed & 255) / 255) * 0.28
@@ -2234,15 +2263,15 @@
         2: sampleTextDots("2", 235, 195, 6, 1.0),
         1: sampleTextDots("1", 235, 195, 6, 1.0)
       };
-      const dotsLove = sampleTextDots(LOVE_TEXT, LOVE_CENTER.y, 40, 2, 0.18);
+      const dotsLove = sampleTextDots(LOVE_TEXT, 86, 40, 2, 0.18);
 
       const lanternClusters = [
-        { anchorX: 68, len: 34, rx: 13, ry: 17, phase: 0.0, hue: "red" },
-        { anchorX: 118, len: 52, rx: 11, ry: 15, phase: 1.1, hue: "gold" },
-        { anchorX: 162, len: 28, rx: 9, ry: 12, phase: 2.2, hue: "pink" },
-        { anchorX: 558, len: 28, rx: 9, ry: 12, phase: 0.7, hue: "pink" },
-        { anchorX: 602, len: 52, rx: 11, ry: 15, phase: 1.8, hue: "gold" },
-        { anchorX: 652, len: 34, rx: 13, ry: 17, phase: 2.9, hue: "red" }
+        { anchorFrac: 0.09, len: 34, rx: 13, ry: 17, phase: 0.0, hue: "red" },
+        { anchorFrac: 0.17, len: 52, rx: 11, ry: 15, phase: 1.1, hue: "gold" },
+        { anchorFrac: 0.24, len: 28, rx: 9, ry: 12, phase: 2.2, hue: "pink" },
+        { anchorFrac: 0.76, len: 28, rx: 9, ry: 12, phase: 0.7, hue: "pink" },
+        { anchorFrac: 0.83, len: 52, rx: 11, ry: 15, phase: 1.8, hue: "gold" },
+        { anchorFrac: 0.91, len: 34, rx: 13, ry: 17, phase: 2.9, hue: "red" }
       ];
 
       const mainSparks = Array.from({ length: 420 }, (_, i) => ({
@@ -2254,20 +2283,20 @@
       }));
 
       const shellSpecs = [
-        { x: 155, y: 165, delay: 0.2, color: "#72efdd", accent: "#ff70a6", radius: 92, count: 64, repeat: 4.0 },
-        { x: 565, y: 165, delay: 0.4, color: "#ff70a6", accent: "#ffd166", radius: 94, count: 64, repeat: 4.2 },
-        { x: 255, y: 122, delay: 0.7, color: "#ffd166", accent: "#4cc9f0", radius: 80, count: 54, repeat: 4.6 },
-        { x: 465, y: 122, delay: 0.9, color: "#4cc9f0", accent: "#c77dff", radius: 80, count: 54, repeat: 4.9 },
-        { x: 100, y: 260, delay: 1.15, color: "#80ed99", accent: "#ffbe0b", radius: 70, count: 48, repeat: 5.2 },
-        { x: 620, y: 260, delay: 1.3, color: "#c77dff", accent: "#72efdd", radius: 70, count: 48, repeat: 5.5 },
-        { x: 360, y: 155, delay: 1.65, color: "#ffbe0b", accent: "#ff5d8f", radius: 98, count: 68, repeat: 5.8 },
-        { x: 130, y: 135, delay: 5.7, color: "#4cc9f0", accent: "#ffd166", radius: 58, count: 44, repeat: 3.2 },
-        { x: 360, y: 145, delay: 6.2, color: "#c77dff", accent: "#80ed99", radius: 64, count: 48, repeat: 3.2 },
-        { x: 590, y: 135, delay: 6.8, color: "#ff70a6", accent: "#72efdd", radius: 58, count: 44, repeat: 3.2 },
-        { x: 125, y: 340, delay: 7.5, color: "#80ed99", accent: "#ff9f1c", radius: 50, count: 40, repeat: 3.0 },
-        { x: 595, y: 340, delay: 8.0, color: "#ffd166", accent: "#c77dff", radius: 50, count: 40, repeat: 3.0 },
-        { x: 245, y: 355, delay: 8.7, color: "#ff8fab", accent: "#4cc9f0", radius: 44, count: 36, repeat: 3.3 },
-        { x: 475, y: 355, delay: 9.2, color: "#72efdd", accent: "#ffbe0b", radius: 44, count: 36, repeat: 3.3 }
+        { fx: 0.21, fy: 0.34, delay: 0.2, color: "#72efdd", accent: "#ff70a6", radius: 92, count: 64, repeat: 4.0 },
+        { fx: 0.79, fy: 0.34, delay: 0.4, color: "#ff70a6", accent: "#ffd166", radius: 94, count: 64, repeat: 4.2 },
+        { fx: 0.35, fy: 0.25, delay: 0.7, color: "#ffd166", accent: "#4cc9f0", radius: 80, count: 54, repeat: 4.6 },
+        { fx: 0.65, fy: 0.25, delay: 0.9, color: "#4cc9f0", accent: "#c77dff", radius: 80, count: 54, repeat: 4.9 },
+        { fx: 0.14, fy: 0.56, delay: 1.15, color: "#80ed99", accent: "#ffbe0b", radius: 70, count: 48, repeat: 5.2 },
+        { fx: 0.86, fy: 0.56, delay: 1.3, color: "#c77dff", accent: "#72efdd", radius: 70, count: 48, repeat: 5.5 },
+        { fx: 0.50, fy: 0.32, delay: 1.65, color: "#ffbe0b", accent: "#ff5d8f", radius: 98, count: 68, repeat: 5.8 },
+        { fx: 0.18, fy: 0.28, delay: 5.7, color: "#4cc9f0", accent: "#ffd166", radius: 58, count: 44, repeat: 3.2 },
+        { fx: 0.50, fy: 0.30, delay: 6.2, color: "#c77dff", accent: "#80ed99", radius: 64, count: 48, repeat: 3.2 },
+        { fx: 0.82, fy: 0.28, delay: 6.8, color: "#ff70a6", accent: "#72efdd", radius: 58, count: 44, repeat: 3.2 },
+        { fx: 0.17, fy: 0.72, delay: 7.5, color: "#80ed99", accent: "#ff9f1c", radius: 50, count: 40, repeat: 3.0 },
+        { fx: 0.83, fy: 0.72, delay: 8.0, color: "#ffd166", accent: "#c77dff", radius: 50, count: 40, repeat: 3.0 },
+        { fx: 0.34, fy: 0.76, delay: 8.7, color: "#ff8fab", accent: "#4cc9f0", radius: 44, count: 36, repeat: 3.3 },
+        { fx: 0.66, fy: 0.76, delay: 9.2, color: "#72efdd", accent: "#ffbe0b", radius: 44, count: 36, repeat: 3.3 }
       ];
 
       const shells = shellSpecs.map((s) => ({
@@ -2281,23 +2310,32 @@
 
       const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
-      function drawRocket(target, progress, color = "#ffd166") {
+      function drawRocket(targetX, targetY, startY, scale, progress, color = "#ffd166") {
         const p = clamp01(progress);
-        const startY = WATER_Y - 26;
-        const x = target.x + Math.sin(p * Math.PI * 5) * 7;
-        const y = startY + (target.y - startY) * (1 - Math.pow(1 - p, 2.2));
-        const grad = ctx.createLinearGradient(x, y, x, y + 130);
+        const x = targetX + Math.sin(p * Math.PI * 5) * 7 * scale;
+        const y = startY + (targetY - startY) * (1 - Math.pow(1 - p, 2.2));
+        const trailLen = 130 * scale;
+        const grad = ctx.createLinearGradient(x, y, x, y + trailLen);
         grad.addColorStop(0, "#ffffff"); grad.addColorStop(0.35, color); grad.addColorStop(1, "rgba(255, 183, 3, 0)");
-        ctx.strokeStyle = grad; ctx.lineWidth = 6.5;
-        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 130); ctx.stroke();
-        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x, y, 6.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = grad; ctx.lineWidth = Math.max(3, 6.5 * scale);
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + trailLen); ctx.stroke();
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x, y, Math.max(3.5, 6.2 * scale), 0, Math.PI * 2); ctx.fill();
       }
 
       phaohoaState = {
-        canvas, ctx, W, H, WATER_Y, LAUNCH, BOOM, LOOP_DURATION, CENTER, LOVE_CENTER, LOVE_TEXT,
-        VIBRANT_PALETTE, stars, countdownDots, dotsLove, lanternClusters, mainSparks, shells, clamp01, drawRocket
+        overlay, canvas, ctx, viewW: 720, viewH: 540, scale: 1,
+        waterY: REF_WATER_Y, centerX: 360, centerY: 265, loveY: 86,
+        LAUNCH, BOOM, LOOP_DURATION, LOVE_TEXT,
+        stars, countdownDots, dotsLove, lanternClusters, mainSparks, shells, clamp01, drawRocket
       };
       phaohoaInitialized = true;
+      resizePhaohoaCanvas();
+
+      window.addEventListener('resize', resizePhaohoaCanvas);
+      window.addEventListener('orientationchange', () => setTimeout(resizePhaohoaCanvas, 120));
+      if (typeof ResizeObserver !== 'undefined' && overlay) {
+        new ResizeObserver(resizePhaohoaCanvas).observe(overlay);
+      }
     }
 
     function openFireworkOverlayOnUnlock() {
@@ -2307,8 +2345,9 @@
       initPhaohoaState();
       isFireworkOverlayOpen = true;
       fireworkStartTime = performance.now();
-      overlay.style.display = 'flex';
+      overlay.style.display = 'block';
       overlay.setAttribute('aria-hidden', 'false');
+      resizePhaohoaCanvas();
       startFireworkLoop();
       startFireworkAudio();
       fireworkAutoCloseTimer = window.setTimeout(() => {
@@ -2323,7 +2362,7 @@
       function render(now) {
         if (!isFireworkOverlayOpen || fireworkExpired || checkAndCleanupFireworkByDate()) return;
         const st = phaohoaState;
-        const { ctx, W, H, WATER_Y, LAUNCH, BOOM, LOOP_DURATION, CENTER, LOVE_CENTER, LOVE_TEXT, clamp01, drawRocket } = st;
+        const { ctx, viewW: W, viewH: H, scale, waterY: WATER_Y, centerX: CX, centerY: CY, loveY: LY, LAUNCH, BOOM, LOOP_DURATION, LOVE_TEXT, clamp01, drawRocket } = st;
         const nowSec = now / 1000;
         const elapsed = (now - fireworkStartTime) / 1000;
         if (elapsed >= LOOP_DURATION) {
@@ -2341,7 +2380,7 @@
           const pulse = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(nowSec * 2.8 + s.phase));
           ctx.globalAlpha = pulse * 0.85;
           ctx.fillStyle = s.color;
-          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(s.nx * W, s.ny * WATER_Y, s.r * Math.max(0.85, scale), 0, Math.PI * 2); ctx.fill();
         }
         ctx.globalAlpha = 1;
 
@@ -2349,21 +2388,26 @@
         ctx.globalAlpha = 0.94 * fadeOut;
         for (const l of st.lanternClusters) {
           const sway = Math.sin(nowSec * 1.9 + l.phase) * 0.08;
-          const cx = l.anchorX + Math.sin(sway) * l.len;
-          const cy = l.len + l.ry;
+          const anchorX = l.anchorFrac * W;
+          const len = l.len * Math.max(0.8, scale);
+          const rx = l.rx * Math.max(0.8, scale);
+          const ry = l.ry * Math.max(0.8, scale);
+          const cx = anchorX + Math.sin(sway) * len;
+          const cy = len + ry;
           ctx.strokeStyle = "rgba(255, 215, 110, 0.55)"; ctx.lineWidth = 1.2;
-          ctx.beginPath(); ctx.moveTo(l.anchorX, 0); ctx.lineTo(cx, cy - l.ry); ctx.stroke();
-          const bodyGrad = ctx.createLinearGradient(cx - l.rx, cy, cx + l.rx, cy);
+          ctx.beginPath(); ctx.moveTo(anchorX, 0); ctx.lineTo(cx, cy - ry); ctx.stroke();
+          const bodyGrad = ctx.createLinearGradient(cx - rx, cy, cx + rx, cy);
           if (l.hue === "red") { bodyGrad.addColorStop(0, "#9e1124"); bodyGrad.addColorStop(0.5, "#ff3b5c"); bodyGrad.addColorStop(1, "#8a0e1f"); }
           else if (l.hue === "pink") { bodyGrad.addColorStop(0, "#9d174d"); bodyGrad.addColorStop(0.5, "#ff85ad"); bodyGrad.addColorStop(1, "#831843"); }
           else { bodyGrad.addColorStop(0, "#b87400"); bodyGrad.addColorStop(0.5, "#ffd147"); bodyGrad.addColorStop(1, "#9c6200"); }
           ctx.fillStyle = bodyGrad;
-          ctx.beginPath(); ctx.ellipse(cx, cy, l.rx, l.ry, sway, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, sway, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
 
-        const deckY = WATER_Y - 26;
-        ctx.fillStyle = "#0e172d"; ctx.fillRect(0, deckY, W, 26);
+        const deckH = Math.max(18, 26 * scale);
+        const deckY = WATER_Y - deckH;
+        ctx.fillStyle = "#0e172d"; ctx.fillRect(0, deckY, W, deckH);
 
         let glowColor = null, glowAlpha = 0;
 
@@ -2371,15 +2415,16 @@
           const slot = LAUNCH / 3, num = 4 - Math.min(3, Math.floor(t / slot) + 1), localP = (t % slot) / slot;
           const dots = st.countdownDots[num] || [];
           const env = Math.sin(clamp01(localP) * Math.PI);
+          const countY = WATER_Y * 0.52;
           for (const d of dots) {
             ctx.globalAlpha = clamp01(env * 0.94);
             ctx.fillStyle = d.warm ? d.color : "#ffffff";
-            ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(CX + d.dx * scale, countY + d.dy * scale, d.r * Math.max(0.85, scale), 0, Math.PI * 2); ctx.fill();
           }
           ctx.globalAlpha = 1;
         } else if (t < BOOM) {
           ctx.save(); ctx.globalCompositeOperation = "lighter";
-          drawRocket(CENTER, (t - LAUNCH) / (BOOM - LAUNCH), "#ff85ad");
+          drawRocket(CX, CY, deckY, scale, (t - LAUNCH) / (BOOM - LAUNCH), "#ff85ad");
           ctx.restore();
         } else {
           const age = t - BOOM, spread = 1 - Math.exp(-1.75 * age);
@@ -2389,22 +2434,23 @@
 
           ctx.save(); ctx.globalCompositeOperation = "lighter";
           for (const s of st.mainSparks) {
-            const r = spread * s.speed * 1.56 * s.ringBoost;
-            ctx.globalAlpha = clamp01(fade); ctx.strokeStyle = s.color; ctx.lineWidth = s.size;
+            const r = spread * s.speed * 1.56 * s.ringBoost * scale;
+            ctx.globalAlpha = clamp01(fade); ctx.strokeStyle = s.color; ctx.lineWidth = Math.max(1.2, s.size * scale);
             ctx.beginPath();
-            ctx.moveTo(CENTER.x + Math.cos(s.a) * Math.max(0, r - 26), CENTER.y + Math.sin(s.a) * Math.max(0, r - 26));
-            ctx.lineTo(CENTER.x + Math.cos(s.a) * r, CENTER.y + Math.sin(s.a) * r + age * age * 18);
+            ctx.moveTo(CX + Math.cos(s.a) * Math.max(0, r - 26 * scale), CY + Math.sin(s.a) * Math.max(0, r - 26 * scale));
+            ctx.lineTo(CX + Math.cos(s.a) * r, CY + Math.sin(s.a) * r + age * age * 18 * scale);
             ctx.stroke();
           }
           for (const shell of st.shells) {
             let dt = age - shell.delay;
             if (shell.repeat && dt > shell.repeat) dt = dt % shell.repeat;
             if (dt > 0) {
+              const sx = shell.fx * W, sy = shell.fy * WATER_Y;
               const spR = 1 - Math.exp(-2.55 * dt), spF = Math.exp(-0.58 * dt) * fadeOut;
               for (const sp of shell.sparks) {
                 ctx.globalAlpha = clamp01(spF);
                 ctx.fillStyle = sp.useAccent ? shell.accent : shell.color;
-                ctx.beginPath(); ctx.arc(shell.x + Math.cos(sp.a) * spR * sp.speed, shell.y + Math.sin(sp.a) * spR * sp.speed + dt * dt * 16, 2.55, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(sx + Math.cos(sp.a) * spR * sp.speed * scale, sy + Math.sin(sp.a) * spR * sp.speed * scale + dt * dt * 16 * scale, Math.max(1.8, 2.55 * scale), 0, Math.PI * 2); ctx.fill();
               }
             }
           }
@@ -2413,20 +2459,21 @@
           const drawCrisp = (text, yPos, fontSize, textAge, stops, outline) => {
             if (textAge <= 0) return;
             const alpha = clamp01(textAge / 0.95) * fadeOut;
+            const fs = Math.max(24, fontSize * scale);
             ctx.save(); ctx.globalAlpha = alpha;
-            ctx.font = `900 ${fontSize}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`;
+            ctx.font = `900 ${fs}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`;
             ctx.textAlign = "center"; ctx.textBaseline = "middle";
-            ctx.lineWidth = Math.max(4, fontSize * 0.09); ctx.strokeStyle = outline; ctx.strokeText(text, W / 2, yPos);
-            const g = ctx.createLinearGradient(0, yPos - fontSize * 0.55, 0, yPos + fontSize * 0.55);
+            ctx.lineWidth = Math.max(3, fs * 0.09); ctx.strokeStyle = outline; ctx.strokeText(text, W / 2, yPos);
+            const g = ctx.createLinearGradient(0, yPos - fs * 0.55, 0, yPos + fs * 0.55);
             for (const [stop, color] of stops) g.addColorStop(stop, color);
             ctx.fillStyle = g; ctx.fillText(text, W / 2, yPos); ctx.restore();
           };
-          drawCrisp("2027", 218, 124, age - 3.2, [[0, "#fffbe0"], [0.45, "#ff85ad"], [1, "#ffd166"]], "rgba(92, 24, 62, 0.92)");
-          drawCrisp("HAPPY NEW YEAR", 322, 50, age - 4.4, [[0, "#ffffff"], [0.55, "#72efdd"], [1, "#ffd166"]], "rgba(15, 23, 42, 0.92)");
+          drawCrisp("2027", WATER_Y * 0.49, 124, age - 3.2, [[0, "#fffbe0"], [0.45, "#ff85ad"], [1, "#ffd166"]], "rgba(92, 24, 62, 0.92)");
+          drawCrisp("HAPPY NEW YEAR", WATER_Y * 0.72, 50, age - 4.4, [[0, "#ffffff"], [0.55, "#72efdd"], [1, "#ffd166"]], "rgba(15, 23, 42, 0.92)");
 
           if (age >= 4.2 && age < 5.35) {
             ctx.save(); ctx.globalCompositeOperation = "lighter";
-            drawRocket(LOVE_CENTER, (age - 4.2) / 1.15, "#4cc9f0");
+            drawRocket(CX, LY, deckY, scale, (age - 4.2) / 1.15, "#4cc9f0");
             ctx.restore();
           } else if (age >= 5.35) {
             const bAge = age - 5.35;
@@ -2436,19 +2483,20 @@
               const localP = clamp01((bAge - d.stagger) / 1.35);
               const ease = 1 - Math.pow(1 - localP, 3.2);
               if (ease > maxEase) maxEase = ease;
-              const x = d.startX + (d.x - d.startX) * ease;
-              const y = d.startY + (d.y - d.startY) * ease;
+              const x = CX + (d.startDx + (d.dx - d.startDx) * ease) * scale;
+              const y = LY + (d.startDy + (d.dy - d.startDy) * ease) * scale;
               ctx.globalAlpha = clamp01((0.45 + 0.55 * localP) * (0.74 + 0.26 * Math.sin(nowSec * 14 + d.phase))) * fadeOut;
               ctx.fillStyle = ease > 0.86 ? "#fff6d1" : d.color;
-              ctx.beginPath(); ctx.arc(x, y, d.r * (0.75 + 0.34 * ease), 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(x, y, d.r * (0.75 + 0.34 * ease) * Math.max(0.85, scale), 0, Math.PI * 2); ctx.fill();
             }
             ctx.restore();
             if (maxEase > 0.88) {
+              const loveFont = Math.max(22, 40 * scale);
               ctx.save(); ctx.globalAlpha = clamp01((maxEase - 0.88) / 0.12) * fadeOut * 0.45;
-              ctx.font = "900 40px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+              ctx.font = `900 ${loveFont}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`;
               ctx.textAlign = "center"; ctx.textBaseline = "middle";
               ctx.shadowColor = "#ff70a6"; ctx.shadowBlur = 20; ctx.fillStyle = "#ffe5ec";
-              ctx.fillText(LOVE_TEXT, LOVE_CENTER.x, LOVE_CENTER.y); ctx.restore();
+              ctx.fillText(LOVE_TEXT, CX, LY); ctx.restore();
             }
           }
         }
@@ -2458,7 +2506,7 @@
         ctx.fillStyle = waterGrad; ctx.fillRect(0, WATER_Y, W, H - WATER_Y);
 
         if (glowColor && glowAlpha > 0.01) {
-          const refl = ctx.createRadialGradient(CENTER.x, WATER_Y + 28, 12, CENTER.x, WATER_Y + 36, 260);
+          const refl = ctx.createRadialGradient(CX, WATER_Y + 28 * scale, 12 * scale, CX, WATER_Y + 36 * scale, 260 * scale);
           refl.addColorStop(0, `rgba(255, 112, 166, ${glowAlpha})`);
           refl.addColorStop(0.5, `rgba(76, 201, 240, ${glowAlpha * 0.55})`);
           refl.addColorStop(1, "rgba(0, 0, 0, 0)");

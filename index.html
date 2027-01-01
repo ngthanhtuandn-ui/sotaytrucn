@@ -1108,28 +1108,46 @@
     .puzzle-preview-box { display: none; text-align: center; margin-top: 8px; padding: 10px; background: var(--bg); border-radius: 14px; border: 1px solid var(--border); }
     .puzzle-preview-box img { width: 160px; height: 120px; object-fit: cover; border-radius: 12px; border: 2px solid var(--border); }
 
-    /* Overlay pháo hoa tự bật khi mở khóa 131426 (tự xóa từ 03/01/2027) */
+    /* Overlay pháo hoa tự bật khi mở khóa 131426 (tự xóa từ 03/01/2027) — tràn màn hình điện thoại */
     #fireworkStyle { display: block; }
     #fireworkOverlay {
       display: none;
       position: fixed;
       inset: 0;
+      width: 100vw;
+      height: 100dvh;
       z-index: 100003;
       background: radial-gradient(circle at 50% 25%, #161036 0%, #070918 60%, #03040a 100%);
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 0;
+      overflow: hidden;
     }
     .firework-canvas {
-      width: 100%;
-      max-width: 760px;
-      aspect-ratio: 720 / 540;
+      width: 100vw;
+      height: 100dvh;
+      max-width: none;
       display: block;
-      border-radius: 16px;
+      border-radius: 0;
       background: #050814;
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.68), 0 0 28px rgba(255, 112, 166, 0.22);
-      border: 1px solid rgba(255, 214, 232, 0.22);
+      border: none;
+      box-shadow: none;
+    }
+    .firework-close-btn {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      right: max(14px, env(safe-area-inset-right));
+      z-index: 100004;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff6fa;
+      border: 1.5px solid rgba(255, 214, 232, 0.55);
+      backdrop-filter: blur(6px);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     #toast {
@@ -1157,6 +1175,7 @@
   <div id="giftBurstLayer" aria-hidden="true"></div>
 
   <div id="fireworkOverlay" aria-hidden="true">
+    <button type="button" class="firework-close-btn" onclick="closeFireworkOverlay()">✕ Đóng</button>
     <canvas id="phaohoaCanvas" class="firework-canvas" width="720" height="540"></canvas>
   </div>
 
@@ -1898,9 +1917,11 @@
     let isFireworkOverlayOpen = false;
     let fireworkAutoCloseTimer = null;
 
-    // Nhạc nền + SFX đồng bộ cho pháo hoa (to, giòn, liên tục)
+    // Nhạc nền + SFX đồng bộ cho pháo hoa (nổ giòn, chân thực, chống vỡ tiếng)
     let fireworkAudioEnabled = true;
     let fireworkSfxCtx = null;
+    let fireworkMasterGain = null;
+    let fireworkCompressor = null;
     let fireworkSfxTimers = [];
     let fireworkMusicTimer = null;
     let fireworkMusicStep = 0;
@@ -1912,148 +1933,239 @@
     ];
 
     function ensureFireworkAudio() {
-      if (!fireworkSfxCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) fireworkSfxCtx = new AudioContextClass();
-      }
-      if (fireworkSfxCtx && fireworkSfxCtx.state === 'suspended') {
-        fireworkSfxCtx.resume().catch(() => {});
-      }
+      try {
+        if (!fireworkSfxCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            fireworkSfxCtx = new AudioContextClass();
+            fireworkCompressor = fireworkSfxCtx.createDynamicsCompressor();
+            fireworkCompressor.threshold.value = -14;
+            fireworkCompressor.knee.value = 18;
+            fireworkCompressor.ratio.value = 6;
+            fireworkCompressor.attack.value = 0.003;
+            fireworkCompressor.release.value = 0.22;
+
+            fireworkMasterGain = fireworkSfxCtx.createGain();
+            fireworkMasterGain.gain.value = 0.95;
+
+            fireworkCompressor.connect(fireworkMasterGain);
+            fireworkMasterGain.connect(fireworkSfxCtx.destination);
+          }
+        }
+        if (fireworkSfxCtx && fireworkSfxCtx.state === 'suspended') {
+          fireworkSfxCtx.resume().catch(() => {});
+        }
+      } catch (_) {}
     }
 
     function playCountdownTickSfx() {
-      if (!fireworkAudioEnabled || !fireworkSfxCtx || isAlarmPlaying) return;
-      const now = fireworkSfxCtx.currentTime;
-      const osc = fireworkSfxCtx.createOscillator();
-      const gain = fireworkSfxCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(980, now);
-      osc.frequency.exponentialRampToValueAtTime(520, now + 0.14);
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.16, now + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.19);
-      osc.connect(gain); gain.connect(fireworkSfxCtx.destination);
-      osc.start(now); osc.stop(now + 0.21);
+      if (!fireworkAudioEnabled || !fireworkSfxCtx || !fireworkCompressor || isAlarmPlaying) return;
+      try {
+        const now = fireworkSfxCtx.currentTime;
+        const osc = fireworkSfxCtx.createOscillator();
+        const gain = fireworkSfxCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1040, now);
+        osc.frequency.exponentialRampToValueAtTime(540, now + 0.13);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.16, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.18);
+        osc.connect(gain); gain.connect(fireworkCompressor);
+        osc.start(now); osc.stop(now + 0.2);
+      } catch (_) {}
     }
 
     function playRocketWhooshSfx() {
-      if (!fireworkAudioEnabled || !fireworkSfxCtx || isAlarmPlaying) return;
-      const now = fireworkSfxCtx.currentTime;
-      const bufferSize = Math.floor(fireworkSfxCtx.sampleRate * 0.78);
-      const buffer = fireworkSfxCtx.createBuffer(1, bufferSize, fireworkSfxCtx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+      if (!fireworkAudioEnabled || !fireworkSfxCtx || !fireworkCompressor || isAlarmPlaying) return;
+      try {
+        const now = fireworkSfxCtx.currentTime;
+        const bufferSize = Math.floor(fireworkSfxCtx.sampleRate * 0.85);
+        const buffer = fireworkSfxCtx.createBuffer(1, bufferSize, fireworkSfxCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          const p = i / bufferSize;
+          data[i] = (Math.random() * 2 - 1) * Math.sin(Math.min(1, p * 1.2) * Math.PI) * (1 - p * 0.45);
+        }
 
-      const src = fireworkSfxCtx.createBufferSource();
-      src.buffer = buffer;
-      const filter = fireworkSfxCtx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.Q.value = 1.6;
-      filter.frequency.setValueAtTime(520, now);
-      filter.frequency.exponentialRampToValueAtTime(3200, now + 0.68);
+        const src = fireworkSfxCtx.createBufferSource();
+        src.buffer = buffer;
+        const filter = fireworkSfxCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.Q.value = 2.4;
+        filter.frequency.setValueAtTime(620, now);
+        filter.frequency.exponentialRampToValueAtTime(4200, now + 0.72);
 
-      const gain = fireworkSfxCtx.createGain();
-      gain.gain.setValueAtTime(0.01, now);
-      gain.gain.linearRampToValueAtTime(0.19, now + 0.22);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.78);
+        const gain = fireworkSfxCtx.createGain();
+        gain.gain.setValueAtTime(0.005, now);
+        gain.gain.linearRampToValueAtTime(0.22, now + 0.25);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
 
-      src.connect(filter); filter.connect(gain); gain.connect(fireworkSfxCtx.destination);
-      src.start(now);
+        src.connect(filter); filter.connect(gain); gain.connect(fireworkCompressor);
+        src.start(now);
+      } catch (_) {}
     }
 
-    function playFireworkBoomSfx(intensity = 1) {
-      if (!fireworkAudioEnabled || !fireworkSfxCtx || isAlarmPlaying) return;
-      const now = fireworkSfxCtx.currentTime;
-      const dur = 0.95;
+    function playFireworkBoomSfx(intensity = 1, panHint = 0) {
+      if (!fireworkAudioEnabled || !fireworkSfxCtx || !fireworkCompressor || isAlarmPlaying) return;
+      try {
+        const now = fireworkSfxCtx.currentTime;
+        const sr = fireworkSfxCtx.sampleRate;
+        const dur = 1.25;
 
-      // 1. Tiếng nổ trầm mạnh (sub thump)
-      const subOsc = fireworkSfxCtx.createOscillator();
-      const subGain = fireworkSfxCtx.createGain();
-      subOsc.type = 'sine';
-      subOsc.frequency.setValueAtTime(145, now);
-      subOsc.frequency.exponentialRampToValueAtTime(34, now + 0.34);
-      subGain.gain.setValueAtTime(0.001, now);
-      subGain.gain.linearRampToValueAtTime(0.45 * intensity, now + 0.012);
-      subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
-      subOsc.connect(subGain); subGain.connect(fireworkSfxCtx.destination);
-      subOsc.start(now); subOsc.stop(now + 0.45);
-
-      // 2. Lớp nhiễu nổ chính (punchy boom)
-      const boomBuf = fireworkSfxCtx.createBuffer(1, Math.floor(fireworkSfxCtx.sampleRate * dur), fireworkSfxCtx.sampleRate);
-      const boomData = boomBuf.getChannelData(0);
-      for (let i = 0; i < boomData.length; i++) {
-        const env = Math.pow(1 - i / boomData.length, 1.85);
-        boomData[i] = (Math.random() * 2 - 1) * env;
-      }
-      const boomSrc = fireworkSfxCtx.createBufferSource();
-      boomSrc.buffer = boomBuf;
-      const boomFilter = fireworkSfxCtx.createBiquadFilter();
-      boomFilter.type = 'lowpass';
-      boomFilter.frequency.setValueAtTime(1850, now);
-      boomFilter.frequency.exponentialRampToValueAtTime(170, now + dur);
-      const boomGain = fireworkSfxCtx.createGain();
-      boomGain.gain.setValueAtTime(0.58 * intensity, now);
-      boomGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-      boomSrc.connect(boomFilter); boomFilter.connect(boomGain); boomGain.connect(fireworkSfxCtx.destination);
-      boomSrc.start(now);
-
-      // 3. Tiếng nổ giòn / lách tách (crackle & pop)
-      const crackleDur = 0.72;
-      const crackleBuf = fireworkSfxCtx.createBuffer(1, Math.floor(fireworkSfxCtx.sampleRate * crackleDur), fireworkSfxCtx.sampleRate);
-      const cData = crackleBuf.getChannelData(0);
-      for (let i = 0; i < cData.length; i++) {
-        const fade = 1 - i / cData.length;
-        if (Math.random() < 0.032 * fade) {
-          cData[i] = (Math.random() * 2 - 1) * (0.65 + 0.35 * fade);
-        } else {
-          cData[i] = 0;
+        let targetOut = fireworkCompressor;
+        if (typeof fireworkSfxCtx.createStereoPanner === 'function') {
+          const panNode = fireworkSfxCtx.createStereoPanner();
+          panNode.pan.setValueAtTime(Math.max(-0.75, Math.min(0.75, panHint)), now);
+          panNode.connect(fireworkCompressor);
+          targetOut = panNode;
         }
-      }
-      const crackleSrc = fireworkSfxCtx.createBufferSource();
-      crackleSrc.buffer = crackleBuf;
-      const hp = fireworkSfxCtx.createBiquadFilter();
-      hp.type = 'highpass';
-      hp.frequency.setValueAtTime(1900, now);
-      const crackleGain = fireworkSfxCtx.createGain();
-      crackleGain.gain.setValueAtTime(0.42 * intensity, now);
-      crackleGain.gain.exponentialRampToValueAtTime(0.001, now + crackleDur);
-      crackleSrc.connect(hp); hp.connect(crackleGain); crackleGain.connect(fireworkSfxCtx.destination);
-      crackleSrc.start(now);
+
+        // 1. Tiếng nổ đầu sắc giòn (transient snap)
+        const snapLen = Math.floor(sr * 0.045);
+        const snapBuf = fireworkSfxCtx.createBuffer(1, snapLen, sr);
+        const snapData = snapBuf.getChannelData(0);
+        for (let i = 0; i < snapLen; i++) {
+          snapData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / snapLen, 3.2);
+        }
+        const snapSrc = fireworkSfxCtx.createBufferSource();
+        snapSrc.buffer = snapBuf;
+        const snapFilter = fireworkSfxCtx.createBiquadFilter();
+        snapFilter.type = 'bandpass';
+        snapFilter.frequency.setValueAtTime(2400, now);
+        snapFilter.Q.value = 0.9;
+        const snapGain = fireworkSfxCtx.createGain();
+        snapGain.gain.setValueAtTime(0.68 * intensity, now);
+        snapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        snapSrc.connect(snapFilter); snapFilter.connect(snapGain); snapGain.connect(targetOut);
+        snapSrc.start(now);
+
+        // 2. Sub thump trầm chắc
+        const subOsc = fireworkSfxCtx.createOscillator();
+        const subGain = fireworkSfxCtx.createGain();
+        subOsc.type = 'sine';
+        subOsc.frequency.setValueAtTime(155, now);
+        subOsc.frequency.exponentialRampToValueAtTime(32, now + 0.36);
+        subGain.gain.setValueAtTime(0.001, now);
+        subGain.gain.linearRampToValueAtTime(0.52 * intensity, now + 0.008);
+        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        subOsc.connect(subGain); subGain.connect(targetOut);
+        subOsc.start(now); subOsc.stop(now + 0.48);
+
+        // 3. Thân nổ chính + vang dội
+        const boomBuf = fireworkSfxCtx.createBuffer(1, Math.floor(sr * dur), sr);
+        const boomData = boomBuf.getChannelData(0);
+        for (let i = 0; i < boomData.length; i++) {
+          const p = i / boomData.length;
+          const env = Math.pow(1 - p, 2.05) + 0.14 * Math.exp(-Math.pow((p - 0.28) * 14, 2));
+          boomData[i] = (Math.random() * 2 - 1) * env;
+        }
+        const boomSrc = fireworkSfxCtx.createBufferSource();
+        boomSrc.buffer = boomBuf;
+        const boomFilter = fireworkSfxCtx.createBiquadFilter();
+        boomFilter.type = 'lowpass';
+        boomFilter.frequency.setValueAtTime(2600, now);
+        boomFilter.frequency.exponentialRampToValueAtTime(190, now + dur);
+        const boomGain = fireworkSfxCtx.createGain();
+        boomGain.gain.setValueAtTime(0.62 * intensity, now);
+        boomGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        boomSrc.connect(boomFilter); boomFilter.connect(boomGain); boomGain.connect(targetOut);
+        boomSrc.start(now);
+
+        // 4. Lách tách giòn (multi-layer crackle & sizzle)
+        const crackleDur = 0.98;
+        const crackleBuf = fireworkSfxCtx.createBuffer(1, Math.floor(sr * crackleDur), sr);
+        const cData = crackleBuf.getChannelData(0);
+        for (let i = 0; i < cData.length; i++) {
+          const fade = 1 - i / cData.length;
+          const prob = 0.048 * Math.pow(fade, 0.85);
+          if (Math.random() < prob) {
+            const burst = (Math.random() * 2 - 1) * (0.55 + 0.45 * fade);
+            cData[i] = burst;
+            if (i + 1 < cData.length) cData[i + 1] = burst * 0.55;
+          } else {
+            cData[i] = 0;
+          }
+        }
+        const crackleSrc = fireworkSfxCtx.createBufferSource();
+        crackleSrc.buffer = crackleBuf;
+        const hp = fireworkSfxCtx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(2200, now);
+        const crackleGain = fireworkSfxCtx.createGain();
+        crackleGain.gain.setValueAtTime(0.56 * intensity, now);
+        crackleGain.gain.exponentialRampToValueAtTime(0.001, now + crackleDur);
+        crackleSrc.connect(hp); hp.connect(crackleGain); crackleGain.connect(targetOut);
+        crackleSrc.start(now);
+      } catch (_) {}
+    }
+
+    function playFireworkSecondaryPopSfx(panHint = 0) {
+      if (!fireworkAudioEnabled || !fireworkSfxCtx || !fireworkCompressor || isAlarmPlaying) return;
+      try {
+        const now = fireworkSfxCtx.currentTime;
+        const sr = fireworkSfxCtx.sampleRate;
+        const len = Math.floor(sr * 0.16);
+        const buf = fireworkSfxCtx.createBuffer(1, len, sr);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.4);
+        }
+        const src = fireworkSfxCtx.createBufferSource();
+        src.buffer = buf;
+        const bp = fireworkSfxCtx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1750 + Math.random() * 1400, now);
+        bp.Q.value = 1.4;
+        const g = fireworkSfxCtx.createGain();
+        g.gain.setValueAtTime(0.32, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+        let out = fireworkCompressor;
+        if (typeof fireworkSfxCtx.createStereoPanner === 'function') {
+          const pan = fireworkSfxCtx.createStereoPanner();
+          pan.pan.setValueAtTime(Math.max(-0.85, Math.min(0.85, panHint)), now);
+          pan.connect(fireworkCompressor);
+          out = pan;
+        }
+        src.connect(bp); bp.connect(g); g.connect(out);
+        src.start(now);
+      } catch (_) {}
     }
 
     function playFireworkMusicBar() {
       if (!fireworkAudioEnabled || !isFireworkOverlayOpen || document.hidden || isAlarmPlaying) return;
       ensureFireworkAudio();
-      if (!fireworkSfxCtx) return;
+      if (!fireworkSfxCtx || !fireworkCompressor) return;
+      try {
+        const now = fireworkSfxCtx.currentTime;
+        const chord = FIREWORK_CHORDS[fireworkMusicStep % FIREWORK_CHORDS.length];
+        fireworkMusicStep++;
 
-      const now = fireworkSfxCtx.currentTime;
-      const chord = FIREWORK_CHORDS[fireworkMusicStep % FIREWORK_CHORDS.length];
-      fireworkMusicStep++;
+        chord.forEach((freq) => {
+          const osc = fireworkSfxCtx.createOscillator();
+          const gain = fireworkSfxCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.025, now + 0.25);
+          gain.gain.exponentialRampToValueAtTime(0.0005, now + 2.5);
+          osc.connect(gain); gain.connect(fireworkCompressor);
+          osc.start(now); osc.stop(now + 2.6);
+        });
 
-      chord.forEach((freq) => {
-        const osc = fireworkSfxCtx.createOscillator();
-        const gain = fireworkSfxCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.028, now + 0.25);
-        gain.gain.exponentialRampToValueAtTime(0.0005, now + 2.5);
-        osc.connect(gain); gain.connect(fireworkSfxCtx.destination);
-        osc.start(now); osc.stop(now + 2.6);
-      });
-
-      chord.forEach((freq, idx) => {
-        const t = now + idx * 0.32;
-        const osc = fireworkSfxCtx.createOscillator();
-        const gain = fireworkSfxCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq * 2, t);
-        gain.gain.setValueAtTime(0.0001, t);
-        gain.gain.linearRampToValueAtTime(0.022, t + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.0004, t + 0.55);
-        osc.connect(gain); gain.connect(fireworkSfxCtx.destination);
-        osc.start(t); osc.stop(t + 0.6);
-      });
+        chord.forEach((freq, idx) => {
+          const t = now + idx * 0.32;
+          const osc = fireworkSfxCtx.createOscillator();
+          const gain = fireworkSfxCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq * 2, t);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(0.02, t + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0004, t + 0.55);
+          osc.connect(gain); gain.connect(fireworkCompressor);
+          osc.start(t); osc.stop(t + 0.6);
+        });
+      } catch (_) {}
     }
 
     function startFireworkMusicLoop() {
@@ -2085,27 +2197,27 @@
         { at: 1600, fn: playCountdownTickSfx },
         { at: 3000, fn: playCountdownTickSfx },
         { at: 4250, fn: playRocketWhooshSfx },
-        { at: 5400, fn: () => playFireworkBoomSfx(1.35) },
-        { at: 5750, fn: () => playFireworkBoomSfx(0.95) },
-        { at: 6150, fn: () => playFireworkBoomSfx(1.1) },
-        { at: 6550, fn: () => playFireworkBoomSfx(0.85) },
-        { at: 7050, fn: () => playFireworkBoomSfx(1.15) },
-        { at: 7550, fn: () => playFireworkBoomSfx(0.9) },
-        { at: 8100, fn: () => playFireworkBoomSfx(1.05) },
-        { at: 8700, fn: () => playFireworkBoomSfx(0.85) },
+        { at: 5400, fn: () => playFireworkBoomSfx(1.32, 0) },
+        { at: 5750, fn: () => playFireworkBoomSfx(0.95, -0.55) },
+        { at: 6150, fn: () => playFireworkBoomSfx(1.08, 0.55) },
+        { at: 6550, fn: () => playFireworkSecondaryPopSfx(-0.35) },
+        { at: 7050, fn: () => playFireworkBoomSfx(1.12, 0.35) },
+        { at: 7550, fn: () => playFireworkSecondaryPopSfx(0.65) },
+        { at: 8100, fn: () => playFireworkBoomSfx(1.02, -0.45) },
+        { at: 8700, fn: () => playFireworkSecondaryPopSfx(-0.65) },
         { at: 9600, fn: playRocketWhooshSfx },
-        { at: 10750, fn: () => playFireworkBoomSfx(1.25) },
-        { at: 11300, fn: () => playFireworkBoomSfx(0.95) },
-        { at: 11900, fn: () => playFireworkBoomSfx(1.1) },
-        { at: 12550, fn: () => playFireworkBoomSfx(0.85) },
-        { at: 13200, fn: () => playFireworkBoomSfx(1.05) },
-        { at: 13900, fn: () => playFireworkBoomSfx(0.95) },
-        { at: 14700, fn: () => playFireworkBoomSfx(1.15) },
-        { at: 15500, fn: () => playFireworkBoomSfx(0.9) },
-        { at: 16400, fn: () => playFireworkBoomSfx(1.1) },
-        { at: 17300, fn: () => playFireworkBoomSfx(0.95) },
-        { at: 18300, fn: () => playFireworkBoomSfx(1.05) },
-        { at: 19400, fn: () => playFireworkBoomSfx(0.85) }
+        { at: 10750, fn: () => playFireworkBoomSfx(1.22, 0) },
+        { at: 11300, fn: () => playFireworkSecondaryPopSfx(-0.55) },
+        { at: 11900, fn: () => playFireworkBoomSfx(1.08, 0.5) },
+        { at: 12550, fn: () => playFireworkSecondaryPopSfx(0.35) },
+        { at: 13200, fn: () => playFireworkBoomSfx(1.02, -0.35) },
+        { at: 13900, fn: () => playFireworkSecondaryPopSfx(-0.7) },
+        { at: 14700, fn: () => playFireworkBoomSfx(1.12, 0.45) },
+        { at: 15500, fn: () => playFireworkSecondaryPopSfx(0.65) },
+        { at: 16400, fn: () => playFireworkBoomSfx(1.06, -0.4) },
+        { at: 17300, fn: () => playFireworkSecondaryPopSfx(0.25) },
+        { at: 18300, fn: () => playFireworkBoomSfx(1.02, 0.3) },
+        { at: 19400, fn: () => playFireworkSecondaryPopSfx(-0.45) }
       ];
       cues.forEach(c => {
         fireworkSfxTimers.push(window.setTimeout(() => {
@@ -2174,12 +2286,35 @@
     let phaohoaInitialized = false;
     let phaohoaState = null;
 
+    function resizeFireworkCanvasToViewport() {
+      const canvas = document.getElementById('phaohoaCanvas');
+      if (!canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const cssW = Math.max(320, window.innerWidth || document.documentElement.clientWidth);
+      const cssH = Math.max(480, window.innerHeight || document.documentElement.clientHeight);
+      const targetW = Math.round(cssW * dpr);
+      const targetH = Math.round(cssH * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      if (phaohoaState) {
+        phaohoaState.viewW = targetW;
+        phaohoaState.viewH = targetH;
+        phaohoaState.dpr = dpr;
+      }
+    }
+
     function initPhaohoaState() {
-      if (phaohoaInitialized) return;
+      if (phaohoaInitialized) {
+        resizeFireworkCanvasToViewport();
+        return;
+      }
       const canvas = document.getElementById('phaohoaCanvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
-      const W = canvas.width, H = canvas.height, WATER_Y = 435;
+      if (!ctx) return;
+      const W = 720, H = 540, WATER_Y = 435;
       const LAUNCH = 4.2, BOOM = 5.4, LOOP_DURATION = 22.5;
       const CENTER = { x: 360, y: 265 }, LOVE_CENTER = { x: 360, y: 86 };
       const LOVE_TEXT = "Anh nhớ em, Ái Nhuy";
@@ -2188,45 +2323,49 @@
         "#80ed99", "#ff9f1c", "#72efdd", "#ffbe0b", "#ff70a6"
       ];
 
-      const stars = Array.from({ length: 155 }, (_, i) => ({
-        x: (i * 97) % W, y: (i * 53) % (WATER_Y - 60), r: 0.65 + (i % 3) * 0.5, phase: i * 0.7,
+      const stars = Array.from({ length: 185 }, (_, i) => ({
+        x: (i * 97) % W, y: (i * 53) % (WATER_Y - 50), r: 0.7 + (i % 3) * 0.55, phase: i * 0.7,
         color: VIBRANT_PALETTE[i % VIBRANT_PALETTE.length]
       }));
 
       function sampleTextDots(text, yPos, fontSize, step, jitterAmp = 0.7) {
-        const off = document.createElement("canvas");
-        off.width = W; off.height = WATER_Y;
-        const octx = off.getContext("2d");
-        octx.fillStyle = "#fff";
-        octx.font = `900 ${fontSize}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`;
-        octx.textAlign = "center"; octx.textBaseline = "middle";
-        octx.fillText(text, W / 2, yPos);
-        const data = octx.getImageData(0, 0, W, WATER_Y).data;
-        const dots = [];
-        for (let y = 0; y < WATER_Y; y += step) {
-          for (let x = 0; x < W; x += step) {
-            const alpha = data[(y * W + x) * 4 + 3];
-            if (alpha > 110) {
-              const seed = (x * 73856093) ^ (y * 19349663);
-              const tx = x + ((seed & 15) / 15 - 0.5) * jitterAmp;
-              const ty = y + (((seed >> 4) & 15) / 15 - 0.5) * jitterAmp;
-              const angle = Math.atan2(ty - yPos, tx - W / 2);
-              const dist = Math.hypot(tx - W / 2, ty - yPos);
-              const burstAngle = angle + (((seed >> 3) % 11) - 5) * 0.08;
-              const burstRadius = 60 + ((seed >> 7) % 130) + dist * 0.32;
-              dots.push({
-                x: tx, y: ty,
-                startX: LOVE_CENTER.x + Math.cos(burstAngle) * burstRadius,
-                startY: LOVE_CENTER.y + Math.sin(burstAngle) * burstRadius * 0.62,
-                r: 1.4 + ((seed >> 8) % 2) * 0.45, phase: (seed % 100) * 0.11,
-                warm: (seed % 4) !== 0,
-                color: VIBRANT_PALETTE[(Math.abs(seed) + Math.floor(tx / 18)) % VIBRANT_PALETTE.length],
-                stagger: ((seed & 255) / 255) * 0.28
-              });
+        try {
+          const off = document.createElement("canvas");
+          off.width = W; off.height = WATER_Y;
+          const octx = off.getContext("2d");
+          octx.fillStyle = "#fff";
+          octx.font = `900 ${fontSize}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`;
+          octx.textAlign = "center"; octx.textBaseline = "middle";
+          octx.fillText(text, W / 2, yPos);
+          const data = octx.getImageData(0, 0, W, WATER_Y).data;
+          const dots = [];
+          for (let y = 0; y < WATER_Y; y += step) {
+            for (let x = 0; x < W; x += step) {
+              const alpha = data[(y * W + x) * 4 + 3];
+              if (alpha > 110) {
+                const seed = (x * 73856093) ^ (y * 19349663);
+                const tx = x + ((seed & 15) / 15 - 0.5) * jitterAmp;
+                const ty = y + (((seed >> 4) & 15) / 15 - 0.5) * jitterAmp;
+                const angle = Math.atan2(ty - yPos, tx - W / 2);
+                const dist = Math.hypot(tx - W / 2, ty - yPos);
+                const burstAngle = angle + (((seed >> 3) % 11) - 5) * 0.08;
+                const burstRadius = 60 + ((seed >> 7) % 130) + dist * 0.32;
+                dots.push({
+                  x: tx, y: ty,
+                  startX: LOVE_CENTER.x + Math.cos(burstAngle) * burstRadius,
+                  startY: LOVE_CENTER.y + Math.sin(burstAngle) * burstRadius * 0.62,
+                  r: 1.4 + ((seed >> 8) % 2) * 0.45, phase: (seed % 100) * 0.11,
+                  warm: (seed % 4) !== 0,
+                  color: VIBRANT_PALETTE[(Math.abs(seed) + Math.floor(tx / 18)) % VIBRANT_PALETTE.length],
+                  stagger: ((seed & 255) / 255) * 0.28
+                });
+              }
             }
           }
+          return dots;
+        } catch (_) {
+          return [];
         }
-        return dots;
       }
 
       const countdownDots = {
@@ -2235,6 +2374,38 @@
         1: sampleTextDots("1", 235, 195, 6, 1.0)
       };
       const dotsLove = sampleTextDots(LOVE_TEXT, LOVE_CENTER.y, 40, 2, 0.18);
+
+      // Trái tim & ngôi sao lung linh quanh chữ "Anh nhớ em, Ái Nhuy"
+      const loveHearts = [
+        { dx: -212, dy: -22, size: 15, color: "#ff5d8f", phase: 0.0, rot: -0.22 },
+        { dx: -182, dy: 20, size: 11, color: "#ffd166", phase: 1.1, rot: -0.1 },
+        { dx: -156, dy: -36, size: 9, color: "#ff85ad", phase: 2.3, rot: 0.15 },
+        { dx: -82, dy: -42, size: 10, color: "#ffc2d4", phase: 0.8, rot: -0.12 },
+        { dx: 0, dy: -48, size: 13, color: "#ff4d88", phase: 1.7, rot: 0.0 },
+        { dx: 84, dy: -42, size: 10, color: "#ffd166", phase: 2.8, rot: 0.14 },
+        { dx: 158, dy: -36, size: 9, color: "#ff85ad", phase: 0.5, rot: -0.18 },
+        { dx: 184, dy: 20, size: 11, color: "#c77dff", phase: 1.9, rot: 0.12 },
+        { dx: 214, dy: -20, size: 15, color: "#ff5d8f", phase: 3.1, rot: 0.24 },
+        { dx: -115, dy: 34, size: 8, color: "#72efdd", phase: 1.4, rot: 0.08 },
+        { dx: 116, dy: 34, size: 8, color: "#ffd166", phase: 2.5, rot: -0.08 }
+      ];
+
+      function drawHeartShape(ctx, cx, cy, size, rot, color, alpha) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rot);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 10;
+        const s = size * 0.55;
+        ctx.beginPath();
+        ctx.moveTo(0, s * 0.72);
+        ctx.bezierCurveTo(-s * 1.35, -s * 0.1, -s * 1.15, -s * 1.25, 0, -s * 0.45);
+        ctx.bezierCurveTo(s * 1.15, -s * 1.25, s * 1.35, -s * 0.1, 0, s * 0.72);
+        ctx.fill();
+        ctx.restore();
+      }
 
       const lanternClusters = [
         { anchorX: 68, len: 34, rx: 13, ry: 17, phase: 0.0, hue: "red" },
@@ -2245,8 +2416,8 @@
         { anchorX: 652, len: 34, rx: 13, ry: 17, phase: 2.9, hue: "red" }
       ];
 
-      const mainSparks = Array.from({ length: 420 }, (_, i) => ({
-        a: (i / 420) * Math.PI * 2 + ((i * 13) % 7) * 0.014,
+      const mainSparks = Array.from({ length: 440 }, (_, i) => ({
+        a: (i / 440) * Math.PI * 2 + ((i * 13) % 7) * 0.014,
         speed: 45 + ((i * 37) % 245),
         color: VIBRANT_PALETTE[i % VIBRANT_PALETTE.length],
         size: 1.8 + (i % 3) * 0.85,
@@ -2295,9 +2466,12 @@
 
       phaohoaState = {
         canvas, ctx, W, H, WATER_Y, LAUNCH, BOOM, LOOP_DURATION, CENTER, LOVE_CENTER, LOVE_TEXT,
-        VIBRANT_PALETTE, stars, countdownDots, dotsLove, lanternClusters, mainSparks, shells, clamp01, drawRocket
+        VIBRANT_PALETTE, stars, countdownDots, dotsLove, loveHearts, drawHeartShape,
+        lanternClusters, mainSparks, shells, clamp01, drawRocket,
+        viewW: canvas.width, viewH: canvas.height, dpr: 1
       };
       phaohoaInitialized = true;
+      resizeFireworkCanvasToViewport();
     }
 
     function openFireworkOverlayOnUnlock() {
@@ -2305,6 +2479,7 @@
       const overlay = document.getElementById('fireworkOverlay');
       if (!overlay) return;
       initPhaohoaState();
+      resizeFireworkCanvasToViewport();
       isFireworkOverlayOpen = true;
       fireworkStartTime = performance.now();
       overlay.style.display = 'flex';
@@ -2313,7 +2488,7 @@
       startFireworkAudio();
       fireworkAutoCloseTimer = window.setTimeout(() => {
         if (isFireworkOverlayOpen) closeFireworkOverlay();
-      }, phaohoaState.LOOP_DURATION * 1000);
+      }, (phaohoaState ? phaohoaState.LOOP_DURATION : 22.5) * 1000);
     }
 
     function startFireworkLoop() {
@@ -2322,148 +2497,200 @@
 
       function render(now) {
         if (!isFireworkOverlayOpen || fireworkExpired || checkAndCleanupFireworkByDate()) return;
-        const st = phaohoaState;
-        const { ctx, W, H, WATER_Y, LAUNCH, BOOM, LOOP_DURATION, CENTER, LOVE_CENTER, LOVE_TEXT, clamp01, drawRocket } = st;
-        const nowSec = now / 1000;
-        const elapsed = (now - fireworkStartTime) / 1000;
-        if (elapsed >= LOOP_DURATION) {
-          closeFireworkOverlay();
-          return;
-        }
-        const t = elapsed;
-        const fadeOut = t > LOOP_DURATION - 1.5 ? clamp01((LOOP_DURATION - t) / 1.5) : 1;
+        try {
+          resizeFireworkCanvasToViewport();
+          const st = phaohoaState;
+          if (!st || !st.canvas || !st.ctx) {
+            closeFireworkOverlay();
+            return;
+          }
+          const { canvas, ctx, W, H, WATER_Y, LAUNCH, BOOM, LOOP_DURATION, CENTER, LOVE_CENTER, LOVE_TEXT, clamp01, drawRocket, drawHeartShape } = st;
+          const vw = canvas.width, vh = canvas.height;
+          const nowSec = now / 1000;
+          const elapsed = (now - fireworkStartTime) / 1000;
+          if (elapsed >= LOOP_DURATION) {
+            closeFireworkOverlay();
+            return;
+          }
+          const t = elapsed;
+          const fadeOut = t > LOOP_DURATION - 1.5 ? clamp01((LOOP_DURATION - t) / 1.5) : 1;
 
-        const grad = ctx.createLinearGradient(0, 0, 0, WATER_Y);
-        grad.addColorStop(0, "#070416"); grad.addColorStop(0.52, "#130d2e"); grad.addColorStop(1, "#1c1742");
-        ctx.fillStyle = grad; ctx.fillRect(0, 0, W, WATER_Y);
+          // Nền trời đêm phủ kín toàn màn hình điện thoại
+          const skyGrad = ctx.createLinearGradient(0, 0, 0, vh);
+          skyGrad.addColorStop(0, "#070416");
+          skyGrad.addColorStop(0.55, "#130d2e");
+          skyGrad.addColorStop(0.84, "#1c1742");
+          skyGrad.addColorStop(1, "#040714");
+          ctx.fillStyle = skyGrad;
+          ctx.fillRect(0, 0, vw, vh);
 
-        for (const s of st.stars) {
-          const pulse = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(nowSec * 2.8 + s.phase));
-          ctx.globalAlpha = pulse * 0.85;
-          ctx.fillStyle = s.color;
-          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.globalAlpha = 1;
+          // Khớp khung cảnh 720x540 vào màn hình dọc/ngang mà vẫn giữ trọn đèn lồng, chữ & mặt nước
+          const isPortrait = vh > vw * 1.15;
+          const scale = isPortrait
+            ? Math.min(vw / W, (vh * 0.78) / H)
+            : Math.max(vw / W, vh / H);
+          const drawW = W * scale;
+          const drawH = H * scale;
+          const offsetX = (vw - drawW) * 0.5;
+          const offsetY = isPortrait ? (vh - drawH) * 0.44 : (vh - drawH) * 0.5;
 
-        ctx.save();
-        ctx.globalAlpha = 0.94 * fadeOut;
-        for (const l of st.lanternClusters) {
-          const sway = Math.sin(nowSec * 1.9 + l.phase) * 0.08;
-          const cx = l.anchorX + Math.sin(sway) * l.len;
-          const cy = l.len + l.ry;
-          ctx.strokeStyle = "rgba(255, 215, 110, 0.55)"; ctx.lineWidth = 1.2;
-          ctx.beginPath(); ctx.moveTo(l.anchorX, 0); ctx.lineTo(cx, cy - l.ry); ctx.stroke();
-          const bodyGrad = ctx.createLinearGradient(cx - l.rx, cy, cx + l.rx, cy);
-          if (l.hue === "red") { bodyGrad.addColorStop(0, "#9e1124"); bodyGrad.addColorStop(0.5, "#ff3b5c"); bodyGrad.addColorStop(1, "#8a0e1f"); }
-          else if (l.hue === "pink") { bodyGrad.addColorStop(0, "#9d174d"); bodyGrad.addColorStop(0.5, "#ff85ad"); bodyGrad.addColorStop(1, "#831843"); }
-          else { bodyGrad.addColorStop(0, "#b87400"); bodyGrad.addColorStop(0.5, "#ffd147"); bodyGrad.addColorStop(1, "#9c6200"); }
-          ctx.fillStyle = bodyGrad;
-          ctx.beginPath(); ctx.ellipse(cx, cy, l.rx, l.ry, sway, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.restore();
+          ctx.save();
+          ctx.translate(offsetX, offsetY);
+          ctx.scale(scale, scale);
 
-        const deckY = WATER_Y - 26;
-        ctx.fillStyle = "#0e172d"; ctx.fillRect(0, deckY, W, 26);
-
-        let glowColor = null, glowAlpha = 0;
-
-        if (t < LAUNCH) {
-          const slot = LAUNCH / 3, num = 4 - Math.min(3, Math.floor(t / slot) + 1), localP = (t % slot) / slot;
-          const dots = st.countdownDots[num] || [];
-          const env = Math.sin(clamp01(localP) * Math.PI);
-          for (const d of dots) {
-            ctx.globalAlpha = clamp01(env * 0.94);
-            ctx.fillStyle = d.warm ? d.color : "#ffffff";
-            ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
+          for (const s of st.stars) {
+            const pulse = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(nowSec * 2.8 + s.phase));
+            ctx.globalAlpha = pulse * 0.85;
+            ctx.fillStyle = s.color;
+            ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
           }
           ctx.globalAlpha = 1;
-        } else if (t < BOOM) {
-          ctx.save(); ctx.globalCompositeOperation = "lighter";
-          drawRocket(CENTER, (t - LAUNCH) / (BOOM - LAUNCH), "#ff85ad");
-          ctx.restore();
-        } else {
-          const age = t - BOOM, spread = 1 - Math.exp(-1.75 * age);
-          const fade = Math.exp(-0.29 * age) * fadeOut;
-          glowColor = "#ff70a6";
-          glowAlpha = Math.min(0.32, fade * 0.35);
 
-          ctx.save(); ctx.globalCompositeOperation = "lighter";
-          for (const s of st.mainSparks) {
-            const r = spread * s.speed * 1.56 * s.ringBoost;
-            ctx.globalAlpha = clamp01(fade); ctx.strokeStyle = s.color; ctx.lineWidth = s.size;
-            ctx.beginPath();
-            ctx.moveTo(CENTER.x + Math.cos(s.a) * Math.max(0, r - 26), CENTER.y + Math.sin(s.a) * Math.max(0, r - 26));
-            ctx.lineTo(CENTER.x + Math.cos(s.a) * r, CENTER.y + Math.sin(s.a) * r + age * age * 18);
-            ctx.stroke();
+          ctx.save();
+          ctx.globalAlpha = 0.94 * fadeOut;
+          for (const l of st.lanternClusters) {
+            const sway = Math.sin(nowSec * 1.9 + l.phase) * 0.08;
+            const cx = l.anchorX + Math.sin(sway) * l.len;
+            const cy = l.len + l.ry;
+            ctx.strokeStyle = "rgba(255, 215, 110, 0.55)"; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(l.anchorX, 0); ctx.lineTo(cx, cy - l.ry); ctx.stroke();
+            const bodyGrad = ctx.createLinearGradient(cx - l.rx, cy, cx + l.rx, cy);
+            if (l.hue === "red") { bodyGrad.addColorStop(0, "#9e1124"); bodyGrad.addColorStop(0.5, "#ff3b5c"); bodyGrad.addColorStop(1, "#8a0e1f"); }
+            else if (l.hue === "pink") { bodyGrad.addColorStop(0, "#9d174d"); bodyGrad.addColorStop(0.5, "#ff85ad"); bodyGrad.addColorStop(1, "#831843"); }
+            else { bodyGrad.addColorStop(0, "#b87400"); bodyGrad.addColorStop(0.5, "#ffd147"); bodyGrad.addColorStop(1, "#9c6200"); }
+            ctx.fillStyle = bodyGrad;
+            ctx.beginPath(); ctx.ellipse(cx, cy, l.rx, l.ry, sway, 0, Math.PI * 2); ctx.fill();
           }
-          for (const shell of st.shells) {
-            let dt = age - shell.delay;
-            if (shell.repeat && dt > shell.repeat) dt = dt % shell.repeat;
-            if (dt > 0) {
-              const spR = 1 - Math.exp(-2.55 * dt), spF = Math.exp(-0.58 * dt) * fadeOut;
-              for (const sp of shell.sparks) {
-                ctx.globalAlpha = clamp01(spF);
-                ctx.fillStyle = sp.useAccent ? shell.accent : shell.color;
-                ctx.beginPath(); ctx.arc(shell.x + Math.cos(sp.a) * spR * sp.speed, shell.y + Math.sin(sp.a) * spR * sp.speed + dt * dt * 16, 2.55, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+
+          const deckY = WATER_Y - 26;
+          ctx.fillStyle = "#0e172d"; ctx.fillRect(-240, deckY, W + 480, 26);
+
+          let glowColor = null, glowAlpha = 0;
+
+          if (t < LAUNCH) {
+            const slot = LAUNCH / 3, num = 4 - Math.min(3, Math.floor(t / slot) + 1), localP = (t % slot) / slot;
+            const dots = st.countdownDots[num] || [];
+            const env = Math.sin(clamp01(localP) * Math.PI);
+            for (const d of dots) {
+              ctx.globalAlpha = clamp01(env * 0.94);
+              ctx.fillStyle = d.warm ? d.color : "#ffffff";
+              ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+          } else if (t < BOOM) {
+            ctx.save(); ctx.globalCompositeOperation = "lighter";
+            drawRocket(CENTER, (t - LAUNCH) / (BOOM - LAUNCH), "#ff85ad");
+            ctx.restore();
+          } else {
+            const age = t - BOOM, spread = 1 - Math.exp(-1.75 * age);
+            const fade = Math.exp(-0.29 * age) * fadeOut;
+            glowColor = "#ff70a6";
+            glowAlpha = Math.min(0.32, fade * 0.35);
+
+            ctx.save(); ctx.globalCompositeOperation = "lighter";
+            for (const s of st.mainSparks) {
+              const r = spread * s.speed * 1.56 * s.ringBoost;
+              ctx.globalAlpha = clamp01(fade); ctx.strokeStyle = s.color; ctx.lineWidth = s.size;
+              ctx.beginPath();
+              ctx.moveTo(CENTER.x + Math.cos(s.a) * Math.max(0, r - 26), CENTER.y + Math.sin(s.a) * Math.max(0, r - 26));
+              ctx.lineTo(CENTER.x + Math.cos(s.a) * r, CENTER.y + Math.sin(s.a) * r + age * age * 18);
+              ctx.stroke();
+            }
+            for (const shell of st.shells) {
+              let dt = age - shell.delay;
+              if (shell.repeat && dt > shell.repeat) dt = dt % shell.repeat;
+              if (dt > 0) {
+                const spR = 1 - Math.exp(-2.55 * dt), spF = Math.exp(-0.58 * dt) * fadeOut;
+                for (const sp of shell.sparks) {
+                  ctx.globalAlpha = clamp01(spF);
+                  ctx.fillStyle = sp.useAccent ? shell.accent : shell.color;
+                  ctx.beginPath(); ctx.arc(shell.x + Math.cos(sp.a) * spR * sp.speed, shell.y + Math.sin(sp.a) * spR * sp.speed + dt * dt * 16, 2.55, 0, Math.PI * 2); ctx.fill();
+                }
+              }
+            }
+            ctx.restore();
+
+            const drawCrisp = (text, yPos, fontSize, textAge, stops, outline) => {
+              if (textAge <= 0) return;
+              const alpha = clamp01(textAge / 0.95) * fadeOut;
+              ctx.save(); ctx.globalAlpha = alpha;
+              ctx.font = `900 ${fontSize}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`;
+              ctx.textAlign = "center"; ctx.textBaseline = "middle";
+              ctx.lineWidth = Math.max(4, fontSize * 0.09); ctx.strokeStyle = outline; ctx.strokeText(text, W / 2, yPos);
+              const g = ctx.createLinearGradient(0, yPos - fontSize * 0.55, 0, yPos + fontSize * 0.55);
+              for (const [stop, color] of stops) g.addColorStop(stop, color);
+              ctx.fillStyle = g; ctx.fillText(text, W / 2, yPos); ctx.restore();
+            };
+            drawCrisp("2027", 218, 124, age - 3.2, [[0, "#fffbe0"], [0.45, "#ff85ad"], [1, "#ffd166"]], "rgba(92, 24, 62, 0.92)");
+            drawCrisp("HAPPY NEW YEAR", 322, 50, age - 4.4, [[0, "#ffffff"], [0.55, "#72efdd"], [1, "#ffd166"]], "rgba(15, 23, 42, 0.92)");
+
+            if (age >= 4.2 && age < 5.35) {
+              ctx.save(); ctx.globalCompositeOperation = "lighter";
+              drawRocket(LOVE_CENTER, (age - 4.2) / 1.15, "#4cc9f0");
+              ctx.restore();
+            } else if (age >= 5.35) {
+              const bAge = age - 5.35;
+              let maxEase = 0;
+              ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "round";
+              for (const d of st.dotsLove) {
+                const localP = clamp01((bAge - d.stagger) / 1.35);
+                const ease = 1 - Math.pow(1 - localP, 3.2);
+                if (ease > maxEase) maxEase = ease;
+                const x = d.startX + (d.x - d.startX) * ease;
+                const y = d.startY + (d.y - d.startY) * ease;
+                ctx.globalAlpha = clamp01((0.45 + 0.55 * localP) * (0.74 + 0.26 * Math.sin(nowSec * 14 + d.phase))) * fadeOut;
+                ctx.fillStyle = ease > 0.86 ? "#fff6d1" : d.color;
+                ctx.beginPath(); ctx.arc(x, y, d.r * (0.75 + 0.34 * ease), 0, Math.PI * 2); ctx.fill();
+              }
+              ctx.restore();
+
+              if (maxEase > 0.55) {
+                const heartFade = clamp01((maxEase - 0.55) / 0.45) * fadeOut;
+                for (const h of st.loveHearts) {
+                  const twinkle = 0.55 + 0.45 * Math.sin(nowSec * 4.4 + h.phase);
+                  const bobY = Math.sin(nowSec * 2.6 + h.phase) * 4.5;
+                  const pulseSize = h.size * (0.88 + 0.24 * Math.sin(nowSec * 5.2 + h.phase));
+                  drawHeartShape(ctx, LOVE_CENTER.x + h.dx, LOVE_CENTER.y + h.dy + bobY, pulseSize, h.rot + Math.sin(nowSec * 2 + h.phase) * 0.12, h.color, heartFade * twinkle);
+                }
+              }
+
+              if (maxEase > 0.88) {
+                ctx.save(); ctx.globalAlpha = clamp01((maxEase - 0.88) / 0.12) * fadeOut * 0.45;
+                ctx.font = "900 40px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+                ctx.textAlign = "center"; ctx.textBaseline = "middle";
+                ctx.shadowColor = "#ff70a6"; ctx.shadowBlur = 20; ctx.fillStyle = "#ffe5ec";
+                ctx.fillText(LOVE_TEXT, LOVE_CENTER.x, LOVE_CENTER.y); ctx.restore();
               }
             }
           }
-          ctx.restore();
 
-          const drawCrisp = (text, yPos, fontSize, textAge, stops, outline) => {
-            if (textAge <= 0) return;
-            const alpha = clamp01(textAge / 0.95) * fadeOut;
-            ctx.save(); ctx.globalAlpha = alpha;
-            ctx.font = `900 ${fontSize}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`;
-            ctx.textAlign = "center"; ctx.textBaseline = "middle";
-            ctx.lineWidth = Math.max(4, fontSize * 0.09); ctx.strokeStyle = outline; ctx.strokeText(text, W / 2, yPos);
-            const g = ctx.createLinearGradient(0, yPos - fontSize * 0.55, 0, yPos + fontSize * 0.55);
-            for (const [stop, color] of stops) g.addColorStop(stop, color);
-            ctx.fillStyle = g; ctx.fillText(text, W / 2, yPos); ctx.restore();
-          };
-          drawCrisp("2027", 218, 124, age - 3.2, [[0, "#fffbe0"], [0.45, "#ff85ad"], [1, "#ffd166"]], "rgba(92, 24, 62, 0.92)");
-          drawCrisp("HAPPY NEW YEAR", 322, 50, age - 4.4, [[0, "#ffffff"], [0.55, "#72efdd"], [1, "#ffd166"]], "rgba(15, 23, 42, 0.92)");
+          const waterGrad = ctx.createLinearGradient(0, WATER_Y, 0, H + 260);
+          waterGrad.addColorStop(0, "#101c42"); waterGrad.addColorStop(1, "#030612");
+          ctx.fillStyle = waterGrad; ctx.fillRect(-240, WATER_Y, W + 480, H - WATER_Y + 260);
 
-          if (age >= 4.2 && age < 5.35) {
-            ctx.save(); ctx.globalCompositeOperation = "lighter";
-            drawRocket(LOVE_CENTER, (age - 4.2) / 1.15, "#4cc9f0");
-            ctx.restore();
-          } else if (age >= 5.35) {
-            const bAge = age - 5.35;
-            let maxEase = 0;
-            ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "round";
-            for (const d of st.dotsLove) {
-              const localP = clamp01((bAge - d.stagger) / 1.35);
-              const ease = 1 - Math.pow(1 - localP, 3.2);
-              if (ease > maxEase) maxEase = ease;
-              const x = d.startX + (d.x - d.startX) * ease;
-              const y = d.startY + (d.y - d.startY) * ease;
-              ctx.globalAlpha = clamp01((0.45 + 0.55 * localP) * (0.74 + 0.26 * Math.sin(nowSec * 14 + d.phase))) * fadeOut;
-              ctx.fillStyle = ease > 0.86 ? "#fff6d1" : d.color;
-              ctx.beginPath(); ctx.arc(x, y, d.r * (0.75 + 0.34 * ease), 0, Math.PI * 2); ctx.fill();
-            }
-            ctx.restore();
-            if (maxEase > 0.88) {
-              ctx.save(); ctx.globalAlpha = clamp01((maxEase - 0.88) / 0.12) * fadeOut * 0.45;
-              ctx.font = "900 40px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
-              ctx.textAlign = "center"; ctx.textBaseline = "middle";
-              ctx.shadowColor = "#ff70a6"; ctx.shadowBlur = 20; ctx.fillStyle = "#ffe5ec";
-              ctx.fillText(LOVE_TEXT, LOVE_CENTER.x, LOVE_CENTER.y); ctx.restore();
+          if (glowColor && glowAlpha > 0.01) {
+            const refl = ctx.createRadialGradient(CENTER.x, WATER_Y + 28, 12, CENTER.x, WATER_Y + 36, 280);
+            refl.addColorStop(0, `rgba(255, 112, 166, ${glowAlpha})`);
+            refl.addColorStop(0.5, `rgba(76, 201, 240, ${glowAlpha * 0.55})`);
+            refl.addColorStop(1, "rgba(0, 0, 0, 0)");
+            ctx.fillStyle = refl;
+            ctx.fillRect(-240, WATER_Y, W + 480, H - WATER_Y + 260);
+          }
+
+          if (t - BOOM > 5.35) {
+            const rFade = clamp01(((t - BOOM) - 5.35) / 1.5) * fadeOut * 0.25;
+            for (const h of st.loveHearts) {
+              const rx = LOVE_CENTER.x + h.dx;
+              const ry = WATER_Y + 22 + (WATER_Y - (LOVE_CENTER.y + h.dy)) * 0.14;
+              drawHeartShape(ctx, rx, ry, h.size * 0.72, h.rot, h.color, rFade * (0.5 + 0.5 * Math.sin(nowSec * 3.5 + h.phase)));
             }
           }
-        }
 
-        const waterGrad = ctx.createLinearGradient(0, WATER_Y, 0, H);
-        waterGrad.addColorStop(0, "#101c42"); waterGrad.addColorStop(1, "#030612");
-        ctx.fillStyle = waterGrad; ctx.fillRect(0, WATER_Y, W, H - WATER_Y);
-
-        if (glowColor && glowAlpha > 0.01) {
-          const refl = ctx.createRadialGradient(CENTER.x, WATER_Y + 28, 12, CENTER.x, WATER_Y + 36, 260);
-          refl.addColorStop(0, `rgba(255, 112, 166, ${glowAlpha})`);
-          refl.addColorStop(0.5, `rgba(76, 201, 240, ${glowAlpha * 0.55})`);
-          refl.addColorStop(1, "rgba(0, 0, 0, 0)");
-          ctx.fillStyle = refl;
-          ctx.fillRect(0, WATER_Y, W, H - WATER_Y);
+          ctx.restore();
+        } catch (_) {
+          closeFireworkOverlay();
+          return;
         }
 
         if (isFireworkOverlayOpen && !document.hidden) {
@@ -2983,6 +3210,7 @@
       if (document.hidden) { stopFireworkLoop(); stopFireworkAudio(); lockAppScreen(); }
       else { requestWakeLock(); updateNotificationButtonUI(); checkAndCleanupFireworkByDate(); }
     });
+    window.addEventListener('resize', () => { if (isFireworkOverlayOpen) resizeFireworkCanvasToViewport(); });
     window.addEventListener('pagehide', lockAppScreen);
     window.addEventListener('beforeunload', clearAppTracesOnExit);
 
